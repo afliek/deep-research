@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CPO/NPO 封装趋势下的 A 股赢家与输家</title>
+<style>
+  :root{
+    --bg:#f7f5f0; --panel:#ffffff; --ink:#1f2430; --muted:#6b7280;
+    --gold:#b8860b; --line:#e3ded2; --red:#c0392b; --green:#1e7a46; --blue:#2563a8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.75;font-size:15px}
+  .wrap{max-width:980px;margin:0 auto;padding:44px 28px 80px}
+  h1{font-size:27px;font-weight:700;letter-spacing:.5px;margin-bottom:6px}
+  .meta{color:var(--muted);font-size:13px;margin-bottom:22px}
+  h2{font-size:19px;margin:38px 0 14px;padding-left:12px;border-left:4px solid var(--gold);font-weight:700}
+  h3{font-size:15.5px;margin:20px 0 8px;color:var(--gold);font-weight:600}
+  p{margin:10px 0}
+  .callout{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:8px;padding:16px 20px;margin:16px 0;font-size:15px}
+  .verdict{background:#fffdf5;border:1px solid var(--gold);border-radius:10px;padding:20px 24px;margin:20px 0}
+  .verdict .big{font-size:20px;font-weight:700;margin:4px 0}
+  .verdict .win{color:var(--red)} .verdict .lose{color:var(--green)}
+  table{width:100%;border-collapse:collapse;background:var(--panel);margin:14px 0;font-size:13.5px}
+  th{background:#f1ece0;padding:8px 10px;text-align:left;font-weight:600;border-bottom:2px solid var(--gold);white-space:nowrap}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:hover td{background:#faf8f2}
+  .num{font-variant-numeric:tabular-nums}
+  .up{color:var(--red)} .down{color:var(--green)}
+  .tag{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:10px;background:#efe8d8;color:#7a5c14;margin-right:6px;white-space:nowrap}
+  .tag.core{background:#c0392b;color:#fff}
+  .tag.watch{background:#e8e3d5;color:#666}
+  .foot{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+  .disclaim{margin-top:18px;background:#f4f1e9;border:1px dashed #c9b98a;padding:14px 18px;border-radius:8px;color:#6a5a2a;font-size:12.5px}
+  .chartbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin:16px 0}
+  .chart{width:100%;height:430px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>CPO / NPO 封装趋势下的 A 股赢家与输家</h1>
+<div class="meta">产业链映射 · 数据截至 2026-11-20 收盘 · 生成于 2026-11-22</div>
+
+<div class="verdict">
+  <p><b>直接给判决，两个名字说死：</b></p>
+  <p class="big"><span class="win">受益最大：天孚通信（300394.SZ）</span> —— 架构中立的上游卖铲人，可插拔、NPO、CPO 三条路线它都在 BOM 里，且是英伟达官方点名的 A 股 CPO 供应商。</p>
+  <p class="big"><span class="lose">受损最大：A 股没有"单一公司"，受损最大的是<b>环节</b></span> —— 独立 DSP 供应商（Marvell/博通，A 股无标的）确定性最高；落到 A 股，受损最重的是<b>无硅光能力的二线模块组装厂</b>与<b>低规格传统无源器件厂</b>（需求断代，不是降价竞争）。</p>
+</div>
+
+<h2>一、为什么判决是这样：价值往哪搬、从哪搬走</h2>
+<div class="callout">
+  CPO/NPO 的本质动作只有一个：<b>光电转换点从交换机前面板前移到交换芯片旁边（NPO）或芯片内部（CPO），并把最贵的 DSP 删掉</b>。价值没有消失，只是换了房间——从「模块组装 + 独立 DSP」迁移到「光引擎、外置光源、FAU/高密度连接、耦合测试设备」。所以判决不是"光模块利空/利好"这种一刀切，而是<b>看每家公司在新 BOM 里占哪一行</b>。
+</div>
+
+<h3>价值迁移的量化依据（排序全部以此为准，非定性拍脑袋）</h3>
+<table>
+  <tr><th>零部件</th><th>可插拔时代价值量</th><th>NPO/CPO 时代</th><th>变化倍数</th><th>落点公司</th></tr>
+  <tr><td>FAU（光纤阵列）</td><td>约 15 美元/模组</td><td>36 通道 60–100 美元，高密度规格约 200 美元</td><td class="num up">4–13 倍</td><td>天孚通信、太辰光、光库科技、炬光科技（微透镜）</td></tr>
+  <tr><td>MPO 连接器用量</td><td>800G/1.6T 基准</td><td>CPO 单交换机用量</td><td class="num up">8–24 倍</td><td>太辰光、仕佳光子（MT 插芯）、长芯博创</td></tr>
+  <tr><td>CW 激光器（外置光源 ELS）</td><td>1.6T 模组基准</td><td>6.4T NPO 单模组 8–16 颗，ELS 模组约 220 美元</td><td class="num up">约 4 倍用量</td><td>源杰科技、长光华芯、仕佳光子</td></tr>
+  <tr><td>NPO Socket（电连接）</td><td>无此部件</td><td>数十美元/颗，2000 万颗 GPU ≈ 56 亿美元纯增量</td><td class="num up">从 0 到 1</td><td>电连技术、意华股份</td></tr>
+  <tr><td>耦合/测试设备</td><td>模块终测</td><td>亚微米贴装 + 晶圆/芯片/光引擎多层级测试，国产份额仅 10–15%</td><td class="num up">从 0 到 1</td><td>罗博特科（ficonTEC，年内订单超 17 亿元）、联讯仪器</td></tr>
+  <tr><td>TIA/Driver</td><td>各约 20 美元</td><td>承担信号均衡，单价最多 +20%</td><td class="num up">增量 &lt;10 美元</td><td>不足以弥补 DSP 缺口，整体仍是减量环节</td></tr>
+  <tr><td class="down"><b>独立 DSP</b></td><td>约 80 美元（占 800G 硅光模块成本 35%）</td><td><b>整项删除</b>，功能并入交换 ASIC</td><td class="num down">清零</td><td>Marvell（约 70% 份额）/博通——A 股无标的</td></tr>
+  <tr><td class="down">光引擎组装（纯贴片）</td><td>约 2000+ 美元</td><td>1000–1300 美元，且门槛升级为硅光+精密耦合</td><td class="num down">单价腰斩</td><td>无硅光能力的二线组装厂</td></tr>
+</table>
+<p class="meta">来源：高盛 BOM 口径（腾讯新闻 2026-09-11 转引，需核实原文）、华为 NPO 拆解（今日头条 2026）、华西证券引用产业数据、弗若斯特沙利文、LightCounting。</p>
+
+<h2>二、受益方分层（按确定性 × 弹性排序）</h2>
+<table>
+  <tr><th>层级</th><th>公司</th><th>受益路径与量化依据</th></tr>
+  <tr><td><span class="tag core">最大受益</span></td><td><b>天孚通信</b>（300394.SZ）</td><td>架构中立：可插拔 FAU、NPO FAU/ELS、CPO 配套 FAU+ELS 全占，且 FAU/ELS <b>已稳定量产交付</b>（公司口径）。2026H1 无源光器件收入 15.30 亿（+77.4%）、毛利率 71.9%；广发测算 FAU 份额约四成。英伟达 Spectrum-X 供应链<b>官方点名</b>的 A 股厂商。三线通吃=不管哪条路线赢它都在。</td></tr>
+  <tr><td><span class="tag core">最大受益（整机口径）</span></td><td><b>工业富联</b>（601138.SH）</td><td>Spectrum-X 硅光 CPO 交换机的<b>唯一设计+代工+集成商</b>（格隆汇/英伟达点名口径），CPO 交换机整机价值量直接进表。缺点：占整体营收比例低，弹性被稀释。</td></tr>
+  <tr><td><span class="tag">高弹性·连接器</span></td><td><b>太辰光</b>（300570.SZ）、<b>仕佳光子</b>（688313.SH）</td><td>太辰光：MPO 连接器龙头，CPO 用量 8–24 倍 + 16/24 芯单价再涨 20–30%；仕佳光子：AWG 芯片进英伟达 1.6T 供应链 + 收购福可喜玛掌握高端 MT 插芯，CW 光源+连接器双卡位。</td></tr>
+  <tr><td><span class="tag">高弹性·光芯片</span></td><td><b>源杰科技</b>（688498.SH）</td><td>高功率 CW 激光芯片核心国产供应商，ELS 外置光源用量约为 1.6T 的 4 倍；花旗将激光器定位为"下一个 HBM"。注意：正参与海外头部客户验证，批量落地是 2027 的事。</td></tr>
+  <tr><td><span class="tag">高弹性·设备</span></td><td><b>罗博特科</b>（300757.SZ）</td><td>子公司 ficonTEC 覆盖可插拔/CPO/OCS 三线耦合封测设备，年内披露重大合同累计超 17 亿元 ≈ 2025 全年营收的 2 倍。设备是国产化率最低（10–15%）、弹性最陡的环节，但 PE(TTM) 521 倍，定价已透支不少。</td></tr>
+  <tr><td><span class="tag">中军·光引擎</span></td><td><b>中际旭创</b>（300308.SZ）、<b>新易盛</b>（300502.SZ）、<b>光迅科技</b>（002281.SZ）、<b>华工科技</b>（000988.SZ）</td><td>关键认知纠偏：<b>光模块龙头不是 CPO 的主要受损方</b>。旭创 NPO 已锁定客户订单（瑞银：2028 年 NPO 占其收入 10%、2030 年 30%）；新易盛 2027H2 已有 NPO 订单交付需求；光迅是全球首款 6.4T 硅光单模 NPO 光引擎 + InP 全产业链 IDM。可插拔至少旺到 2028 年，三线并存是产业共识。</td></tr>
+</table>
+
+<h2>三、受损方分层（按受损机制清晰度排序）</h2>
+<table>
+  <tr><th>层级</th><th>环节 / 公司</th><th>受损机制与量化依据</th></tr>
+  <tr><td><span class="tag core">确定性最高</span></td><td>独立 DSP 供应商：Marvell、博通（<b>均非 A 股</b>）</td><td>"去 DSP"是 NPO 的定义性动作，每颗光引擎的 DSP 需求<b>直接归零</b>。80 美元价值池被删除，且这两家合计占高端 PAM4 DSP 约 90%。LightCounting 已明确 2027–2031 年 PAM4 DSP 增速趋缓归因于 LPO/CPO。<b>A 股表现为产业链利润少一块，没有对应砍单标的</b>。</td></tr>
+  <tr><td><span class="tag core">A 股受损主战场</span></td><td>无硅光能力的二线模块组装厂（联特科技等纯组装厂，及未上市 ODM）</td><td>两头挤压：① 光引擎单价 2000+→1000–1300 美元（腰斩）；② 制造内容从"贴片"升级为"硅光+精密耦合"（门槛抬高）；③ CPO 把"选谁家光模块"的决策权从云厂商手里拿走。雪球产业分析的原话：<b>"纯代工组装的中小厂没有对应出路"</b>。注意：判断标准是"在新 BOM 里占哪一行"——剑桥科技有 NPO/XPO 原型机、华工/光迅有自研硅光，不在受损列；够不着硅光 PIC、光引擎、ELS、FAU 四项中任何一项的纯组装厂最危险。</td></tr>
+  <tr><td><span class="tag">需求断代</span></td><td>低规格传统无源器件厂（8 通道 FAU、普通 MT 插芯供应商）</td><td>36 通道、保偏、微透镜新规格面前是"需求消失"而非价格战。持有多 MT 插芯产能但拿不到高端规格认证的厂商首当其冲。</td></tr>
+  <tr><td><span class="tag">慢变量</span></td><td>DAC/铜缆连接厂商（沃尔核材、华丰科技等）</td><td>需要纠偏：2026–2028 年 scale-up 仍是铜缆主导（LightCounting：2029 年 1.6T 互联市场铜缆仍占近一半），立讯精密反而是 GB300 铜缆受益者。真正的受损是 224G 单通道下无源铜缆有效距离缩到 1 米，<b>场景持续收缩的慢变量</b>，不是快速替代。</td></tr>
+</table>
+
+<h2>四、当前板块位置：判决与价格的错位</h2>
+<div class="chartbox"><div id="c1" class="chart"></div></div>
+<p>过去两个月整个光互连板块回撤 50–60%（旭创 60 日 -56%、天孚 -63%、源杰 -62%），对应的是市场从"CPO 主题炒作"切换到"订单与良率验证"，<b>不是景气度恶化</b>——旭创称主要客户订单已基本覆盖 2027 全年，部分客户给出 2028 指引。CPO 概念板块 PE(TTM) 24.65 倍，处于近 5 年 <b>0.08% 分位</b>。受益最大的天孚 PE(TTM) 42 倍，在"英伟达官方点名 + 已量产交付"的确定性下不算贵；而罗博特科 521 倍的定价已经把设备弹性提前透支。</p>
+<p class="meta">行情来源：westock 行情数据，2026-11-20 收盘；板块估值口径为 CPO 概念（02GN2211.PT）。</p>
+
+<h2>五、三个反直觉点 + 验证日历</h2>
+<p><b>反直觉一：光模块龙头不是输家。</b>市场惯性把"CPO 来了"等价于"光模块厂完蛋"，但 NPO 是新增量而非替代（scale-up 侧原本走铜缆），旭创/新易盛同时是 NPO 发射方最大受益者。真正的箭落在独立 DSP 和纯组装厂头上。</p>
+<p><b>反直觉二：英伟达自产通道比 CPO 更早构成挤压。</b>英伟达自研 DSP 委托 Fabrinet 组装，已形成与第三方模块厂并行的可插拔供应通道——如果 1.6T 时代自产比例过半，对旭创/新易盛的挤压会比 CPO 来得更早（雪球产业分析，需核实）。</p>
+<p><b>反直觉三：NPO 本身有争议。</b>部分外资专家认为 NPO "仅中国厂商推进、成本无优势、良率远低于传统模块"。若 Open CPX MSA / 国内 OPEN NPO 统一接口落地不及预期，上游器件的增量弹性会整体打折。</p>
+<table>
+  <tr><th>时间</th><th>验证事件</th><th>验证什么</th></tr>
+  <tr><td>2026Q4</td><td>腾讯云 NPO 超节点落地、OPEN NPO 首版技术规范</td><td>NPO 标准化与国内商用起点</td></tr>
+  <tr><td>2027Q2</td><td>华为 Atlas 860 风冷超节点（搭载 Hi-ONE）上市</td><td>NPO 规模商用第一单</td></tr>
+  <tr><td>2027H2–2028</td><td>Rubin Ultra 配套 scale-up CPO 放量；中金预计 2027 年 NPO 光引擎出货百万只</td><td>CPO 真正起量、NPO 千万只级</td></tr>
+  <tr><td>持续</td><td>天孚 FAU/ELS 交付节奏、源杰海外客户验证结论、罗博特科订单转收入</td><td>受益方兑现成利润</td></tr>
+</table>
+
+<div class="foot">
+  <p><b>来源与时点</b>：行情与估值来自 westock 行情数据（2026-11-20 收盘）；BOM 价值量与份额测算来自高盛 BOM 口径、广发/华西/中金/瑞银/招商/开源研报及腾讯新闻（2026-09-11）、今日头条（2026）、格隆汇、21 经济网（2026-10-13）、雪球产业分析（2026-08-14）等转引，研报与媒体数据均为<b>非一手来源、需核实原文</b>；渗透率口径 TrendForce（2026&lt;1%→2030 约 35%）、Yole（CPO 光引擎 2026 年 6 亿→2031 年 1120 亿美元）。公司业绩为中际旭创/新易盛/天孚通信 2026 中报披露口径。</p>
+</div>
+<div class="disclaim">
+  <b>免责声明</b>：以上内容基于公开数据和量化分析，仅供参考，不构成投资建议。市场有风险，投资需谨慎。任何投资决策应结合个人风险承受能力、资金状况和投资目标独立判断，必要时咨询持牌专业机构。过往表现不预示未来收益。
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<script>
+(function(){
+  var c = echarts.init(document.getElementById('c1'));
+  var names = ['中际旭创','新易盛','天孚通信','光迅科技','源杰科技','太辰光','仕佳光子','光库科技','罗博特科','华工科技'];
+  var peTTM = [17.9, 15.8, 42.3, 43.8, 65.6, 64.8, 51.5, 106.7, 521.5, 32.4];
+  var chg60 = [-56.5, -60.2, -62.9, -53.7, -62.2, -55.4, -54.3, -51.5, -59.8, -43.9];
+  var win = ['天孚通信','源杰科技','太辰光','仕佳光子','罗博特科'];
+  c.setOption({
+    title:{text:'光互连板块：60 日涨跌幅 vs PE(TTM)（2026-11-20 收盘）',left:'center',textStyle:{fontSize:14,color:'#1f2430'}},
+    tooltip:{trigger:'item',formatter:function(p){return p.data[3]+'<br>PE(TTM): '+p.data[0]+'x<br>60日涨跌: '+p.data[1]+'%';}},
+    grid:{left:60,right:70,top:50,bottom:60},
+    xAxis:{name:'PE(TTM) 倍',type:'log',min:10,max:700,nameTextStyle:{color:'#6b7280'},axisLabel:{color:'#6b7280'}},
+    yAxis:{name:'近60日涨跌 %',type:'value',min:-70,max:-35,nameTextStyle:{color:'#6b7280'},axisLabel:{color:'#6b7280'}},
+    series:[{
+      type:'scatter',symbolSize:16,
+      data: names.map(function(n,i){
+        return {value:[peTTM[i],chg60[i],n,n],name:n,
+          itemStyle:{color: win.indexOf(n)>=0 ? '#c0392b' : '#2563a8'},
+          label:{show:true,position:'top',formatter:n,fontSize:11,color:'#444'}};
+      }),
+      markLine:{silent:true,symbol:'none',lineStyle:{type:'dashed',color:'#b8860b'},
+        data:[{xAxis:100,label:{formatter:'PE 100x 线',color:'#b8860b'}}]}
+    }]
+  });
+  window.addEventListener('resize',function(){c.resize();});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>光模块七大发展趋势：受益与受损全景（2026–2031）</title>
+<style>
+  :root{--bg:#f7f5f0;--panel:#fff;--ink:#1f2430;--muted:#6b7280;--gold:#b8860b;--line:#e3ded2;--red:#c0392b;--green:#1e7a46;--blue:#2563a8}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.75;font-size:15px}
+  .wrap{max-width:1000px;margin:0 auto;padding:44px 28px 80px}
+  h1{font-size:26px;font-weight:700;margin-bottom:6px}
+  .meta{color:var(--muted);font-size:13px;margin-bottom:22px}
+  h2{font-size:19px;margin:36px 0 12px;padding-left:12px;border-left:4px solid var(--gold);font-weight:700}
+  h3{font-size:15.5px;margin:18px 0 8px;color:var(--gold);font-weight:600}
+  p{margin:10px 0}
+  .callout{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:8px;padding:14px 18px;margin:14px 0}
+  .verdict{background:#fffdf5;border:1px solid var(--gold);border-radius:10px;padding:18px 22px;margin:18px 0}
+  table{width:100%;border-collapse:collapse;background:var(--panel);margin:12px 0;font-size:13.5px}
+  th{background:#f1ece0;padding:8px 10px;text-align:left;font-weight:600;border-bottom:2px solid var(--gold);white-space:nowrap}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:hover td{background:#faf8f2}
+  .num{font-variant-numeric:tabular-nums}
+  .up{color:var(--red);font-weight:600}.down{color:var(--green);font-weight:600}
+  .tag{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:10px;background:#efe8d8;color:#7a5c14;margin-right:6px;white-space:nowrap}
+  .tag.core{background:#c0392b;color:#fff}
+  .chartbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+  .chart{width:100%;height:400px}
+  .foot{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+  .disclaim{margin-top:16px;background:#f4f1e9;border:1px dashed #c9b98a;padding:14px 18px;border-radius:8px;color:#6a5a2a;font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>光模块七大发展趋势：谁受益、谁受损（2026–2031）</h1>
+<div class="meta">产业链映射 · 数据截至 2026-11-20 · 生成于 2026-11-22</div>
+
+<div class="verdict">
+  <p><b>先给总判断：未来 3–5 年光模块不是"一个趋势"，是七条并行的趋势线，方向各不相同。</b>主线一句话：竞争焦点从"速率竞赛"转向"光引擎离芯片有多近"，价值重心系统性从模块组装上移到光芯片/光源/器件/设备。<b>贯穿七条趋势的交叉赢家只有一个：天孚通信（300394.SZ）</b>——速率升级、硅光、CPO/NPO、OCS 四条线它都在 BOM 里；<b>贯穿七条趋势的交叉输家也只有一个：独立 DSP（Marvell/博通，A 股无标的）</b>——LPO 去 DSP、CPO 删 DSP，两条路线同时拆它的价值池。</p>
+</div>
+
+<h2>〇、七条趋势总览（判决速查表）</h2>
+<table>
+  <tr><th>趋势</th><th>节奏</th><th>受益最大</th><th>受损最大</th></tr>
+  <tr><td><b>① 1.6T/3.2T 速率升级</b></td><td>1.6T 2026 放量（出货预测 1100 万–3283 万只，分歧大）；3.2T 2027 小批量、2028 放量约 6773 万只</td><td><span class="up">中际旭创（300308.SZ）：1.6T 硅光市占 50–60%，订单覆盖 2027 全年</span></td><td><span class="down">未绑定 EML 长协的模块厂（200G EML 是真实瓶颈，能批量交付 1.6T 的全球仅旭创/新易盛/Coherent 三家）+ 400G 及以下低速率产能</span></td></tr>
+  <tr><td><b>② 硅光成平台底座</b></td><td>高速模块渗透率 68%→74%（2026→2028）；同速率总成本低约 20%</td><td><span class="up">旭创（硅光良率约 95%、Q3 毛利率 46.6%）+ 芯联集成（688469.SH）/中芯国际（688981.SH）硅光代工</span></td><td><span class="down">纯 EML 路线供应商（份额被侵蚀；磷化铟衬底属"份额受损、总量受益"）</span></td></tr>
+  <tr><td><b>③ LPO/LRO 去 DSP</b></td><td>800G/1.6T 已规模商用；渗透率 2026 约 10–15% → 2027 约 22.5%</td><td><span class="up">新易盛（300502.SZ）：800G LPO 市占约 75%，批量供 Meta/亚马逊</span></td><td><span class="down">DSP 供应商（每模块省 100+ 美元）——Marvell 1150 亿美元收购 Lumentum 就是被逼的</span></td></tr>
+  <tr><td><b>④ 薄膜铌酸锂 TFLN</b></td><td>400G/lane（3.2T）节点硅调制逼近物理极限；2026 商用 → 2028 主流方案之一</td><td><span class="up">光库科技（300620.SZ）：国内唯一量产超高速 TFLN 调制器、国内市占超 90%、已过英伟达认证份额超 40%；材料端天通股份（600330.SH）与旭创签长协</span></td><td><span class="down">纯硅调制路线在 3.2T 的份额 + InP EML 调制路线（但 InP 外挂光源仍必需，属结构性受损非消灭）</span></td></tr>
+  <tr><td><b>⑤ OCS 光交换</b></td><td>2026 是产业元年（出货上修至近 6000 台）；2027 合计超 2 万台；2030 市场 40–80 亿美元</td><td><span class="up">赛微电子（300456.SZ）：Silex 为谷歌独家代工 MEMS-OCS 芯片、占物料成本 30–40%、毛利率 90%；整机代工光库科技份额超 70%</span></td><td><span class="down">传统电交换机（让出超大集群一块增量，但十年内无法被完全替代）</span></td></tr>
+  <tr><td><b>⑥ CPO/NPO</b></td><td>NPO 2027 放量 1100–1200 万只 → 2028 达 3000–3500 万只；CPO 渗透 2026 约 1% → 2028 约 8–9%</td><td><span class="up">天孚通信：英伟达 CPO 供应链唯一中国大陆上市公司，Q3 单季毛利率 65.05%（+11.4pct）</span></td><td><span class="down">模块标准化组装环节（"可插拔"形态被取消）——详见上一份判决页</span></td></tr>
+  <tr><td><b>⑦ 铜光双轨（224G 铜缆）</b></td><td>224G 无源 DAC 有效距离缩到 1m，AEC 补位到 7m；英伟达定调"能用铜就用铜"</td><td><span class="up">立讯精密（002475.SZ）：唯一直接给英伟达供铜缆成品的中国公司；兆龙互连（300913.SZ）全球唯三掌握 112G</span></td><td><span class="down">低端 DAC 价格战参与者（40 家供应商涌入）+ 押注 224G 延续不到 448G 的连接器厂；光侧受损面是 1m 内极短距</span></td></tr>
+</table>
+
+<h2>一、速率升级：1.6T 是 2026–2027 的钱，3.2T 是 2028 的接力棒</h2>
+<p>高盛一年内第三次上修：2026–2028 全球光模块市场 677/1314/1485 亿美元（分别上调 33%/81%/115%）。速率迭代周期从云计算时代 4–5 年压缩到<b>约 2 年</b>。1.6T 的真实瓶颈不是需求是<b>物料</b>：200G EML 全市场能批量交付的只有三家，DSP 紧缺预计延续到 2028 年底。</p>
+<table>
+  <tr><th>方向</th><th>公司</th><th>依据</th></tr>
+  <tr><td rowspan="3"><span class="up">受益</span></td><td>中际旭创（300308.SZ）</td><td>1.6T 硅光市占 50–60%；2026 年硅光出货占比 1.6T 68%、年底 70%；部分客户给 2028 指引</td></tr>
+  <tr><td>源杰科技（688498.SH）、长光华芯（688048.SH）</td><td>200G EML 计划 2026Q4 量产；高功率 CW 供不应求</td></tr>
+  <tr><td>罗博特科（300757.SZ）、日联科技（688531.SH）</td><td>1.6T 采样示波器带宽 50→65GHz，单线价值量翻倍以上</td></tr>
+  <tr><td rowspan="2"><span class="down">受损</span></td><td>未绑 EML 长协的二线模块厂</td><td>拿不到 200G EML = 拿不到 1.6T 门票；"物料能力而非产能是真实约束"</td></tr>
+  <tr><td>低速率产能持有者</td><td>800G 2026 年降价 15–20%，行业年降 15%（旭创自身 8–12%），400G 及以下持续下行</td></tr>
+</table>
+
+<h2>二、硅光：从替代方案变成平台底座</h2>
+<p>硅光在高速模块中渗透率 68%/73%/74%（2026–2028），核心逻辑是成本（同速率低约 20%）和激光器用量（1.6T 从 8 颗降到 4 颗）。<b>新增卡点是硅光晶圆代工</b>：Tower/GF 产能排到 2027 年后，12 英寸硅光晶圆涨价 15–25%、部分超 50%。</p>
+<table>
+  <tr><th>方向</th><th>公司</th><th>依据</th></tr>
+  <tr><td rowspan="2"><span class="up">受益</span></td><td>中际旭创（300308.SZ）</td><td>智禾光通硅光良率约 95%；约 80% 硅光产能依赖 Tower 代工，预付 2 亿美元锁定</td></tr>
+  <tr><td>芯联集成（688469.SH）、中芯国际（688981.SH）、光迅科技（002281.SZ）</td><td>粤芯为大陆唯一 12 英寸硅光大规模量产（未上市）；光迅 102 亿硅光芯片项目 2027 年底交付</td></tr>
+  <tr><td><span class="down">受损</span></td><td>纯 EML 供应商、磷化铟衬底厂</td><td>EML 用量被侵蚀；InP 衬底单位用量下降但 1.6T/3.2T 总量增长仍驱动需求——"份额受损、总量受益"，住友/AXT 与云南锗业（002428.SZ）均属此类</td></tr>
+</table>
+
+<h2>三、LPO/LRO：DSP 的第一刀</h2>
+<p>LPO 已在 800G/1.6T 规模商用，功耗降 40–50%（800G LPO 5–8W）。它的最大意义是给出信号：<b>DSP 的价值池可以被工程手段直接拿走</b>。Marvell 以 1150 亿美元收购 Lumentum（2026-10-28 宣布，全股票，TAM 5500 亿美元），本质就是 DSP 护城河在 LPO/CPO/NPO 三重弱化下的跨周期防御。</p>
+<table>
+  <tr><th>方向</th><th>公司</th><th>依据</th></tr>
+  <tr><td><span class="up">受益最大</span></td><td>新易盛（300502.SZ）</td><td>800G LPO 市占约 75%，批量供 Meta、亚马逊；1.6T LRO 基于 200G/lane 是其差异化路线</td></tr>
+  <tr><td><span class="down">受损最大</span></td><td>Broadcom（AVGO.O）、Marvell（MRVL.O）——<b>非 A 股</b></td><td>DSP 单机价值量被部分移除，每模块省 100+ 美元；Retimer 在光模块侧的增量被抹掉（但在铜缆 AEC 侧反而爆发）</td></tr>
+  <tr><td><span class="down">A 股受损面</span></td><td>依赖 DSP 溢价的二线模块厂</td><td>LPO 抬高系统级协同门槛（电口需与主机芯片联合优化），二线厂更难做多厂商混插</td></tr>
+</table>
+
+<h2>四、薄膜铌酸锂：3.2T 的材料换道，国内唯一"全球同步领跑"的赛道</h2>
+<p>中信证券判断：400G/lane 节点<b>材料体系取代封装工艺成为竞争核心</b>。TFLN 依赖 Pockels 效应的带宽优势，且是国内光芯片最有机会全球同步竞争的环节（硅光、InP 国内都是追赶者）。</p>
+<table>
+  <tr><th>方向</th><th>公司</th><th>依据</th></tr>
+  <tr><td rowspan="3"><span class="up">受益</span></td><td>光库科技（300620.SZ）</td><td>2019 年收购 Lumentum 铌酸锂资产起家，国内唯一量产超高速 TFLN 调制器（全球仅三家）；毛利率 48–55%，在手订单超 16 亿锁至 2026 年底；英伟达认证、采购份额超 40%</td></tr>
+  <tr><td>天通股份（600330.SH）、福晶科技（002222.SZ）</td><td>天通 8 英寸量产/12 英寸完成研发、与旭创签年供 30 万片级长协；福晶供高纯晶体</td></tr>
+  <tr><td>德科立（688205.SH）</td><td>子公司铌奥光电做 TFLN 调制器芯片，另有 OCS 光波导方案送样谷歌</td></tr>
+  <tr><td rowspan="2"><span class="down">受损/风险</span></td><td>纯硅调制 + InP EML 调制路线</td><td>3.2T 节点份额被侵蚀；但 InP 外挂光源仍必需，属结构性挤压</td></tr>
+  <tr><td>行业层面</td><td>五氧化二铌九成依赖巴西进口；TFLN 占模块总成本仅 10–15%，涨价传导空间有限；头部公司估值已计入较满</td></tr>
+</table>
+
+<h2>五、OCS：从谷歌独门变成全球 CSP 通用选项</h2>
+<p>2026 年出货上修至近 6000 台确立产业元年；Lumentum 指引 2027 年 15000 台以上。需求主体从谷歌扩到甲骨文/微软/AWS/Meta（POC）→ 快手 2027 → 国内大厂 2028。</p>
+<table>
+  <tr><th>方向</th><th>公司</th><th>依据</th></tr>
+  <tr><td rowspan="3"><span class="up">受益</span></td><td>赛微电子（300456.SZ）</td><td>瑞典 Silex 为谷歌<b>独家</b>代工 MEMS-OCS 芯片，占物料成本 30–40%，毛利率 90%</td></tr>
+  <tr><td>光库科技（300620.SZ）</td><td>谷歌 OCS 核心整机代工份额超 70%（OCS + TFLN 双卡位，本表唯一双线核心标的）</td></tr>
+  <tr><td>腾景科技（688195.SH）</td><td>国内唯一覆盖 MEMS/液晶/压电陶瓷三种主流 OCS 方案的平台型供应商——天然对冲技术路线切换风险（MEMS→DLBS 的教训见下）</td></tr>
+  <tr><td><span class="down">受损</span></td><td>传统电交换机厂商</td><td>超大集群增量被分流，但精细调度/组播/流量整形不可替代，属"让出一块增量"而非替代；另注意谷歌已转向压电陶瓷方案下单——<b>单一路线供应商有订单节奏风险</b></td></tr>
+</table>
+
+<h2>六、CPO/NPO：上份判决页已详述，这里只补三句</h2>
+<p>① NPO 2027 年 1100–1200 万只（谷歌 500–600 万、英伟达 200–300 万、AWS 200 万，单价约 1200 美元）；② CPO 良率是硬约束——单颗光引擎 95%，集成 32 颗全对良率仅 19.4%；③ 2030 年格局推演：可插拔 65–70% / CPO 20–25% / LPO 5–10%，<b>共存而非替代</b>。受益最大天孚通信（300394.SZ）、受损最大为标准化组装环节与 DSP——详细量化见 <b>cpo-npo-winners-losers-20261122.html</b>。</p>
+
+<h2>七、铜光双轨：被产业实践纠正最彻底的一条叙事</h2>
+<p>"光进铜退"在 2026 年被改写：224G/lane 下无源 DAC 有效距离从 5m（25G 时代）缩到 <b>1.0–1.5m</b>（448G 约 0.25m），但英伟达 GTC 定调"要尽可能长时间地用铜，在必须的地方用光"——NVL72 单柜塞 5000+ 对镀银 twinax，省 20kW 光功耗、25.4 万美元器件成本。<b>机柜内 Scale-up 用铜，机柜间 Scale-out 用光。</b></p>
+<table>
+  <tr><th>方向</th><th>公司</th><th>依据</th></tr>
+  <tr><td rowspan="3"><span class="up">受益（铜侧）</span></td><td>立讯精密（002475.SZ）</td><td>唯一直接给英伟达供铜缆成品的中国公司，DAC 份额约 5–8%、单机价值 500 美元+，同步开发 224G/448G CPC</td></tr>
+  <tr><td>兆龙互连（300913.SZ）、沃尔核材（002130.SZ）</td><td>兆龙全球唯三掌握 112G PAM4；沃尔 2025 高速通信线收入 10.17 亿（+238%）</td></tr>
+  <tr><td>沪电股份（002463.SZ）、生益科技（600183.SH）</td><td>224G 需 M8 级超低损耗 CCL，单价为普通品 3–5 倍</td></tr>
+  <tr><td rowspan="2"><span class="down">受损</span></td><td>低端 DAC 加工环节</td><td>40 家供应商涌入、价格战已现；DAC 适用半径从 5m 缩到 1m，2–7m 被 AEC 替代</td></tr>
+  <tr><td>押错代际的连接器厂</td><td>224G 定点无法延续到 448G 就被重置——<b>一代平台切换重置一次供应商格局</b>，这对上游材料/设备商最致命</td></tr>
+</table>
+
+<h2>八、一张图看懂"越上游越赚钱"</h2>
+<div class="chartbox"><div id="c1" class="chart"></div></div>
+<p>三季报的硬数据：Q3 净利率中际旭创 30.9%、新易盛 35.1%、<b>天孚通信 45.7%</b>——越靠近模块组装收入越大、利润率越薄；越靠近上游器件越赚钱。这就是七条趋势共同指向的定价逻辑：<b>价值不在"组装"，在"瓶颈"。</b>200G EML、CW 光源、FAU、硅光代工、MEMS 芯片——每一块的共同特征是"物料能力而非产能"构成约束，拥有约束的人拥有定价权。</p>
+<p class="meta">来源：三家公司 2026 三季报（搜狐/赛迪网 2026-11-13 转引，需核实原文）。</p>
+
+<h2>九、三个风险点（所有受益判断的前提）</h2>
+<p><b>① 交易的是斜率不是景气。</b>"易中天"三季报齐报喜但 11 月集体大跌（单日一度 -9% 至 -11%）：旭创/新易盛 PE(TTM) 仅 17.9/15.8 倍、处自身近五年 2%/9% 分位——市场定价的分歧在"2028 年之后增速的斜率"，不在当前景气。新易盛 Q3 环比 -19.1% 是最刺眼的边际信号。</p>
+<p><b>② 上游卡点比速率更关键。</b>DSP（紧缺至 2028 年底，英伟为此向 Marvell 投资 20 亿美元锁专线）、100G+ EML（国产化率&lt;5%）、InP 衬底（九成海外、缺口百万片级）、硅光代工（Tower/GF 排至 2027 年后）——缺任何一块，模块厂有产能也交付不了。</p>
+<p><b>③ 技术路线押错代际的风险。</b>硅光→TFLN、MEMS→压电陶瓷、224G→448G，每次切换都重置供应商格局；腾景科技"三种 OCS 方案全覆盖"是对冲此风险的范式。反过来说，<b>天孚/光库/源杰这类"多条趋势线交叉"的标的，本身就是对路线风险的分散。</b></p>
+
+<div class="foot">
+  <p><b>来源与时点</b>：核心数据来自 domain_search 检索（2026-11-22），底层来源包括：申万宏源/高盛光博会前瞻（腾讯新闻 2026-09-07）、高盛硅光渗透率报告（2026-09-17）、中信证券 TFLN 研报（2026-09-04）、光博会展台信息（科创板日报 2026-09-12）、OCS 出货上修（腾讯新闻 2026-08-28）、高速光模块产业调研纪要（发现报告 2026）、Marvell-Lumentum 合并公告（Lumentum 官网 2026-10-28）、英伟达 GTC/COMPUTEX"光铜双轨"定调（三个皮匠报告/Energy Solutions Intelligence 2026-10）、"易中天"三季报点评（赛迪网/搜狐 2026-11-13）。研报与媒体数据均为<b>非一手来源、需核实原文</b>；1.6T 出货量、OCS 市场规模、CPO 渗透率等机构预测分歧显著，已标注区间。</p>
+</div>
+<div class="disclaim">
+  <b>免责声明</b>：以上内容基于公开数据和量化分析，仅供参考，不构成投资建议。市场有风险，投资需谨慎。任何投资决策应结合个人风险承受能力、资金状况和投资目标独立判断，必要时咨询持牌专业机构。过往表现不预示未来收益。
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<script>
+(function(){
+  var c = echarts.init(document.getElementById('c1'));
+  c.setOption({
+    title:{text:'Q3 单季净利率对比：越上游越赚钱（2026 三季报）',left:'center',textStyle:{fontSize:14,color:'#1f2430'}},
+    tooltip:{trigger:'axis',axisPointer:{type:'shadow'},formatter:'{b}<br/>Q3 净利率: {c}%'},
+    grid:{left:60,right:40,top:50,bottom:40},
+    xAxis:{type:'category',data:['中际旭创\n(模块组装·规模之王)','新易盛\n(模块弹性之王)','天孚通信\n(上游器件·利润率之王)'],
+      axisLabel:{color:'#444',fontSize:12,interval:0},axisLine:{lineStyle:{color:'#999'}}},
+    yAxis:{name:'净利率 %',type:'value',min:0,max:55,nameTextStyle:{color:'#6b7280'},axisLabel:{color:'#6b7280'}},
+    series:[{
+      type:'bar',barWidth:'42%',
+      data:[
+        {value:30.9,itemStyle:{color:'#2563a8'}},
+        {value:35.1,itemStyle:{color:'#2563a8'}},
+        {value:45.7,itemStyle:{color:'#c0392b'},label:{show:true,position:'top',formatter:'+14.8pct vs 旭创',fontSize:11,color:'#c0392b'}}
+      ],
+      label:{show:true,position:'top',formatter:'{c}%',fontSize:12,color:'#333'},
+      itemStyle:{borderRadius:[4,4,0,0]}
+    }]
+  });
+  window.addEventListener('resize',function(){c.resize();});
+})();
+</script>
+</body>
+</html>
