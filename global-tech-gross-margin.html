@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全球科技股：谁常年维持超高毛利率？</title>
+<style>
+  :root{
+    --bg:#0D0D10; --panel:#141418; --card:#151519;
+    --gold:#D4AF37; --gold-dim:#C9A227; --gold-line:rgba(212,175,55,.22);
+    --txt:#E8E4DA; --muted:#9A968C; --dim:#6F6B60;
+    --red:#E2574C; --blue:#8FB8FF; --grid:#2A2A32;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg); color:var(--txt);
+    font-family:"FangSong","仿宋","STFangsong","KaiTi",serif;
+    font-size:16px; line-height:1.85; letter-spacing:.02em;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:56px 32px 80px;}
+  .back{
+    display:inline-block;color:var(--muted);font-size:13px;text-decoration:none;
+    font-family:"Microsoft YaHei",sans-serif;letter-spacing:.05em;margin-bottom:26px;
+    border:1px solid var(--grid);border-radius:999px;padding:4px 14px;transition:all .2s;
+  }
+  .back:hover{color:var(--gold);border-color:var(--gold-line);}
+
+  header{border-bottom:1px solid var(--gold-line);padding-bottom:28px;margin-bottom:44px;}
+  .kicker{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+  .kicker .bar{width:34px;height:3px;background:var(--gold);border-radius:2px;}
+  .kicker span{color:var(--gold-dim);font-size:13px;letter-spacing:.35em;font-family:"Microsoft YaHei",sans-serif;}
+  h1{font-size:34px;font-weight:600;letter-spacing:.05em;margin-bottom:14px;line-height:1.4;}
+  h1 em{font-style:normal;color:var(--gold);}
+  .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;}
+  .tag{
+    font-family:"Microsoft YaHei",sans-serif;font-size:12px;letter-spacing:.08em;
+    color:var(--gold);border:1px solid var(--gold-line);border-radius:999px;
+    padding:3px 14px;background:rgba(212,175,55,.06);
+  }
+  .tag.plain{color:var(--muted);border-color:var(--grid);background:transparent;}
+  .lead{margin-top:20px;color:var(--muted);font-size:16px;max-width:840px;}
+
+  section{margin-bottom:52px;}
+  h2{
+    display:flex;align-items:center;gap:12px;
+    font-size:23px;font-weight:600;letter-spacing:.06em;margin-bottom:8px;
+  }
+  h2 .m{
+    width:20px;height:20px;flex:0 0 20px;display:inline-block;
+    transform:rotate(45deg);border:1.5px solid var(--gold);
+  }
+  h2 .no{color:var(--gold);font-family:"Microsoft YaHei",sans-serif;font-size:15px;margin-right:2px;}
+  .sub{color:var(--muted);font-size:14px;margin-bottom:22px;letter-spacing:.06em;font-family:"Microsoft YaHei",sans-serif;}
+  h3{font-size:17px;font-weight:600;color:var(--gold);margin:26px 0 12px;letter-spacing:.05em;}
+  h3 .dot{color:var(--gold-dim);margin-right:8px;}
+
+  .card{
+    background:var(--card);border:1px solid rgba(212,175,55,.14);
+    border-radius:14px;padding:26px 30px;margin:18px 0;
+  }
+  .card.flat{border-color:var(--grid);background:var(--panel);}
+  .card.tier1{border-left:3px solid var(--gold);}
+  .card.tier2{border-left:3px solid var(--blue);}
+  .card.tier3{border-left:3px solid var(--red);}
+
+  .tbl-wrap{overflow-x:auto;margin:16px 0;}
+  table{width:100%;border-collapse:collapse;font-size:14.5px;}
+  th{
+    font-family:"Microsoft YaHei",sans-serif;font-weight:500;letter-spacing:.05em;
+    color:var(--gold);text-align:left;padding:11px 14px;
+    border-bottom:1px solid var(--gold-line);white-space:nowrap;
+  }
+  td{padding:10px 14px;border-bottom:1px solid rgba(42,42,50,.8);color:var(--txt);}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:rgba(212,175,55,.045);}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  td .hl{color:var(--gold);font-weight:600;}
+  td .hlr{color:var(--red);font-weight:600;}
+  td .hlb{color:var(--blue);font-weight:600;}
+  .src{color:var(--dim);font-size:12px;font-family:"Microsoft YaHei",sans-serif;}
+
+  .formula{
+    text-align:center;font-size:19px;color:var(--gold);
+    background:var(--panel);border:1px dashed var(--gold-line);
+    border-radius:12px;padding:22px 18px;margin:18px 0;letter-spacing:.04em;
+  }
+  .formula small{display:block;color:var(--muted);font-size:13px;margin-top:10px;font-family:"Microsoft YaHei",sans-serif;letter-spacing:.05em;}
+
+  ul.clean{list-style:none;}
+  ul.clean li{padding:9px 0 9px 26px;position:relative;border-bottom:1px dashed rgba(42,42,50,.7);}
+  ul.clean li:last-child{border-bottom:none;}
+  ul.clean li::before{
+    content:"";position:absolute;left:4px;top:19px;width:8px;height:8px;
+    transform:rotate(45deg);background:var(--gold);opacity:.8;
+  }
+  ul.clean li b{color:var(--gold);font-weight:600;}
+  .note{color:var(--muted);font-size:14px;}
+
+  .fig{
+    background:var(--panel);border:1px solid var(--grid);border-radius:14px;
+    padding:18px;margin:18px 0;
+  }
+  .fig svg{width:100%;height:auto;display:block;}
+  .fig-caption{color:var(--muted);font-size:13px;margin-top:12px;text-align:center;font-family:"Microsoft YaHei",sans-serif;}
+
+  .concl{
+    border-left:3px solid var(--gold);padding:6px 0 6px 22px;margin:14px 0;
+  }
+  .concl .idx{color:var(--gold);font-family:"Microsoft YaHei",sans-serif;font-weight:600;margin-right:10px;}
+  .concl p{color:var(--txt);font-size:15.5px;}
+  .concl .tagline{color:var(--muted);font-size:13.5px;margin-top:4px;}
+
+  footer{
+    border-top:1px solid var(--gold-line);margin-top:60px;padding-top:22px;
+    color:var(--dim);font-size:12px;line-height:2;
+    font-family:"Microsoft YaHei",sans-serif;
+  }
+  @media(max-width:720px){
+    .wrap{padding:36px 18px 60px;}
+    h1{font-size:26px;}
+    h2{font-size:19px;}
+    .card{padding:20px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <a href="index.html" class="back">← 返回首页</a>
+
+  <!-- ================= 头部 ================= -->
+  <header>
+    <div class="kicker"><div class="bar"></div><span>GLOBAL TECH · GROSS MARGIN</span></div>
+    <h1>全球科技股：谁<em>常年</em>维持超高毛利率？</h1>
+    <div class="meta">
+      <span class="tag">数据读取 2026-11-22</span>
+      <span class="tag">口径: GAAP / non-GAAP 分列</span>
+      <span class="tag plain">样本: 全球 12 家科技龙头</span>
+    </div>
+    <p class="lead">
+      "常年"两个字是照妖镜。当下毛利率榜首的美光达 <b style="color:var(--red)">86.8%</b>，但去年同期只有约 45%——这是 HBM 缺货涨价打出来的数字，不是常年水平。
+      真正穿越周期的超高毛利，只有靠 <b style="color:var(--gold)">卖 IP、卖订阅、卖设计工具</b> 的公司才拿得到：多卖一份几乎不增加成本。
+      本文按"能否穿越周期"把全球科技股分成三层梯队，并给出可落地的选股判据。
+    </p>
+  </header>
+
+  <section id="s1">
+    <div class="concl"><span class="idx">01</span><p>真正常年 80%+ 的只有 IP 授权与软件订阅这一小撮：Arm、Adobe、Cadence、Synopsys、Salesforce。</p><div class="tagline">共同点是边际成本近零，不是卖硬件。</div></div>
+    <div class="concl"><span class="idx">02</span><p>Nvidia 的 74.9% 是 AI 浪潮之后才拉上去的，AI 之前常年只有 60~65%；TSMC、ASML 属结构性高毛利但受资本开支与景气双重影响。</p><div class="tagline">高毛利 ≠ 常年高毛利。</div></div>
+    <div class="concl"><span class="idx">03</span><p>毛利率的含金量 = 高毛利 × 持续性 × 费用率。Adobe 毛利 89% 但净利率只有 27%；ASML 毛利 57% 却有 44% 营业利润率。</p><div class="tagline">看毛利必须连着费用率一起看。</div></div>
+  </section>
+
+  <!-- ================= 一、判据 ================= -->
+  <section id="s2">
+    <h2><span class="m"></span><span class="no">一</span>判据：毛利率的含金量怎么算</h2>
+    <div class="sub">单看毛利率会骗人——它只是一个毛利率，不是一门好生意。</div>
+
+    <div class="formula">
+      毛利率含金量 = 高毛利 × 持续性 × 费用率
+      <small>三个因子缺一不可：水平筛质量，波动率排周期，费用率看落到净利润还剩多少</small>
+    </div>
+
+    <div class="card">
+      <h3><span class="dot">◆</span>为什么"持续性"比"绝对值"重要</h3>
+      <ul class="clean">
+        <li><b>Micron 86.8%，去年约 45%</b> —— HBM 缺货涨价 + 2026 全年产能售罄，新产线要到 2027 年底才放量，届时毛利率大概率回落。这是周期高点，不是护城河。</li>
+        <li><b>SK海力士 72%，2024 Q1 才 23%</b> —— 同一逻辑，两年翻三倍，存储行业的毛利从来不是"常年"这个概念。</li>
+        <li><b>Nvidia 74.9%，AI 之前 60~65%</b> —— 有真实护城河（CUDA 生态），但 75% 这个数字本身就是 AI 景气周期给的，不宜线性外推。</li>
+        <li><b>Adobe 88~89%，常年稳定</b> —— 创意软件订阅，用户很难迁移，这才是"常年高毛利"的样子。</li>
+      </ul>
+    </div>
+
+    <div class="card flat">
+      <h3><span class="dot">◆</span>费用率：毛利率到净利润之间的漏斗</h3>
+      <p class="note">
+        Adobe 毛利率 <span class="hl">89%</span>，但净利率只有 <span class="hlr">27%</span>——销售与获客费用吃掉了大半；
+        ASML 毛利率 <span class="hlb">57.5%</span>（设备里已是天花板），营业利润率却有 <span class="hlb">44%</span>——光刻机全球垄断，根本不需要打广告。
+        <b>所以做多因子选股时，要把"毛利率水平"和"毛利率波动率"拆成两个因子</b>：前者筛质量，后者排除周期股伪装。真正值钱的是"连续 8 个季度毛利率 &gt; 70% 且波动小于 5 个点"这类稳定性筛选，而不是单季排名。
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= 二、三层梯队图 ================= -->
+  <section id="s3">
+    <h2><span class="m"></span><span class="no">二</span>三层梯队全景图</h2>
+    <div class="sub">按毛利率从高到低排列，颜色区分能否穿越周期：金=结构性常年，蓝=结构性但吃景气，红=周期冲高。</div>
+
+    <div class="fig">
+      <svg viewBox="0 0 920 620" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="全球科技股毛利率三层梯队条形图">
+        <g font-family="Microsoft YaHei, sans-serif" font-size="13" fill="#9A968C">
+          <text x="30" y="28" fill="#D4AF37" font-size="14">第一层 · 结构性常年高毛利（卖 IP / 订阅 / 设计工具）</text>
+        </g>
+
+        <g font-family="FangSong, 仿宋, serif" font-size="15" fill="#E8E4DA">
+          <text x="30" y="58">Arm</text>
+          <text x="30" y="94">Adobe</text>
+          <text x="30" y="130">Cadence</text>
+          <text x="30" y="166">Synopsys</text>
+          <text x="30" y="202">Salesforce</text>
+        </g>
+        <rect x="150" y="46" width="630" height="16" rx="3" fill="#D4AF37"/>
+        <rect x="150" y="82" width="571" height="16" rx="3" fill="#D4AF37"/>
+        <rect x="150" y="118" width="563" height="16" rx="3" fill="#D4AF37"/>
+        <rect x="150" y="154" width="512" height="16" rx="3" fill="#D4AF37"/>
+        <rect x="150" y="190" width="497" height="16" rx="3" fill="#D4AF37"/>
+        <g font-family="Microsoft YaHei, sans-serif" font-size="13" fill="#D4AF37">
+          <text x="792" y="59">98.3%</text>
+          <text x="733" y="95">88.1%</text>
+          <text x="725" y="131">88.0%</text>
+          <text x="674" y="167">80%+</text>
+          <text x="659" y="203">77.7%</text>
+        </g>
+
+        <line x1="30" y1="228" x2="890" y2="228" stroke="#2A2A32" stroke-width="1"/>
+        <text x="30" y="256" fill="#8FB8FF" font-size="14" font-family="Microsoft YaHei, sans-serif">第二层 · 结构性高毛利，但吃景气饭（设计 / 软件云 / 制造垄断）</text>
+
+        <g font-family="FangSong, 仿宋, serif" font-size="15" fill="#E8E4DA">
+          <text x="30" y="286">Nvidia</text>
+          <text x="30" y="322">Microsoft</text>
+          <text x="30" y="358">TSMC</text>
+          <text x="30" y="394">Alphabet</text>
+          <text x="30" y="430">ASML</text>
+        </g>
+        <rect x="150" y="274" width="479" height="16" rx="3" fill="#8FB8FF"/>
+        <rect x="150" y="310" width="433" height="16" rx="3" fill="#8FB8FF"/>
+        <rect x="150" y="346" width="418" height="16" rx="3" fill="#8FB8FF"/>
+        <rect x="150" y="382" width="399" height="16" rx="3" fill="#8FB8FF"/>
+        <rect x="150" y="418" width="367" height="16" rx="3" fill="#8FB8FF"/>
+        <g font-family="Microsoft YaHei, sans-serif" font-size="13" fill="#8FB8FF">
+          <text x="641" y="287">74.9%</text>
+          <text x="595" y="323">67.8%</text>
+          <text x="580" y="359">65.4%</text>
+          <text x="561" y="395">62.4%</text>
+          <text x="529" y="431">57.5%</text>
+        </g>
+
+        <line x1="30" y1="456" x2="890" y2="456" stroke="#2A2A32" stroke-width="1"/>
+        <text x="30" y="484" fill="#E2574C" font-size="14" font-family="Microsoft YaHei, sans-serif">第三层 · 周期冲高，别当"常年"看（存储涨价）</text>
+
+        <g font-family="FangSong, 仿宋, serif" font-size="15" fill="#E8E4DA">
+          <text x="30" y="514">Micron 美光</text>
+          <text x="30" y="550">SK海力士</text>
+        </g>
+        <rect x="150" y="502" width="554" height="16" rx="3" fill="#E2574C"/>
+        <rect x="150" y="538" width="460" height="16" rx="3" fill="#E2574C"/>
+        <g font-family="Microsoft YaHei, sans-serif" font-size="13" fill="#E2574C">
+          <text x="716" y="515">86.8%</text>
+          <text x="622" y="551">72.0%</text>
+        </g>
+        <g font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#6F6B60">
+          <text x="150" y="579">注：条形长度对应毛利率数值。Arm / Cadence 为 non-GAAP，其余多为 GAAP；跨公司绝对值不严格可比。</text>
+          <text x="150" y="600">美光去年同期约 45%，SK海力士 2024 Q1 为 23% —— 第三层的高毛利不可外推。</text>
+        </g>
+      </svg>
+      <div class="fig-caption">毛利率三层梯队 · 金=结构性常年 / 蓝=吃景气 / 红=周期冲高 · 数据读取 2026-11-22</div>
+    </div>
+  </section>
+
+  <!-- ================= 三、第一层 ================= -->
+  <section id="s4">
+    <h2><span class="m"></span><span class="no">三</span>第一层：结构性常年高毛利</h2>
+    <div class="sub">卖知识产权或订阅，多卖一份几乎不增加成本——这是唯一能"常年"维持 80%+ 的生意模式。</div>
+
+    <div class="card tier1">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>公司</th><th>领域</th><th class="num">毛利率</th><th>口径 / 时点</th><th>为什么能常年高</th></tr></thead>
+          <tbody>
+            <tr><td class="hl">Arm</td><td>芯片 IP 授权</td><td class="num hl">98.3%</td><td>FY26 Q4 · non-GAAP</td><td>一份架构设计授权给苹果、高通等无数次，边际成本≈0</td></tr>
+            <tr><td class="hl">Adobe</td><td>创意软件订阅</td><td class="num hl">88.1%</td><td>FY26 Q3（FY25年报 89.3%）</td><td>创意软件事实标准，用户迁移成本高，订阅复制成本近零</td></tr>
+            <tr><td class="hl">Cadence</td><td>EDA 设计工具</td><td class="num hl">88.0%</td><td>2026 Q1 · non-GAAP</td><td>EDA 双寡头，没有它画不出先进芯片，定价权极硬</td></tr>
+            <tr><td class="hl">Synopsys</td><td>EDA 设计工具</td><td class="num hl">80%+</td><td>2026 Q1 · GAAP</td><td>EDA 另一极，与 Cadence 形成双寡头格局</td></tr>
+            <tr><td class="hl">Salesforce</td><td>SaaS 云服务</td><td class="num hl">77.7%</td><td>FY26 年报</td><td>CRM 云龙头，客户数据与流程沉淀形成高迁移成本</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:14px;">
+        <b style="color:var(--gold)">共同点：</b>卖的是知识产权、软件订阅或设计工具，不是实物。硬件每多卖一台就要多花材料钱；这些公司多卖一份只是多一次授权或一次下载，成本几乎不变——所以高毛利是结构性的、可以常年维持。
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= 四、第二层 ================= -->
+  <section id="s5">
+    <h2><span class="m"></span><span class="no">四</span>第二层：结构性高毛利，但吃景气饭</h2>
+    <div class="sub">有真护城河，但毛利率会被景气周期、资本开支或成本结构拉扯——不能把某一季的数字当常态。</div>
+
+    <div class="card tier2">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>公司</th><th>领域</th><th class="num">毛利率</th><th>口径 / 时点</th><th>需要注意什么</th></tr></thead>
+          <tbody>
+            <tr><td class="hlb">Nvidia</td><td>GPU / AI 芯片</td><td class="num hlb">74.9%</td><td>TTM</td><td>AI 之前常年 60~65%，75% 是 AI 浪潮后才拉上去的，有周期成分</td></tr>
+            <tr><td class="hlb">Microsoft</td><td>软件 + 云</td><td class="num hlb">67.8%</td><td>FY27 Q1（对应自然 2026 Q3）</td><td>软件业务拉高、Azure 云基础设施拉低，结构相对稳定</td></tr>
+            <tr><td class="hlb">TSMC</td><td>晶圆代工</td><td class="num hlb">65.4%</td><td>2026 Q3</td><td>先进制程垄断，但资本开支约占营收 30%，重资产模式</td></tr>
+            <tr><td class="hlb">Alphabet</td><td>搜索广告 / 云</td><td class="num hlb">62.4%</td><td>最新季度</td><td>广告为主，成本含流量获取与内容成本，毛利率被结构性压住</td></tr>
+            <tr><td class="hlb">ASML</td><td>光刻设备</td><td class="num hlb">57.5%</td><td>2026 Q3</td><td>EUV 光刻机全球唯一供应商，但整机是重制造，57% 已是设备天花板</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:14px;">
+        <b style="color:var(--blue)">分寸：</b>这一层不是"不够好"，而是毛利率的驱动因素里混进了景气变量。Nvidia 的 CUDA 生态是真护城河，TSMC 的先进制程是真垄断，ASML 更是全球独一份——但它们的毛利率数字会随资本开支周期、产能利用率和产品结构波动，不适合当作"常年恒定"的假设去做估值外推。
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= 五、第三层 ================= -->
+  <section id="s6">
+    <h2><span class="m"></span><span class="no">五</span>第三层：周期冲高，别当"常年"看</h2>
+    <div class="sub">这两家现在排在毛利率榜首，但恰恰是"高毛利＝好公司"这个直觉最容易踩的坑。</div>
+
+    <div class="card tier3">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>公司</th><th>领域</th><th class="num">当前毛利率</th><th>对照</th><th>判断</th></tr></thead>
+          <tbody>
+            <tr><td class="hlr">Micron 美光</td><td>存储芯片</td><td class="num hlr">86.8%</td><td>去年同期约 45%</td><td>HBM 缺货涨价，2026 全年产能售罄；新产线 2027 年底才放量，毛利率大概率回落</td></tr>
+            <tr><td class="hlr">SK海力士</td><td>存储芯片</td><td class="num hlr">72.0%</td><td>2024 Q1 仅 23%</td><td>同一逻辑，两年翻三倍；存储是典型周期行业，涨价期爆表、下行期能腰斩</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note" style="margin-top:14px;">
+        <b style="color:var(--red)">周期的本质：</b>产能建设要 2~3 年，需求爆发时供给跟不上，价格暴涨带来毛利率飙升；等新产能集中释放，价格回落、毛利率跟着下来。
+        用繁荣期的高毛利率给存储股做长期估值，是经典的周期股估值陷阱。前文"连续 8 季 &gt; 70% 且波动 &lt; 5 个点"的筛选条件，正好会把这一层排除在外。
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= 六、全表 ================= -->
+  <section id="s7">
+    <h2><span class="m"></span><span class="no">六</span>12 家全表对照</h2>
+    <div class="sub">按毛利率从高到低排列，标注口径、财年时点与持续性判断。</div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>公司</th><th class="num">毛利率</th><th>口径</th><th>财年 / 时点</th><th>梯队</th><th>持续性判断</th></tr></thead>
+        <tbody>
+          <tr><td>Arm</td><td class="num hl">98.3%</td><td>non-GAAP</td><td>FY26 Q4</td><td class="hl">第一层</td><td>常年 95%+，IP 授权边际成本近零</td></tr>
+          <tr><td>Adobe</td><td class="num hl">88.1%</td><td>GAAP</td><td>FY26 Q3</td><td class="hl">第一层</td><td>常年 88~90%，软件订阅稳定</td></tr>
+          <tr><td>Cadence</td><td class="num hl">88.0%</td><td>non-GAAP</td><td>2026 Q1</td><td class="hl">第一层</td><td>EDA 双寡头，定价权硬</td></tr>
+          <tr><td>Micron 美光</td><td class="num hlr">86.8%</td><td>GAAP</td><td>最新季度</td><td class="hlr">第三层</td><td>周期冲高，去年约 45%，不可外推</td></tr>
+          <tr><td>Synopsys</td><td class="num hl">80%+</td><td>GAAP</td><td>2026 Q1</td><td class="hl">第一层</td><td>EDA 双寡头，稳定</td></tr>
+          <tr><td>Salesforce</td><td class="num hl">77.7%</td><td>GAAP</td><td>FY26 年报</td><td class="hl">第一层</td><td>SaaS 订阅，常年 75~78%</td></tr>
+          <tr><td>Nvidia</td><td class="num hlb">74.9%</td><td>GAAP</td><td>TTM</td><td class="hlb">第二层</td><td>AI 前 60~65%，景气抬升明显</td></tr>
+          <tr><td>SK海力士</td><td class="num hlr">72.0%</td><td>GAAP</td><td>2026 Q1</td><td class="hlr">第三层</td><td>周期冲高，2024 Q1 仅 23%</td></tr>
+          <tr><td>Microsoft</td><td class="num hlb">67.8%</td><td>GAAP</td><td>FY27 Q1</td><td class="hlb">第二层</td><td>结构稳定，云业务稀释毛利</td></tr>
+          <tr><td>TSMC</td><td class="num hlb">65.4%</td><td>GAAP</td><td>2026 Q3</td><td class="hlb">第二层</td><td>垄断但重资产，资本开支约 30%</td></tr>
+          <tr><td>Alphabet</td><td class="num hlb">62.4%</td><td>GAAP</td><td>最新季度</td><td class="hlb">第二层</td><td>广告成本结构压制，长期稳定</td></tr>
+          <tr><td>ASML</td><td class="num hlb">57.5%</td><td>GAAP</td><td>2026 Q3</td><td class="hlb">第二层</td><td>设备天花板，但营业利润率高达 44%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="src" style="margin-top:10px;">注：全表按毛利率数值降序排列；梯队归类依据"持续性"而非单季数值高低。</p>
+  </section>
+
+  <!-- ================= 七、口径与数据源 ================= -->
+  <section id="s8">
+    <h2><span class="m"></span><span class="no">七</span>口径提醒与数据源</h2>
+    <div class="sub">研究严谨性说明——数字口径不同，跨公司比较需要留一分余地。</div>
+
+    <div class="card flat">
+      <ul class="clean">
+        <li><b>会计口径</b>：Arm、Cadence 为 non-GAAP 毛利率，其余多为 GAAP；两者计算口径不同，跨公司比绝对值并不严格可比。</li>
+        <li><b>财年截止日</b>：各公司财年不同，例如微软 FY27 Q1 对应自然年 2026 Q3；Adobe FY26 Q3 对应 2026-08-28。</li>
+        <li><b>TTM 与单季</b>：Nvidia 采用 TTM（滚动 12 个月）口径，其余多为最新单季或年度数据。</li>
+        <li><b>数据读取日</b>：2026-11-22。季度数据随时间滚动，引用时请核对最新财报。</li>
+        <li><b>来源</b>：SEC XBRL 财报 filing（各公司 10-K / 10-Q）、Motley Fool 市值与毛利率数据库、BigGo / udn 2026 年科技巨头毛利率横评。</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <div>◆ 砚 · 全球股市研究 · 数据读取 2026-11-22</div>
+    <div>全球科技股毛利率三层梯队：常年是照妖镜，真高毛利靠 IP 与订阅，周期冲高别当常年。</div>
+  </footer>
+
+</div>
+</body>
+</html>
