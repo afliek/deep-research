@@ -179,12 +179,123 @@
         ASML 毛利率 <span class="hlb">57.5%</span>（设备里已是天花板），营业利润率却有 <span class="hlb">44%</span>——光刻机全球垄断，根本不需要打广告。
         <b>所以做多因子选股时，要把"毛利率水平"和"毛利率波动率"拆成两个因子</b>：前者筛质量，后者排除周期股伪装。真正值钱的是"连续 8 个季度毛利率 &gt; 70% 且波动小于 5 个点"这类稳定性筛选，而不是单季排名。
       </p>
+      <p class="note" style="margin-top:12px;">
+        不过这里的费用率是按静态结构讲的。费用率本身为什么会大幅波动、把 GAAP 净利搅得忽高忽低？下一节用 Arm、Cadence、Synopsys 三家拆开看。
+      </p>
     </div>
   </section>
 
-  <!-- ================= 二、三层梯队图 ================= -->
+  <!-- ================= 二、毛利率稳定≠净利润稳定 ================= -->
+  <section id="s-new-profit">
+    <h2><span class="m"></span><span class="no">二</span>毛利率稳定 ≠ 净利润稳定：中间隔着四道关</h2>
+    <div class="sub">毛利是起点，不是终点——同样 90%+ 的毛利率，GAAP 净利能差出几倍。</div>
+
+    <div class="card">
+      <h3><span class="dot">◆</span>一：股权激励（SBC）是头号杀手</h3>
+      <p class="note">
+        股权激励按授予日股价计公允价值，<b>股价涨、扩招猛，费用就暴涨</b>——和当期经营好坏无关。更麻烦的是它"非现金"，被 non-GAAP 无条件加回后，账面利润立刻好看一大截。
+      </p>
+      <ul class="clean" style="margin-top:12px;">
+        <li><b>Arm</b>：SBC 占营收 <span class="hlr">21.4%</span>（FY2026 10.52 亿美元）。营业利润率 GAAP <span class="hlr">18.3%</span> vs non-GAAP <span class="hlb">43.0%</span>，差 <b>24.7 个点</b>。</li>
+        <li><b>Cadence</b>：SBC 占营收 <span class="hlr">8.6%</span>（FY2025 4.55 亿美元）。营业利润率 GAAP <span class="hlr">28.2%</span> vs non-GAAP <span class="hlb">44.0%</span>，GAAP EPS 4.44 vs non-GAAP 7.90，<b>差 1.8 倍</b>。</li>
+        <li><b>Cadence 的隐藏陷阱</b>：公司又花 <span class="hl">9.25 亿美元</span>回购对冲稀释。真实经济利润率介于 28.2% 和 44% 之间——用 non-GAAP 估值等于系统性美化。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3><span class="dot">◆</span>二：研发投入是主动选择，不是经营恶化</h3>
+      <p class="note">
+        Arm 研发费用从 FY2025 的 20.7 亿美元涨到 FY2026 的 <span class="hl">27.76 亿美元</span>（<b>+34%</b>），占营收 <span class="hl">56.4%</b>，增速快过收入。结果是营业利润率从 20.7% 掉到 18.3%——
+        这是<b>主动把当期利润换成未来产品线</b>（AGI CPU、下一代架构）的选择，不是护城河破了。研发是"当期费用、未来收益"，投入期利润被压是必然。
+      </p>
+    </div>
+
+    <div class="card">
+      <h3><span class="dot">◆</span>三：确认时点把利润表做成"阶梯状"</h3>
+      <p class="note">
+        <b>ASML</b> 的设备按客户<b>现场验收</b>确认收入——几台 EUV 因物流或安装晚几天，数亿欧元收入就顺延到下季度。2026 Q3 净利同比 <span class="hlb">+133%</span>，却因营收 116.62 亿欧元比预期 117.35 亿欧元差了 <b>0.6%</b>，股价闪崩 4%。
+      </p>
+      <p class="note" style="margin-top:12px;">
+        <b>Arm</b> 的大型 IP 授权在签约时一次性确认，license 收入能单季跳 50%，而 RPO 反而下降——需求没变，只是确认节奏。这类公司看 <b>ACV（年化合同价值）</b>比盯单季收入有意义得多。
+      </p>
+    </div>
+
+    <div class="card">
+      <h3><span class="dot">◆</span>四：一次性损益与并购摊销</h3>
+      <p class="note">
+        Arm 上年同期有 <span class="hl">1.31 亿美元</span>处置业务收益，今年没有——净利润同比就凭空少一块。Synopsys 收购 Ansys 后，FY2025 GAAP 净利 13.36 亿美元，<span class="hlr">比 FY2024 的 14.42 亿还低</span>，但 non-GAAP 净利 21.38 亿美元是上升的——并购摊销与整合费用把 GAAP 数字搅浑了。
+      </p>
+    </div>
+
+    <div class="card flat">
+      <h3><span class="dot">◆</span>放大器：经营杠杆是双刃剑</h3>
+      <p class="note">
+        高毛利意味着成本结构里几乎全是<b>固定的人力与研发</b>，边际成本极低。好处是收入加速时利润爆发，代价是收入一放缓利润就塌方——收入变动 10%，利润能变动 30%+。
+        <b>净利润波动大，恰恰是高毛利模式的另一面，不是矛盾。</b>
+      </p>
+    </div>
+
+    <h3><span class="dot">◆</span>Arm 每 100 美元收入去向（FY2026 全年 GAAP 口径）</h3>
+    <div class="fig">
+      <svg viewBox="0 0 920 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Arm FY2026 从毛利率到营业利润的瀑布分解">
+        <g font-family="FangSong, 仿宋, serif" font-size="15" fill="#E8E4DA">
+          <text x="20" y="34">毛利率</text>
+          <text x="20" y="80">研发投入</text>
+          <text x="20" y="126">管理销售</text>
+          <text x="20" y="172">GAAP 营业利润</text>
+          <text x="20" y="218">加回股权激励</text>
+          <text x="20" y="264">其他调整</text>
+          <text x="20" y="310">non-GAAP 营业利润</text>
+        </g>
+        <rect x="230" y="18" width="620" height="24" rx="3" fill="#D4AF37"/>
+        <rect x="386" y="64" width="464" height="24" rx="3" fill="#E2574C"/>
+        <rect x="498" y="110" width="352" height="24" rx="3" fill="#E2574C"/>
+        <rect x="708" y="156" width="142" height="24" rx="3" fill="#D4AF37"/>
+        <rect x="586" y="202" width="122" height="24" rx="3" fill="#8FB8FF"/>
+        <rect x="564" y="248" width="22" height="24" rx="3" fill="#8FB8FF"/>
+        <rect x="496" y="294" width="354" height="24" rx="3" fill="#D4AF37"/>
+        <g font-family="Microsoft YaHei, sans-serif" font-size="13" font-weight="500">
+          <text x="852" y="36" fill="#D4AF37">97.5%</text>
+          <text x="838" y="82" fill="#E2574C">−56.4%</text>
+          <text x="852" y="128" fill="#E2574C">−22.8%</text>
+          <text x="852" y="174" fill="#D4AF37">18.3%</text>
+          <text x="710" y="220" fill="#8FB8FF">+21.4%</text>
+          <text x="588" y="266" fill="#8FB8FF">+3.3%</text>
+          <text x="852" y="312" fill="#D4AF37">43.0%</text>
+        </g>
+        <line x1="20" y1="340" x2="900" y2="340" stroke="#2A2A32" stroke-width="1"/>
+        <text x="20" y="362" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#6F6B60">口径：FY2026 全年 GAAP（截至 2026-03-31）；98.3% 为 FY26 Q4 non-GAAP，两者时点与口径不同，不可直接比较。数据源：Arm FY2026 股东信。</text>
+      </svg>
+      <div class="fig-caption">97.5 − 56.4 − 22.8 = 18.3；18.3 + 21.4 + 3.3 = 43.0 · 金=起点/结果，红=费用扣减，蓝=口径加回</div>
+    </div>
+
+    <h3><span class="dot">◆</span>实用读法：四看四不看</h3>
+    <div class="card flat">
+      <ul class="clean">
+        <li><b>看营业利润与自由现金流，不看 GAAP 净利润</b>——后者被 SBC、摊销、一次性项目污染。</li>
+        <li><b>看 ACV / RPO / 在手订单，不看单季收入</b>——平滑掉确认时点噪音。</li>
+        <li><b>看 non-GAAP 但要警惕</b>：SBC 被无条件加回时，问一句"公司是不是在回购对冲稀释"。</li>
+        <li><b>净利率低不等于生意差</b>：Arm 18% 的营业利润率，是主动把 56% 收入投进研发的结果。</li>
+      </ul>
+    </div>
+
+    <h3><span class="dot">◆</span>GAAP / non-GAAP 三家对照</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>公司</th><th>SBC 占营收</th><th class="num">GAAP 营业利润率</th><th class="num">non-GAAP 营业利润率</th><th>GAAP vs non-GAAP 差异</th><th>关键扰动项</th></tr></thead>
+        <tbody>
+          <tr><td class="hl">Arm</td><td class="hlr">21.4%</td><td class="num hlr">18.3%</td><td class="num hlb">43.0%</td><td>差 24.7 个点</td><td>研发 +34%、SBC 10.52 亿美元</td></tr>
+          <tr><td class="hl">Cadence</td><td class="hlr">8.6%</td><td class="num hlr">28.2%</td><td class="num hlb">44.0%</td><td>EPS 4.44 vs 7.90（1.8×）</td><td>回购 9.25 亿美元对冲稀释</td></tr>
+          <tr><td class="hl">Synopsys</td><td class="src">未单独披露</td><td class="num hlr" style="font-size:13px;">净利 13.36 亿</td><td class="num hlb" style="font-size:13px;">净利 21.38 亿</td><td>GAAP 降 / non-GAAP 升</td><td>Ansys 并购摊销 + 整合费（此行为净利口径）</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="src" style="margin-top:10px;">口径说明：三行数据分别来自各公司 FY2025/FY2026 财报与股东信，财年截止日不同；Synopsys 一行为净利口径（亿美元），与另两家营业利润率不可直接横比。</p>
+  </section>
+
+  <!-- ================= 三、三层梯队图 ================= -->
   <section id="s3">
-    <h2><span class="m"></span><span class="no">二</span>三层梯队全景图</h2>
+    <h2><span class="m"></span><span class="no">三</span>三层梯队全景图</h2>
     <div class="sub">按毛利率从高到低排列，颜色区分能否穿越周期：金=结构性常年，蓝=结构性但吃景气，红=周期冲高。</div>
 
     <div class="fig">
@@ -260,7 +371,7 @@
 
   <!-- ================= 三、第一层 ================= -->
   <section id="s4">
-    <h2><span class="m"></span><span class="no">三</span>第一层：结构性常年高毛利</h2>
+    <h2><span class="m"></span><span class="no">四</span>第一层：结构性常年高毛利</h2>
     <div class="sub">卖知识产权或订阅，多卖一份几乎不增加成本——这是唯一能"常年"维持 80%+ 的生意模式。</div>
 
     <div class="card tier1">
@@ -284,7 +395,7 @@
 
   <!-- ================= 四、第二层 ================= -->
   <section id="s5">
-    <h2><span class="m"></span><span class="no">四</span>第二层：结构性高毛利，但吃景气饭</h2>
+    <h2><span class="m"></span><span class="no">五</span>第二层：结构性高毛利，但吃景气饭</h2>
     <div class="sub">有真护城河，但毛利率会被景气周期、资本开支或成本结构拉扯——不能把某一季的数字当常态。</div>
 
     <div class="card tier2">
@@ -308,7 +419,7 @@
 
   <!-- ================= 五、第三层 ================= -->
   <section id="s6">
-    <h2><span class="m"></span><span class="no">五</span>第三层：周期冲高，别当"常年"看</h2>
+    <h2><span class="m"></span><span class="no">六</span>第三层：周期冲高，别当"常年"看</h2>
     <div class="sub">这两家现在排在毛利率榜首，但恰恰是"高毛利＝好公司"这个直觉最容易踩的坑。</div>
 
     <div class="card tier3">
@@ -330,7 +441,7 @@
 
   <!-- ================= 六、全表 ================= -->
   <section id="s7">
-    <h2><span class="m"></span><span class="no">六</span>12 家全表对照</h2>
+    <h2><span class="m"></span><span class="no">七</span>12 家全表对照</h2>
     <div class="sub">按毛利率从高到低排列，标注口径、财年时点与持续性判断。</div>
 
     <div class="tbl-wrap">
@@ -357,12 +468,13 @@
 
   <!-- ================= 七、口径与数据源 ================= -->
   <section id="s8">
-    <h2><span class="m"></span><span class="no">七</span>口径提醒与数据源</h2>
+    <h2><span class="m"></span><span class="no">八</span>口径提醒与数据源</h2>
     <div class="sub">研究严谨性说明——数字口径不同，跨公司比较需要留一分余地。</div>
 
     <div class="card flat">
       <ul class="clean">
         <li><b>会计口径</b>：Arm、Cadence 为 non-GAAP 毛利率，其余多为 GAAP；两者计算口径不同，跨公司比绝对值并不严格可比。</li>
+        <li><b>Arm 双口径提示</b>：本文第一层与梯队图所用 98.3% 为 FY2026 Q4 non-GAAP 口径；第二章瀑布图所用 97.5% 为 FY2026 全年 GAAP 口径。时点与会计口径均不同，两者不可直接比较，也不构成矛盾。</li>
         <li><b>财年截止日</b>：各公司财年不同，例如微软 FY27 Q1 对应自然年 2026 Q3；Adobe FY26 Q3 对应 2026-08-28。</li>
         <li><b>TTM 与单季</b>：Nvidia 采用 TTM（滚动 12 个月）口径，其余多为最新单季或年度数据。</li>
         <li><b>数据读取日</b>：2026-11-22。季度数据随时间滚动，引用时请核对最新财报。</li>
