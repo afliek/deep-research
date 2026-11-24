@@ -147,6 +147,19 @@
   tr:hover .del-row { opacity: .75; }
   .del-row:hover { opacity: 1; }
 
+  thead th { position: sticky; }
+  .th-title { display: inline-block; padding-right: 14px; min-height: 1.7em; }
+  .del-col {
+    position: absolute; top: 50%; right: 3px;
+    transform: translateY(-50%);
+    opacity: 0;
+    background: none; border: none; color: #f87171;
+    cursor: pointer; font-size: 14px; line-height: 1; padding: 3px 4px;
+    transition: opacity .15s;
+  }
+  thead th:hover .del-col { opacity: .75; }
+  .del-col:hover { opacity: 1; color: #ef4444; }
+
   .add-row-bar {
     display: flex; align-items: center; gap: 8px;
     padding: 10px 12px;
@@ -206,7 +219,7 @@
   </div>
 
   <div class="footnote">
-    <b>用法：</b>点任意单元格直接输入，多行内容用回车换行；表头也能改，改成你习惯的字段名。删除整行把鼠标移到行尾点 ×。<br>
+    <b>用法：</b>点任意单元格直接输入，多行内容用回车换行；表头也能改，改成你习惯的字段名。删除整行把鼠标移到行尾点 ×；删除整列把鼠标移到表头上，点右侧出现的 ×（列内所有数据会一并删除）。<br>
     <b>当前收录 2 家：</b>光迅科技（002281.SZ）、赤峰黄金（600988.SH）。财务口径均为 2026 年三季报，估值为 10 月 23 日收盘价对应值。<br>
     <b>新增公司不会丢你改过的内容：</b>页面更新后，若默认数据里多出新公司，会自动补进你的表格；你主动删掉的行不会被反复加回来。
   </div>
@@ -287,10 +300,27 @@ function render() {
     const th = document.createElement("th");
     th.className = COL_CLASSES[ci] || "";
     th.contentEditable = "true";
-    th.textContent = h;
     th.dataset.c = ci;
+
+    const span = document.createElement("span");
+    span.className = "th-title";
+    span.textContent = h;
+    th.appendChild(span);
+
+    const delCol = document.createElement("button");
+    delCol.className = "del-col";
+    delCol.contentEditable = "false";
+    delCol.title = "删除这一列（含该列所有数据）";
+    delCol.textContent = "×";
+    delCol.addEventListener("mousedown", (e) => e.preventDefault()); // 不让表头进入编辑态
+    delCol.addEventListener("click", (e) => {
+      e.stopPropagation();
+      deleteColumn(ci);
+    });
+    th.appendChild(delCol);
+
     th.addEventListener("input", () => {
-      state.headers[ci] = th.innerText.replace(/\n/g, " ").trim();
+      state.headers[ci] = span.innerText.replace(/\n/g, " ").trim();
       save();
     });
     th.addEventListener("paste", onPaste);
@@ -377,6 +407,19 @@ function onPaste(e) {
   e.preventDefault();
   const text = (e.clipboardData || window.clipboardData).getData("text/plain");
   document.execCommand("insertText", false, text);
+}
+
+function deleteColumn(ci) {
+  if (state.headers.length <= 1) {
+    alert("至少保留一列。");
+    return;
+  }
+  const name = state.headers[ci] || ("第 " + (ci + 1) + " 列");
+  if (!confirm("删除列「" + name + "」？\n该列在所有行里的数据会一并删除，此操作无法撤销。")) return;
+  state.headers.splice(ci, 1);
+  state.rows.forEach(r => { if (ci < r.length) r.splice(ci, 1); });
+  save(true);
+  render();
 }
 
 document.getElementById("btnAddRow").addEventListener("click", () => {
