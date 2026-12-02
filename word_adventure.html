@@ -6,8 +6,8 @@
 <!-- 不发送来源信息：中文语音服务会拒绝带来源的请求，去掉后中文才能正常发声；
      实测英文单词通道不受影响，反而更快。 -->
 <meta name="referrer" content="no-referrer">
-<title>魔法单词学院 · v2.6.0</title>
-<meta name="app-version" content="2.6.0">
+<title>魔法单词学院 · v2.7.0</title>
+<meta name="app-version" content="2.7.0">
 <!-- 空 favicon：不声明的话浏览器会自己去请求 /favicon.ico，控制台每次都报一条 404 -->
 <link rel="icon" href="data:,">
 <script data-goatcounter="https://afliek.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -1041,7 +1041,7 @@ body.t-night .release-footer,body.t-night .release-footer a{color:#F1EAFB}
     <div class="panel" id="dailyPanel"></div>
     <div class="panel">
       <div class="map-heading">
-        <div><p class="eyebrow">你的魔法旅程</p><h2>学院冒险地图</h2><p class="section-note">走过五大区域，一步一步点亮你的魔法徽章。</p></div>
+        <div><p class="eyebrow">你的魔法旅程</p><h2>学院冒险地图</h2><p class="section-note">走过七大区域，每五个单元挑战一个大 BOSS，点亮你的魔法徽章。</p></div>
         <div class="map-progress"><b id="mapDone">0 / 25</b>已通关</div>
       </div>
       <div class="attr-legend" id="legend" aria-label="跳转到冒险区域"></div>
@@ -1058,7 +1058,7 @@ body.t-night .release-footer,body.t-night .release-footer a{color:#F1EAFB}
   <!-- 徽章 + 图鉴 -->
   <section class="view" id="v-puzzle">
     <div class="panel">
-      <h2 class="title">🧩 五大魔法徽章</h2>
+      <h2 class="title">🧩 七大魔法徽章</h2>
       <div class="badges" id="badges"></div>
       <p class="tips" id="pzText"></p>
       <p class="tips">集齐整枚徽章后，可以到 🛒 商店 → 🏅 徽章 里免费佩戴到小魔法师身上</p>
@@ -1264,6 +1264,7 @@ body.t-night .release-footer,body.t-night .release-footer a{color:#F1EAFB}
         <div class="pa-t">🧾 版本与回退 · <span data-app-version></span></div>
         <button class="btn sm ghost" id="verToggle" style="width:100%">📜 查看各版本详细记录 ▾</button>
         <div id="verBody" style="display:none;margin-top:6px">
+        <p class="tips" style="text-align:left;margin:0 0 6px"><b>v2.7.0</b>：课程扩展为 7 个板块、35 个单元。前 15 个单元不变，第 16–35 单元每单元 10 或 11 词，各配一篇新阅读。词表仍为 482 词，每个板块的最后一关为大 BOSS。旧版学习记录与已获奖励会自动迁移。</p>
         <p class="tips" style="text-align:left;margin:0 0 6px">
           <b>v2.6.0</b>：打赢过守关怪的关卡，地图上会多一个「📖 再做一遍阅读理解」按钮，可以随时把这一段的阅读文章和 5 道题重新做一遍。复习模式照样打怪，但不开盲盒、不发积分和转盘、不改通关记录；答错的题仍会记进家长面板的错题本。</p>
         <p class="tips" style="text-align:left;margin:0 0 6px">
@@ -2974,9 +2975,10 @@ const TALKS={
   WORDS.forEach(w=>{const t=TALKS[w.en];if(t){w.talk=t.talk;if(t.ex)w.ex=t.ex;}});
 })();
 
-/* 2. 分段：25 段，每段 15–23 词，约 3 天一段 */
-const SEG_SIZES=[].concat(Array(5).fill(15),Array(5).fill(18),Array(5).fill(20),Array(5).fill(21),[22,22,22,23,23]);
-const SEG_COUNT=25,PER_BADGE=5,PLAN_DAYS=90;
+/* 2. 七个板块各五段，词表顺序不变 */
+const SEG_SIZES=[15,15,15,15,15,18,18,18,18,18,20,20,20,20,20,11,11,11,10,11,10,11,11,11,11,10,11,11,11,11,11,11,11,11,11];
+const SEG_COUNT=SEG_SIZES.length,PER_BADGE=5,PLAN_DAYS=90;
+const LEGACY_SIZES=SEG_SIZES.slice(0,15).concat(21,21,21,21,21,22,22,22,23,23);
 const TOTAL_WORDS=WORDS.length;
 
 /* ===========================================================
@@ -3021,11 +3023,9 @@ const FISH_SPECIES=[
    tip:"地球上最大的动物，比恐龙还大。它的尾巴是横着的，上下拍水前进。"}
 ];
 const FISH_TOTAL=FISH_SPECIES.length;          /* 13 */
-/* 每通关 2 段解锁一种。25 段 ÷ 2 = 12 种，第 13 种（蓝鲸）要 25 段全清才出现，
-   所以蓝鲸是真正的"全图鉴奖励"，而不是走到第 24 段就顺手拿到。
-   done 用 S.pieces.length（已拿到拼图块的段数）算，和地图上的进度完全一致。 */
-const fishUnlockedN=done=>done>=SEG_COUNT?FISH_TOTAL
-  :Math.min(FISH_TOTAL-1,Math.floor(done/2));
+/* 普通鱼每两块新拼图解锁一种；蓝鲸在全图完成后解锁。旧版已解锁的鱼保留。 */
+const fishUnlockedN=done=>Math.max(S.legacy?.fish||0,done>=SEG_COUNT?FISH_TOTAL
+  :Math.min(FISH_TOTAL-1,Math.floor(done/2)));
 /* 在场鱼的条数也跟着长：第一次解锁 8 条，集齐 13 种时 30 条。
    这样早期画面清爽、低端设备负担也小，后期才热闹起来。 */
 const FISH_MIN=8,FISH_MAX=30;
@@ -3056,7 +3056,9 @@ const ATTRS=[
  {nm:"火之徽章",ic:"🔥",c1:"#FFB25C",c2:"#FF5E3A",ultTxt:"烈焰爆发！"},
  {nm:"雷之徽章",ic:"🌩️",c1:"#FFE070",c2:"#FFA000",ultTxt:"雷霆万钧！"},
  {nm:"电之徽章",ic:"⚡",c1:"#8FD6FF",c2:"#2F80ED",ultTxt:"电光十连！"},
- {nm:"毒之徽章",ic:"🧪",c1:"#C6A2FF",c2:"#7B2FF7",ultTxt:"神秘毒雾！"}
+ {nm:"毒之徽章",ic:"🧪",c1:"#C6A2FF",c2:"#7B2FF7",ultTxt:"神秘毒雾！"},
+ {nm:"潮之徽章",ic:"🌊",c1:"#81E7EF",c2:"#167C99",ultTxt:"潮汐之环！"},
+ {nm:"星之徽章",ic:"🌟",c1:"#F5ACD2",c2:"#943F9B",ultTxt:"星光降临！"}
 ];
 const IMG_PROMPT=[
  "cute round egg-shaped cartoon character riding a green wind tornado, floating leaves, mint and teal colors, kawaii 3D render, circular composition, children illustration, no text",
@@ -3144,8 +3146,11 @@ const today=()=>new Date().toISOString().slice(0,10);
 /* ===========================================================
    7. 存档
    =========================================================== */
-const KEY="eggy_word_save_v3";
-const S_DEF={v:4,family:0,coins:0,pieces:[],stars:{},spins:0,x2:0,curSeg:0,scored:{},errors:{},
+const KEY="eggy_word_save_v5";
+/* 旧档仅作迁移来源，不覆盖，避免仍打开的旧版标签页改写新进度。 */
+const LEGACY_KEY="eggy_word_save_v3";
+const S_DEF={v:5,family:0,coins:0,pieces:[],stars:{},spins:0,x2:0,curSeg:0,scored:{},
+  errors:{},legacy:null,migratedProg:{},migratedEarned:{},migratedDone:[],
   days:{},owned:[],equip:{},cardDate:{},start:today(),
   srs:{},          /* 艾宾浩斯：{en:{n:轮次,due:"YYYY-MM-DD"}} */
   ach:[],          /* 已解锁成就 id */
@@ -3159,11 +3164,62 @@ let S=load();
 /* 从 v1.23.0 起记阅读理解错题。升级之前打赢的那些段没有明细，先记一份名单，
    错题本里写清楚「这几段那时候还没开始记」，免得家长以为是全对。 */
 if(S.bossPre==null)S.bossPre=Object.keys(S.boss).map(Number).sort((a,b)=>a-b);
+function normalizeSave(o){
+  if(!o||![3,4,5].includes(o.v))throw new Error("不支持的存档版本");
+  const n=Object.assign(JSON.parse(JSON.stringify(S_DEF)),o,{v:5});
+  if(o.v===5)return n;
+  const keepMap=(map,key)=>Object.fromEntries(Object.entries(map||{}).filter(([k])=>key(k)));
+  const before15=k=>Number.isInteger(+k)&&+k>=0&&+k<15;
+  const oldPieces=new Set((o.pieces||[]).map(Number));
+  n.legacy={pieces:[...oldPieces],cardDate:{...n.cardDate},boss:{...n.boss},bossErr:{...n.bossErr},
+    bossPre:n.bossPre,pendBoss:n.pendBoss,resume:n.resume,fish:oldPieces.size>=25?13:Math.min(12,Math.floor(oldPieces.size/2))};
+  n.pieces=[...oldPieces].filter(before15);
+  n.stars=keepMap(o.stars,before15);
+  n.boss=keepMap(o.boss,before15);
+  n.bossErr=keepMap(o.bossErr,k=>before15(k.split(":")[0]));
+  n.bossPre=(o.bossPre||Object.keys(o.boss||{})).map(Number).filter(before15);
+  n.pendBoss=o.pendBoss!=null&&before15(o.pendBoss)?+o.pendBoss:null;
+  n.resume=o.resume&&before15(o.resume.seg)?o.resume:null;
+  if((o.curSeg||0)<15&&!(o.resume?.seg>=15)&&!(o.pendBoss>=15)&&![...oldPieces].some(i=>i>=15)&&!Object.keys(o.stars||{}).some(i=>+i>=15))return n;
+  const r=o.resume?.seg>=15?o.resume:null;
+  const coverage=new Map();
+  let offset=265;
+  for(let i=15;i<LEGACY_SIZES.length;i++){
+    const end=offset+LEGACY_SIZES[i];
+    if(oldPieces.has(i)||o.stars?.[i]||o.boss?.[i]||o.pendBoss===i){
+      for(let j=offset;j<end;j++)coverage.set(WORDS[j].en,o.stars?.[i]||1);
+    }
+    offset=end;
+  }
+  let i=15;
+  for(;i<SEG_COUNT;i++){
+    const ws=segWords(i);
+    if(ws.every(w=>coverage.has(w.en))){
+      n.stars[i]=Math.min(...ws.map(w=>coverage.get(w.en)));
+      n.migratedDone.push(i);
+      if((i+1)%PER_BADGE!==0)n.pieces.push(i);
+      continue;
+    }
+    for(const w of ws){
+      const en=w.en;
+      const p=n.scored[en]?3:(r?.prog?.[en]||0);
+      if(p)n.migratedProg[en]=p;
+      if(p>0&&p<3&&r?.earned?.[en])n.migratedEarned[en]=r.earned[en];
+    }
+  }
+  i=15;
+  while(i<SEG_COUNT&&n.migratedDone.includes(i))i++;
+  n.curSeg=Math.min(i,SEG_COUNT-1);
+  return n;
+}
 function load(){
-  try{const o=JSON.parse(localStorage.getItem(KEY));
-    if(o&&o.v>=3)return Object.assign({},S_DEF,o,{v:4});}catch(e){}
+  for(const key of [KEY,LEGACY_KEY]){
+    try{const o=JSON.parse(localStorage.getItem(key));if(o)return normalizeSave(o);}catch(e){}
+  }
   return JSON.parse(JSON.stringify(S_DEF));
 }
+const studiedSeg=i=>!!S.stars[i]||S.pieces.includes(i)||S.pendBoss===i;
+const unpassedReading=i=>!S.boss[i]&&studiedSeg(i);
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(S));}
   catch(e){console.warn("存档写入失败",e);if(typeof toast==="function")toast("⚠️ 存档写入失败，浏览器空间可能满了");}
@@ -3240,29 +3296,31 @@ function renderMap(){
     {name:"暖焰山谷",color:"#AA5939",bg:"#FCF0E7",note:"点亮勇气，收集新的魔法"},
     {name:"雷鸣云岛",color:"#86661B",bg:"#FAF5E4",note:"穿过云层，让知识闪闪发光"},
     {name:"电光星港",color:"#3E70A0",bg:"#EDF3FA",note:"为你的魔法旅程充满能量"},
-    {name:"秘药森林",color:"#79559D",bg:"#F3EDF8",note:"发现最后的配方，成为学院大魔法师"}
+    {name:"秘药森林",color:"#79559D",bg:"#F3EDF8",note:"从树影里寻找到下一站的配方"},
+    {name:"潮汐礁湾",color:"#176880",bg:"#E9F6FA",note:"踏过潮池，找到海底的魔法"},
+    {name:"星辉塔楼",color:"#963F7E",bg:"#FAEFF7",note:"登上星塔，完成最后的挑战"}
   ];
-  $("#mapDone").textContent=S.pieces.length+" / "+SEG_COUNT;
+  $("#mapDone").textContent=SEG_SIZES.filter((_,i)=>studiedSeg(i)).length+" / "+SEG_COUNT;
   $("#legend").innerHTML=regions.map((r,i)=>'<a href="#region-'+i+'" style="--region:'+r.color+'"'+
     (i===attrOf(S.curSeg)?' aria-current="location"':'')+'><i aria-hidden="true"></i>'+r.name+'</a>').join("");
   const g=$("#segGrid");g.innerHTML="";
   regions.forEach((r,bi)=>{
-    const got=S.pieces.filter(i=>attrOf(i)===bi).length;
+    const got=badgePieceCount(bi);
     const region=document.createElement("section");region.className="map-region";region.id="region-"+bi;
     region.style.setProperty("--region",r.color);region.style.setProperty("--region-bg",r.bg);
     region.setAttribute("aria-labelledby","region-title-"+bi);
     region.innerHTML='<header class="map-region-head"><span class="region-index">0'+(bi+1)+'</span>'+
       '<div><h3 id="region-title-'+bi+'">'+r.name+'</h3><p>'+r.note+'</p></div>'+
-      '<span class="region-count">'+got+' / 5 段</span></header>'+
+      '<span class="region-count">'+got+' / '+PER_BADGE+' 块拼图</span></header>'+
       '<div class="region-route"><svg class="route-line" viewBox="0 0 100 128" preserveAspectRatio="none" aria-hidden="true">'+
       '<path d="M10 32 C20 32 20 96 30 96 S40 32 50 32 S60 96 70 96 S80 32 90 32"/></svg><ol class="route-stops"></ol></div>'+
-      '<footer class="region-reward"><span>区域奖励 · '+ATTRS[bi].nm+'</span><span>'+(got===5?'已集齐，可去商店佩戴':'每通关一段，点亮一块徽章')+'</span></footer>';
+      '<footer class="region-reward"><span>区域奖励 · '+ATTRS[bi].nm+'</span><span>'+(got===5?'已集齐，可去商店佩戴':'打赢大 BOSS，点亮最后一块拼图')+'</span></footer>';
     const stops=region.querySelector(".route-stops");
     for(let i=bi*5;i<Math.min(bi*5+5,SEG_COUNT);i++){
-      const ws=segWords(i),has=ws.length>0,done=S.pieces.includes(i);
+      const ws=segWords(i),has=ws.length>0,done=studiedSeg(i);
       const locked=i>S.curSeg&&!DEV();          /* 开发者模式下所有段都能点开 */
       let cls="seg",st="可进入";
-      if(done){cls+=" done";st="已完成 · "+(S.stars[i]||1)+" 星";}
+      if(done){cls+=" done";st=S.migratedDone.includes(i)?"旧版已完成":"词测完成 · "+(S.stars[i]||1)+" 星";}
       else if(i===S.curSeg){cls+=" cur";st="你在这里 · 继续";}
       else if(locked){cls+=" lock";st="尚未解锁";}
       else if(i>S.curSeg){st="🛠️ 开发者可进";}
@@ -3276,14 +3334,14 @@ function renderMap(){
       if(locked||!has)d.setAttribute("aria-disabled","true");
       d.innerHTML='<span class="n">'+(i+1)+'</span><span class="tp">'+(has?segTopic(i):"等待新单词")+'</span>'+
         '<span class="c">'+(has?ws.length+" 个单词":"")+'</span><span class="st">'+st+'</span>'+
-        (needBoss(i)?'<span class="boss-note">'+(S.boss[i]?"守关挑战已完成":"含守关挑战")+'</span>':"");
+        '<span class="boss-note">'+(holdsPiece(i)?'大 BOSS':'阅读理解')+(S.boss[i]?" · 已通过":"")+'</span>';
       d.onclick=()=>{
         try{
           if(!has){alert("第 "+(i+1)+" 段还没有单词，把词表发进来就解锁啦！");return;}
           if(i>S.curSeg&&!DEV()){alert("第 "+(S.curSeg+1)+" 段还没通关哦，先去完成它～");return;}
-          if(needBoss(i)&&!S.boss[i]&&(S.pieces.includes(i)||S.pendBoss===i)){startBoss(i);return;}
+          if(unpassedReading(i)&&!DEV()){startBoss(i);return;}
           if(DEV()){                         /* 调试跳段：不动 curSeg，孩子的进度原样留着 */
-            startSegment(i);goView("learn");
+            startSegment(i,null,true);goView("learn");
             toast("🛠️ 第 "+(i+1)+" 段（调试进入，没有改动进度）");return;
           }
           S.curSeg=i;save();startSegment(i);goView("learn");
@@ -3311,13 +3369,13 @@ function welcome(){
   const rn=resumeNote(S.curSeg);
   $("#learnArea").innerHTML='<div class="study">'+eggyHTML("small")+
     '<h2 class="title" style="justify-content:center">魔法单词学院</h2>'+
-    '<p style="font-size:15px">90 天 · '+TOTAL_WORDS+' 词 · 25 段 · 5 枚魔法徽章</p>'+
+    '<p style="font-size:15px">90 天 · '+TOTAL_WORDS+' 词 · '+SEG_COUNT+' 个单元 · '+ATTRS.length+' 枚魔法徽章</p>'+
     '<p class="hintline">每关都能加分 💰 答错会被收走 💸 三关全过才锁定分数</p>'+
     '<p class="hintline">🏆 家庭积分只累计（爸妈兑现实奖励）· 🪙 魔法币可在商店花</p>'+
     (rn?'<p class="hintline">📌 第 '+(S.curSeg+1)+' 段'+rn+'，点下面接着做</p>':'')+
     '<button class="btn green" id="goBtn">'+
       (rn?'接着上次继续第 ':'开始第 ')+(S.curSeg+1)+' 段 →</button></div>';
-  $("#goBtn").onclick=()=>startSegment(S.curSeg);
+  $("#goBtn").onclick=()=>{if(unpassedReading(S.curSeg)&&!DEV())startBoss(S.curSeg);else startSegment(S.curSeg);};
 }
 
 /* ===========================================================
@@ -3353,7 +3411,10 @@ function renderDaily(){
   $("#dailyGo").onclick=()=>{
     /* 若当前段的 BOSS 还没打赢，优先去打 BOSS */
     const c=S.curSeg-1;
-    if(c>=0&&needBoss(c)&&!S.boss[c]&&(S.pieces.includes(c)||S.pendBoss===c)){startBoss(c);return;}
+    if(!DEV()){
+      if(unpassedReading(S.curSeg)&&!S.migratedDone.includes(S.curSeg)){startBoss(S.curSeg);return;}
+      if(c>=0&&unpassedReading(c)&&!S.migratedDone.includes(c)){startBoss(c);return;}
+    }
     startSegment(S.curSeg);goView("learn");
   };
   if($("#dailyRev"))$("#dailyRev").onclick=()=>{
@@ -3434,13 +3495,13 @@ function resetSession(){clearTimeout(qTimer);qTimer=null;bossState=null;stopSpea
 /* 存档自检：修掉进度对不上导致关卡打不开的情况 */
 function repairState(){
   if(typeof S.curSeg!=="number"||isNaN(S.curSeg))S.curSeg=0;
-  const mx=S.pieces.length?Math.max.apply(null,S.pieces.map(Number)):-1;
-  const should=Math.min(SEG_COUNT-1,mx+1);
+  let next=0;
+  while(next<SEG_COUNT&&studiedSeg(next))next++;
+  const should=Math.min(SEG_COUNT-1,next);
   if(S.curSeg<should)S.curSeg=should;                  /* 已通关的段之后必须解锁 */
   S.curSeg=Math.max(0,Math.min(SEG_COUNT-1,S.curSeg));
   if(S.pendBoss!=null&&S.boss[S.pendBoss])grantPendingPiece(S.pendBoss);
   if(S.pendBoss!=null&&S.pieces.includes(S.pendBoss))S.pendBoss=null;
-  save();
 }
 /* 一次最多讲几个词。超过就分组：讲完一组马上练这一组，练全对了再讲下一组。
    一口气讲十几个再统一测，孩子记不住前面的。 */
@@ -3458,12 +3519,17 @@ function startSegment(i,customWords,devMode){
   resetSession();
   const ws=customWords||segWords(i);
   if(!ws.length){$("#learnArea").innerHTML='<div class="study"><h2 class="title">这一段还没有单词 ➕</h2></div>';return;}
-  const batches=customWords?[ws.slice()]:splitBatches(ws);
+  const carry=!customWords&&!devMode&&!DEV()&&!studiedSeg(i);
+  const prog=Object.fromEntries(ws.map(w=>[w.en,carry?(S.migratedProg[w.en]||0):0]));
+  const earned=Object.fromEntries(ws.filter(w=>carry&&S.migratedEarned[w.en]).map(w=>[w.en,S.migratedEarned[w.en]]));
+  const pending=ws.filter(w=>prog[w.en]<3);
+  const batches=customWords?[ws.slice()]:splitBatches(pending.length?pending:ws);
   sess={seg:i,allWords:ws,batches:batches,batchIdx:0,words:batches[0],
-        prog:{},earned:{},queue:[],total:0,right:0,gained:0,custom:!!customWords,dev:!!devMode,
-        warm:(customWords||DEV())?[]:reviewPick(i,3).map(w=>({w,t:1+Math.floor(Math.random()*3)}))};
-  ws.forEach(w=>sess.prog[w.en]=0);          /* 进度按整段记，分组只影响讲解和出题顺序 */
-  sess.queue=shuffle(batches[0].slice());
+        prog,earned,queue:[],total:0,right:0,gained:Object.values(earned).reduce((a,b)=>a+b,0),custom:!!customWords,dev:!!devMode,
+        warm:(customWords||DEV()||!pending.length)?[]:reviewPick(i,3).map(w=>({w,t:1+Math.floor(Math.random()*3)})),
+        batchWords:pending.length===ws.length||!pending.length?null:pending.map(w=>w.en)};
+  sess.queue=shuffle(batches[0].filter(w=>prog[w.en]<3));
+  if(!pending.length){finishSegment();return;}
   energy=0;studyIdx=0;renderHUD();
   loadVoicePack(i);                     /* 有本地音频包就先取回来，之后每句零延迟 */
   preSyn(batches[0].slice(0,3));        /* 没有音频包的段落，提前拉好在线语音 */
@@ -3494,7 +3560,7 @@ function saveResume(){
   if(B.warm&&B.warm.length)return false;        /* 热身复习还没做完，下次重新热身 */
   S.resume={seg:B.seg,batchIdx:B.batchIdx||0,studyIdx:studyIdx,studied:!!B.studied,
             prog:Object.assign({},B.prog),earned:Object.assign({},B.earned),
-            queue:B.queue.map(w=>w.en),
+            queue:B.queue.map(w=>w.en),batchWords:B.batchWords||null,
             total:B.total,right:B.right,gained:B.gained,at:Date.now()};
   return true;
 }
@@ -3504,7 +3570,8 @@ function resumeOf(seg){
   const r=S.resume;
   if(!r||r.seg!==seg)return null;
   const ws=segWords(seg);
-  if(!ws.length||splitBatches(ws).length<=(r.batchIdx||0))return null;
+  const study=r.batchWords?ws.filter(w=>r.batchWords.includes(w.en)):ws;
+  if(!study.length||splitBatches(study).length<=(r.batchIdx||0))return null;
   return r;
 }
 /* 给地图上那一段写一句「上次做到哪」 */
@@ -3518,18 +3585,18 @@ function resumeNote(seg){
 function resumeSegment(i){
   const r=resumeOf(i);if(!r)return false;
   resetSession();
-  const ws=segWords(i),batches=splitBatches(ws),map={};
+  const ws=segWords(i),batches=splitBatches(r.batchWords?ws.filter(w=>r.batchWords.includes(w.en)):ws),map={};
   ws.forEach(w=>map[w.en]=w);
   sess={seg:i,allWords:ws,batches:batches,batchIdx:r.batchIdx||0,words:batches[r.batchIdx||0],
         prog:{},earned:Object.assign({},r.earned),queue:[],total:r.total|0,right:r.right|0,
-        gained:r.gained|0,custom:false,dev:false,warm:[],studied:!!r.studied};
+        gained:r.gained|0,custom:false,dev:false,warm:[],studied:!!r.studied,batchWords:r.batchWords||null};
   ws.forEach(w=>sess.prog[w.en]=(r.prog&&r.prog[w.en])||0);
   sess.queue=(r.queue||[]).map(en=>map[en]).filter(Boolean);
   energy=0;
   studyIdx=Math.min(Math.max(0,r.studyIdx|0),sess.words.length-1);
   renderHUD();
   loadVoicePack(i);
-  if(sess.studied&&sess.queue.length){          /* 上次退出时正在闯关 */
+  if(sess.studied){          /* 上次退出时正在闯关 */
     preSyn(sess.words.slice(0,3));
     toast("📌 接着上次继续：还剩 "+sess.queue.length+" 个词要闯关");
     nextQ();
@@ -4432,11 +4499,10 @@ function ultimate(){
    触发：25 段每一段做完都要打一场（v1.22.0 之前只有一半的段有）
    难度：按段号分 5 档，文章越来越长、题型越来越接近 KET
    =========================================================== */
-const needBoss=seg=>true;                   /* 每段都有守关怪，25 段各一篇阅读 */
-const holdsPiece=seg=>((seg+1)%5===0);      /* 徽章最后一块必须打赢 BOSS 才给 */
-const bossLevel=seg=>Math.min(5,1+Math.floor(seg/5));
-const BOSS_NAME=["旋风小怪","炎炎火怪","轰隆雷怪","闪电电怪","咕噜毒怪"];
-/* 每一段的守关怪都不一样：25 段各一只，越往后越厉害 */
+const needBoss=seg=>seg>=0&&seg<SEG_COUNT;
+const holdsPiece=seg=>((seg+1)%PER_BADGE===0); /* 每区最后一块由大 BOSS 守护 */
+const bossLevel=seg=>Math.min(5,1+attrOf(seg));
+/* 每个单元有不同的守关怪，每个板块的最后一个是大 BOSS。 */
 const BOSS_MON=[
  {ic:"🐌",nm:"慢吞吞蜗牛"},{ic:"🐛",nm:"拱拱小青虫"},{ic:"🦗",nm:"蹦蹦蚱蜢"},
  {ic:"🕷️",nm:"八脚小蛛"},{ic:"🦂",nm:"翘尾小蝎"},{ic:"🐙",nm:"滑溜章鱼"},
@@ -4446,7 +4512,10 @@ const BOSS_MON=[
  {ic:"🦍",nm:"大力金刚"},{ic:"🐉",nm:"云中小龙"},{ic:"🦕",nm:"长颈巨龙"},
  {ic:"🦖",nm:"霸王小龙"},{ic:"👾",nm:"像素怪"},{ic:"🤖",nm:"铁皮机器人"},
  {ic:"👻",nm:"咯咯幽灵"},{ic:"🧟",nm:"摇摇僵尸"},{ic:"👺",nm:"红鼻天狗"},
- {ic:"👹",nm:"魔王大鬼"}
+ {ic:"👹",nm:"魔王大鬼"},{ic:"🦀",nm:"横走小蟹"},{ic:"🦞",nm:"红钳龙虾"},
+ {ic:"🐡",nm:"鼓鼓河豚"},{ic:"🐢",nm:"珊瑚巨龟"},{ic:"🐋",nm:"潮汐鲸王"},
+ {ic:"🦊",nm:"月影小狐"},{ic:"🦌",nm:"银角星鹿"},{ic:"🦋",nm:"碎星蝶"},
+ {ic:"🦅",nm:"流光鹰"},{ic:"🐲",nm:"星辉巨龙"}
 ];
 const monOf=seg=>BOSS_MON[Math.max(0,Math.min(BOSS_MON.length-1,seg))];
 /* 文章里凡是词表里有的词，都包成可点击的标签，点一下能看中文意思 */
@@ -4817,292 +4886,451 @@ const BOSS_STORY={
     w:["The ride is very short","They want to see the river","Children may not sit down"]},
    {q:"Do Mom and the writer like the same painting?",a:"No, they each like a different one",
     w:["Yes, both like the sea","Yes, both like the old street","They do not look at paintings"]}]},
- /* ---------- Lv4：15 句，开始用 because / while / who ---------- */
- 15:{title:"The School Trip",lines:[
-   {s:"Our class goes on a school trip today, and everybody arrives early."},
-   {s:"I put water, bread and a pen into my backpack.",w:"backpack"},
-   {s:"Unfortunately the bus is delayed for twenty minutes.",w:"delayed"},
-   {s:"While we wait, our teacher tells us the plan for the day."},
-   {s:"When the bus comes, I find a seat next to the window.",w:"seat"},
-   {s:"The bus goes fast on the motorway, so nobody feels bored.",w:"motorway"},
-   {s:"We pass green fields, small white houses and a long river."},
-   {s:"Our teacher gives each of us a guidebook about the city.",w:"guidebook"},
-   {s:"Our first stop is a factory that makes paper.",w:"factory"},
-   {s:"A woman there shows us how old books become new paper."},
-   {s:"The machines are very loud, so we must listen carefully."},
-   {s:"After that we eat our lunch in a park near the factory."},
-   {s:"In the afternoon we play tennis on the court behind the school.",w:"court"},
-   {s:"My team loses, but the games are great fun."},
-   {s:"On the way home most of us fall asleep on the bus."}],
+ 15:{title:"The Other Side of the Museum",lines:[
+   {s:"Ada and her aunt planned to take a tour of a train museum.",w:"tour"},
+   {s:"The bus was delayed, so they arrived five minutes before their tour started.",w:"delayed"},
+   {s:"It dropped them off in a parking lot behind the museum.",w:"parking lot"},
+   {s:"They followed another visitor to the nearest door.",w:"visitor"},
+   {s:"But there was a sign on the door that said it was only for people who worked there."},
+   {s:"Ada took the museum map out of her backpack.",w:"backpack"},
+   {s:"The main door was on the other side of the building."},
+   {s:"Just then a woman on a scooter stopped next to them.",w:"scooter"},
+   {s:"She told them the path by the roundabout was closed for road work.",w:"roundabout"},
+   {s:"She showed them a short path through the garden instead."},
+   {s:"At the main door, a man was about to take the group inside."},
+   {s:"Ada held up their tickets, and he waited for them."},
+   {s:"Inside, everyone could choose a job to try on an old train."},
+   {s:"Ada's aunt wanted to drive, but Ada chose to sell tickets."},
+   {s:"She liked being the person who helped people get on their way."}],
   qs:[
-   {q:"How does the writer feel about losing at tennis?",a:"He does not mind, it was still fun",
-    w:["He is angry with his team","He cries about it","He refuses to play"]},
-   {q:"What happens to old books at the factory?",a:"They become new paper",
-    w:["They are sold cheaply","They are given to students","They are sent to a library"]},
-   {q:"Why must the students listen carefully in the factory?",a:"The machines make a lot of noise",
-    w:["The woman speaks very fast","There will be a test","They have lost the guidebook"]},
-   {q:"Why is nobody bored on the way to the city?",a:"There is a lot to see out of the window",
-    w:["The bus is late","The teacher tells jokes","They sleep all the way"]},
-   {q:"Why do most students fall asleep on the way home?",a:"The day has been long and busy",
-    w:["The bus is very warm","They had no lunch","The bus is delayed again"]}]},
- 16:{title:"Saturday at the Stadium",lines:[
-   {s:"Every Saturday my dad takes me to the stadium in our city.",w:"stadium"},
-   {s:"Today our school soccer team plays versus the team from the next town.",w:"versus"},
-   {s:"The seats behind the goal are always the cheapest ones."},
-   {s:"At half time the score is one to nothing, and we are losing.",w:"score"},
-   {s:"Dad says the second half of a game is always different."},
-   {s:"Our fastest runner comes on after the break.",w:"runner"},
-   {s:"He is the smallest boy on the team, but nobody can catch him."},
-   {s:"In the last minute he wins the game for our school."},
-   {s:"On the big screen there is then a long ad for a new movie.",w:"ad"},
-   {s:"After the match a band plays outside the gate.",w:"band"},
-   {s:"The drum is so loud that we can feel it in our feet.",w:"drum"},
-   {s:"They play old jazz, and Dad knows every tune.",w:"jazz"},
-   {s:"He tries to sing along, and I ask him to stop."},
-   {s:"Next weekend this stadium has a rugby game and a cricket match.",w:"rugby"},
-   {s:"Dad says that one day we will watch an Olympic race here.",w:"Olympic"}],
+   {q:"How much time did Ada have before the tour when the bus arrived?",a:"Five minutes",w:["Ten minutes","Fifteen minutes","Twenty minutes"]},
+   {q:"Why couldn't Ada use the first door she tried?",a:"It was for museum workers",w:["It led back into the garden","People needed a special tour ticket","Workers were fixing the road outside it"]},
+   {q:"How did the woman help Ada and her aunt?",a:"She pointed out a different way to walk",w:["She carried their bag to the museum","She drove them around the building","She asked the next bus to wait for them"]},
+   {q:"What did the man at the main door do when he saw the tickets?",a:"He gave them time to join the group",w:["He sent them to the ticket office","He asked them to come back later","He gave them a map of the building"]},
+   {q:"What probably helped Ada choose which job to try?",a:"She liked the idea of helping people travel",w:["She wanted to drive faster than her aunt","She thought tickets would cost less on the train","She wanted a job where she could sit alone"]}]},
+ 16:{title:"One Hour by the Lake",lines:[
+   {s:"Sam's family spent the weekend at a campsite beside a lake.",w:"campsite"},
+   {s:"On Saturday, Sam read about the lake in a guidebook from the camp office.",w:"guidebook"},
+   {s:"It said the best place to see the lake was from a small boat."},
+   {s:"Sam wanted to learn to sail, but the only lesson was at three.",w:"sail"},
+   {s:"That was when his cousin Ivy was playing in a tennis final.",w:"final"},
+   {s:"The tennis court was a twenty-minute walk from the boats.",w:"court"},
+   {s:"Sam had promised to watch Ivy, so he looked for something he could do earlier."},
+   {s:"A man at the camp office said there was still a map walk at two."},
+   {s:"The goal was to find three pictures of birds hidden by the lake.",w:"goal"},
+   {s:"Sam took the last place on the walk."},
+   {s:"The group found two birds quickly, but the third was under a bridge."},
+   {s:"Sam heard the others looking in the grass and decided to look somewhere different."},
+   {s:"He found the last picture just before half past two."},
+   {s:"When he reached the tennis court, Ivy was still putting on her shoes."},
+   {s:"After the game, Sam took Ivy to the bridge to show her what he had found."}],
   qs:[
-   {q:"Who does the school team play against today?",a:"A team from the next town",
-    w:["A team from another country","Another team from their own school","An Olympic team"]},
-   {q:"What do they hear after the match?",a:"A band playing old jazz",
-    w:["An opera singer","A drum lesson at school","The evening news"]},
-   {q:"Why does Dad say the second half is always different?",a:"He believes a losing team can still win",
-    w:["The rules change after half time","A new team comes on","The ads only start then"]},
-   {q:"Why can nobody catch their runner?",a:"He is very fast, although he is small",
-    w:["He starts before the others","He is the biggest player","The other team is asleep"]},
-   {q:"How do we know Dad has liked this music for many years?",a:"He knows every old tune they play",
-    w:["He plays the drum himself","He sings very well","He buys the band's CD"]}]},
- 17:{title:"Friday Night",lines:[
-   {s:"Friday night is family night at our home, and nobody goes out."},
-   {s:"While Mom cooks, Dad turns on the radio in the kitchen.",w:"radio"},
-   {s:"An old song comes on, and my parents sing together."},
-   {s:"After dinner Mom reads a magazine on the sofa.",w:"magazine"},
-   {s:"Then we watch a comedy about a family and their dog.",w:"comedy"},
-   {s:"There is a long advertisement before the film starts.",w:"advertisement"},
-   {s:"My little brother does not like waiting, so he plays with his car."},
-   {s:"Everybody laughs when the dog runs away with a shoe."},
-   {s:"After the film we watch the news for ten minutes.",w:"news"},
-   {s:"Tonight the news is about a new park in our city."},
-   {s:"My dad then finds an old DVD in a box under the TV.",w:"DVD"},
-   {s:"It is a film about school children who start a band."},
-   {s:"At the end of the film the children dance at a disco.",w:"disco"},
-   {s:"We are all sleepy, but we want to see the last part."},
-   {s:"Friday night is the best night of the week for me."}],
+   {q:"Where did Sam get the book about the lake?",a:"At the camp office",w:["At the tennis court","On a boat","By the bridge"]},
+   {q:"Why didn't Sam take the sailing lesson?",a:"He had promised to watch Ivy play",w:["The only lesson was full","He didn't know how to get to the boats","The lesson was too early in the day"]},
+   {q:"What was Sam looking for under the bridge?",a:"The last bird picture",w:["A page from his book","A group of small boats","Ivy's tennis shoes"]},
+   {q:"What helped Sam find what the others missed?",a:"He tried a place they weren't checking",w:["He followed the others into the grass","He asked Ivy to look for him","He used a map with all the answers on it"]},
+   {q:"How can we tell that Sam got to the match on time?",a:"Ivy hadn't finished getting ready",w:["Ivy was already talking about the result","The group walked there with him","The match was moved to the next day"]}]},
+ 17:{title:"Kit's Sports Card",lines:[
+   {s:"At the town stadium, children could try three sports for free on Sunday.",w:"stadium"},
+   {s:"Kit got a card with a space for each sport."},
+   {s:"He wanted to be a fast runner like his sister.",w:"runner"},
+   {s:"He ran first, but he started too fast and had to walk at the end."},
+   {s:"He thought the coach would leave the first space on his card empty."},
+   {s:"Instead, she wrote down his time and told him to keep the card."},
+   {s:"At the soccer station, Kit and his friend Leo kicked balls at a small net.",w:"soccer"},
+   {s:"Leo got a better score, but he showed Kit where to put his foot when he kicked.",w:"score"},
+   {s:"Kit tried again and hit the net twice."},
+   {s:"At the cricket station, he caught a ball on his first try and nearly dropped the next one.",w:"cricket"},
+   {s:"Before he went home, Kit asked the running coach if he could have another go."},
+   {s:"This time he started slowly and saved his fastest running for the end."},
+   {s:"He finished six seconds faster than before."},
+   {s:"The coach put both times on the card so he could see the change."},
+   {s:"Kit put the card on his wall at home."}],
   qs:[
-   {q:"How many films does the family watch that night?",a:"Two",
-    w:["One","Three","None"]},
-   {q:"Why is Friday night the best night for the writer?",a:"The whole family stays at home and has fun together",
-    w:["He gets a new DVD","He can eat anything he likes","He has no homework"]},
-   {q:"Why does the little brother play with his toy car?",a:"He is bored while the advertisement is on",
-    w:["He does not like dogs","He has seen the film before","Mom tells him to be quiet"]},
-   {q:"How do we know the film is funny?",a:"Everybody laughs while watching it",
-    w:["It is very short","There is a dog in it","Dad chose it"]},
-   {q:"Why does the family not go to bed when they feel sleepy?",a:"They want to see the end of the second film",
-    w:["The news is not finished","Dad is still singing","They are waiting for dinner"]}]},
- 18:{title:"A Photo for Grandpa",lines:[
-   {s:"Today is Grandpa's birthday, and he lives far away from us."},
-   {s:"My sister and I take a selfie in front of our new bike.",w:"selfie"},
-   {s:"We try six times before we both look happy."},
-   {s:"The picture goes into the folder with all our family photos.",w:"folder"},
-   {s:"Then the difficult part of the evening starts."},
-   {s:"Our wifi is very slow tonight.",w:"wifi"},
-   {s:"The file is too big, so it will not upload.",w:"upload"},
-   {s:"We wait, and the little wheel on the screen keeps turning.",w:"screen"},
-   {s:"My phone battery goes down to four per cent.",w:"battery"},
-   {s:"So I put the phone on the charger and use the computer keyboard instead.",w:"keyboard"},
-   {s:"Grandpa has no email, so his only contact with us is by post.",w:"contact"},
-   {s:"That is why we print the photo as well."},
-   {s:"I put it in an envelope and stick a stamp in the corner.",w:"stamp"},
-   {s:"Mom takes the letter to the post box before nine."},
-   {s:"Two days later Grandpa calls and says the letter is the best present."}],
+   {q:"What happened in Kit's first run?",a:"He walked part of the way",w:["He started after the other children","He ran faster at the end","He lost his card on the track"]},
+   {q:"How did Leo help Kit?",a:"He gave him a tip about kicking the ball",w:["He ran with him all the way","He showed him how to catch the ball","He wrote a new time on his card"]},
+   {q:"What did Kit try to do differently in his second run?",a:"Keep some energy for the end",w:["Run next to his sister","Reach his top speed earlier","Take a short break in the middle"]},
+   {q:"Why did the coach write down two times?",a:"So Kit could see how much faster he got",w:["So Kit could compare his run with Leo's","So she could count the children at each station","So she could choose who could run again"]},
+   {q:"What is the main idea of Kit's story?",a:"Trying a different way can help you get better",w:["Playing alone is the best way to learn","You should start with the sport you know best","Winning is more important than having fun"]}]},
+ 18:{title:"The Sound from Next Door",lines:[
+   {s:"Mila and her brother Ben listened to the town radio every Wednesday.",w:"radio"},
+   {s:"After the news, a woman played a mystery sound and asked children to guess what it was.",w:"news"},
+   {s:"This week they heard three short taps and then one long sound."},
+   {s:"Ben thought it was a drum, but Mila wasn't sure.",w:"drum"},
+   {s:"She heard the same sound later while she was helping her dad clean the kitchen."},
+   {s:"The kitchen window was open, and the sound came from the next house."},
+   {s:"Mila asked her neighbour Ana if she knew what it was."},
+   {s:"Ana said her jazz band was using ordinary things from home to make music.",w:"band"},
+   {s:"She tapped three cups with a spoon and then shook a box of rice."},
+   {s:"Mila knew the sound at once."},
+   {s:"To enter the quiz, she had to send her own short tune as well as the answer.",w:"tune"},
+   {s:"Ben found two spoons, and Mila chose a big empty box."},
+   {s:"They tried playing at the same time, but they could hardly hear the spoons."},
+   {s:"In the end, they took turns so that each sound was easy to hear."},
+   {s:"The next Wednesday, the woman played their music before she gave the answer to the quiz."}],
   qs:[
-   {q:"Why do the children send Grandpa a photo?",a:"It is his birthday",
-    w:["He asked them for a new bike","He has lost his old photos","He is coming to visit them"]},
-   {q:"Why does the writer move to the computer?",a:"The phone battery is nearly empty",
-    w:["The phone screen is broken","The computer takes better photos","The phone has no camera"]},
-   {q:"Why does the photo not upload?",a:"The file is big and the wifi is slow",
-    w:["The folder is full","The photo is not good enough","Grandpa has no phone"]},
-   {q:"Why do they print the photo too?",a:"Grandpa cannot receive email",
-    w:["The screen is too small for him","Printing is cheaper than wifi","They took two different photos"]},
-   {q:"Which present does Grandpa like most?",a:"The letter with the printed photo inside",
-    w:["The photo sent from the phone","The new bike in the picture","The stamp on the envelope"]}]},
- 19:{title:"Grandma and the Computer",lines:[
-   {s:"My grandma is seventy, and this month she wants to learn about computers."},
-   {s:"First I show her how to click on the small pictures.",w:"click"},
-   {s:"She is careful, because she is afraid of breaking something."},
-   {s:"She was a secretary for thirty years, with only a telephone and paper.",w:"secretary"},
-   {s:"On Monday she sends her first message to my dad.",w:"message"},
-   {s:"Dad writes back in one minute, and Grandma laughs happily."},
-   {s:"Now she buys rice and fruit online every week.",w:"online"},
-   {s:"She also talks to her old school friends in a chatroom.",w:"chatroom"},
-   {s:"They live far away, so they have not met for many years."},
-   {s:"My cousin puts new software on her computer for photos.",w:"software"},
-   {s:"Grandma keeps all her family photos in one folder now."},
-   {s:"After school I am her computer assistant for half an hour.",w:"assistant"},
-   {s:"Sometimes she teaches me things too, like the names of old songs."},
-   {s:"She says my career will be in computers one day.",w:"career"},
-   {s:"I am not sure, but I like helping her very much."},
-   {s:"Next week we will learn how to send a photo to my uncle."}],
+   {q:"When did the radio quiz begin?",a:"Just after the news",w:["Just before the news","At the end of the music lesson","After the band's evening show"]},
+   {q:"What made the long part of the mystery sound?",a:"Rice moving inside a box",w:["A spoon hitting a cup","Two spoons hitting each other","A hand hitting a drum"]},
+   {q:"How did Mila find the answer?",a:"Someone nearby showed her how to make the sound",w:["Her dad looked it up while they cleaned","The radio gave her a second clue","Her brother played the right sound on a drum"]},
+   {q:"Why did Mila and Ben start taking turns?",a:"One sound was too quiet when both played",w:["They had only one spoon left","The box was too small to share","The radio quiz was about one person playing"]},
+   {q:"What did the radio woman play the following week?",a:"The music Mila and Ben made",w:["Ana's whole jazz show","A song about the town news","Ben's first guess on a drum"]}]},
+ 19:{title:"A Show for a Rainy Day",lines:[
+   {s:"At the town festival, Noor's class planned to show three short films in the square."},
+   {s:"There was a comedy about a dog on a bus, a circus film and a dance film.",w:"comedy"},
+   {s:"The class put the title of each film on a large sign by the cafe.",w:"title"},
+   {s:"That morning, the town radio had told families to bring chairs for the outdoor show."},
+   {s:"Then rain began, and the people waiting in the square ran inside."},
+   {s:"The cafe was dry, but there were only twelve chairs."},
+   {s:"Noor asked the woman who ran the town's TV channel if she could help.",w:"channel"},
+   {s:"The woman had enough time for just one film before her next program.",w:"program"},
+   {s:"The class chose the dog film because even young children could follow it without words."},
+   {s:"A boy who wrote for the school newspaper told everyone when to watch.",w:"newspaper"},
+   {s:"Several families went home to get dry and watched the film there."},
+   {s:"People who stayed in the cafe watched it on the TV above the door."},
+   {s:"When the dog got off at the wrong stop, everybody laughed."},
+   {s:"After the film, the woman offered to record a message for the children.",w:"record"},
+   {s:"Noor used the microphone to tell people about a free show at the library the next day."},
+   {s:"On Sunday, the library played the two films that nobody had seen."},
+   {s:"One family who had watched from home on Saturday came early to get seats."}],
   qs:[
-   {q:"Who teaches whom in this story?",a:"The writer teaches Grandma, and she teaches him a few things too",
-    w:["Grandma teaches the writer everything","The cousin teaches both of them","Dad teaches Grandma"]},
-   {q:"Why does Grandma laugh happily on Monday?",a:"Her first message gets an answer almost at once",
-    w:["She finds an old photo","She buys fruit online","A friend comes to visit"]},
-   {q:"Why is Grandma so careful with the computer?",a:"She is worried she will break something",
-    w:["She cannot see the screen","She has very little time","Her hands are cold"]},
-   {q:"Why is the chatroom important to Grandma?",a:"It lets her talk to friends who live far away",
-    w:["It is cheaper than the phone","She can buy food there","She can store photos there"]},
-   {q:"Does the writer want to work with computers?",a:"He is not sure yet",
-    w:["Yes, he has decided","No, he dislikes computers","He wants to teach music"]}]},
- /* ---------- Lv5：17 句，带从句，长度接近 KET 阅读 ---------- */
- 20:{title:"A Busy Morning at the Hotel",lines:[
-   {s:"My aunt is a receptionist at a small hotel near the station.",w:"receptionist"},
-   {s:"On Monday she lets me sit behind her desk and watch her work."},
-   {s:"At eight o'clock a businesswoman comes down with two heavy bags.",w:"businesswoman"},
-   {s:"She is in a hurry, because her train leaves in twenty minutes.",w:"hurry"},
-   {s:"My aunt calls a taxi for her while she is paying."},
-   {s:"Then a businessman at the next desk cannot find his laptop.",w:"businessman"},
-   {s:"He starts to shout, and everybody in the hall looks at him.",w:"shout"},
-   {s:"My aunt asks me to shut the office door before she answers him.",w:"shut"},
-   {s:"She is sure that nobody in this hotel would steal a laptop.",w:"steal"},
-   {s:"So she looks at the pictures from the camera behind the desk."},
-   {s:"On the screen we see him push the laptop under a newspaper himself.",w:"push"},
-   {s:"The bag beside the door does not belong to him either.",w:"belong"},
-   {s:"The businessman says sorry about four times and goes very red."},
-   {s:"Just before noon an old guest becomes very ill.",w:"ill"},
-   {s:"He does not seem able to stand up, because of a bad stomach ache.",w:"seem"},
-   {s:"My aunt calls a doctor, who arrives in ten minutes."},
-   {s:"She tells me you must decide fast in this job and never look worried.",w:"decide"}],
+   {q:"Why wasn't the cafe a good place for the whole audience?",a:"Not many people could sit there",w:["It had no way to show any films","It closed when the rain began","It was too far from the square"]},
+   {q:"Why did the class choose the film about a dog?",a:"Children could understand it without hearing any words",w:["The other two films were not ready to show","The TV woman wanted a film about her town","It was the only film shorter than the dance film"]},
+   {q:"How did the boy from the school newspaper help?",a:"He let people know when the film was on",w:["He bought more chairs for the cafe","He showed the class how to use a camera","He helped families take a bus home"]},
+   {q:"Which two films could people see at the library on Sunday?",a:"The circus film and the dance film",w:["The dog film and the circus film","The dance film and the dog film","Two new films about the town"]},
+   {q:"What do the family's actions on Sunday tell us?",a:"Watching one film made them want to see more",w:["They could not turn on their TV on Saturday","They only wanted to come in out of the rain","They came to look for the dog from the film"]}]},
+ 20:{title:"Try the Blue Button",lines:[
+   {s:"Zoe helped at an exhibition about music at her town library.",w:"exhibition"},
+   {s:"One table had old radios, and another had things that made music in unusual ways."},
+   {s:"Zoe looked after an instrument made from glass bottles with different amounts of water.",w:"instrument"},
+   {s:"She put a microphone near the bottles so people could hear the sound well.",w:"microphone"},
+   {s:"At first, visitors just looked at the bottles and walked past."},
+   {s:"Zoe saw that they were happy to listen to a CD at the next table.",w:"CD"},
+   {s:"She asked one girl what was different about the two tables."},
+   {s:"The girl pointed to a sign by the CD player that told visitors to press a button."},
+   {s:"Zoe's table had a sign too, but it only told people who had made the bottles."},
+   {s:"Zoe used the library PC to draw a new sign with three easy steps.",w:"PC"},
+   {s:"The last step asked visitors to press a blue button to hear what they had played."},
+   {s:"Zoe tried it first to make sure the computer saved the sound in a file.",w:"file"},
+   {s:"Soon a girl played three notes, and her grandad played the same three notes back to her."},
+   {s:"Other people stayed to hear if they could do it too."},
+   {s:"Before she left, Zoe put a second sign by the door inviting people to try the bottles."}],
   qs:[
-   {q:"What is the writer's aunt's job?",a:"She works at a hotel desk",
-    w:["She drives a taxi","She is a hotel doctor","She cleans the hotel rooms"]},
-   {q:"Why is the businesswoman in a hurry?",a:"Her train is leaving soon",
-    w:["She has lost one of her bags","She feels ill","She is late for breakfast"]},
-   {q:"What really happened to the laptop?",a:"The businessman had hidden it under a newspaper himself",
-    w:["Another guest stole it","The aunt put it in the office","It was inside the bag by the door"]},
-   {q:"Why does the aunt look at the camera pictures?",a:"To show that nobody has stolen anything",
-    w:["To find the businesswoman","Because the police ask her to","To watch the old guest"]},
-   {q:"What does the aunt think her job needs most?",a:"Quick decisions and a calm face",
-    w:["Strong arms for heavy bags","Perfect English","A lot of free time"]}]},
- 21:{title:"The Broken Bike",lines:[
-   {s:"Yesterday afternoon Tom fell off his bike near the school gate."},
-   {s:"It was a small accident, but everybody stopped to look.",w:"accident"},
-   {s:"He got up slowly, because he felt a pain in his left arm.",w:"pain"},
-   {s:"Our teacher came out of the office and asked what had happened."},
-   {s:"Tom tried to explain, but his voice was very low.",w:"explain"},
-   {s:"She called an ambulance, although Tom said he was fine.",w:"ambulance"},
-   {s:"At the hospital a doctor looked at his arm very carefully."},
-   {s:"Luckily nothing was broken, so Tom went home before dinner."},
-   {s:"This morning our teacher asked us to discuss bike safety in class.",w:"discuss"},
-   {s:"We talked about lights, helmets and the rules on busy roads."},
-   {s:"Tom said he had been riding too fast on the wet road."},
-   {s:"His dad will repair the bike this weekend.",w:"repair"},
-   {s:"The front wheel is bent, and one light is broken."},
-   {s:"Until then, I share my bike with him every morning.",w:"share"},
-   {s:"We ride to school together, and he sits behind me on the way home."},
-   {s:"I cannot believe how happy he is about my old bike.",w:"believe"},
-   {s:"Tom says he will be much more careful in the future."},
-   {s:"Our teacher put a big poster about bike rules on the classroom wall."}],
+   {q:"How were the bottles different from one another?",a:"They did not all have the same amount of water",w:["They came from three different libraries","They each had a button of a different colour","They had different CDs inside them"]},
+   {q:"Why did people probably walk past Zoe's table at first?",a:"They didn't know they could play the bottles",w:["They could hear the bottles from far away","They were waiting to speak to Zoe's grandad","They needed to pay to use the microphone"]},
+   {q:"What gave Zoe the idea for her new sign?",a:"The girl showed her a sign that told people what to do",w:["A visitor handed her a drawing of three bottles","Her grandad showed her how to write about music","She found a sign for her table on the library computer"]},
+   {q:"What did the blue button let people do?",a:"Listen to the sound they had just made",w:["Put more water in each bottle","Choose which CD to play","Turn off the sound at the next table"]},
+   {q:"What showed Zoe that the new sign was working?",a:"People began trying the bottles and listening to each other",w:["More people asked her who made the bottles","The other tables changed their signs as well","People bought radios on their way out"]}]},
+ 21:{title:"The Little Red Stamp",lines:[
+   {s:"Eli and his friend Asha wanted their class to see how a letter travels by mail.",w:"mail"},
+   {s:"They wrote a card to the class and put a small red stamp on it.",w:"stamp"},
+   {s:"Their teacher said they could follow the card on a special site if they used a code.",w:"site"},
+   {s:"At the post office they paid a little extra to get the code on a piece of paper."},
+   {s:"Eli took a photo of the paper and put the paper in his school folder.",w:"folder"},
+   {s:"The next morning he tried to go online to show the class the first stop.",w:"online"},
+   {s:"But his phone had a low battery and turned off before he could open the photo.",w:"battery"},
+   {s:"Eli looked in his bag for the paper and could not find it."},
+   {s:"Asha remembered that he had left his work from yesterday in his desk."},
+   {s:"The paper was still there, under his maths book."},
+   {s:"Their teacher opened the page on the big screen so everyone could see it.",w:"screen"},
+   {s:"The class saw that the card went to the main post office in the next town first, then came back to their own town."},
+   {s:"Many children thought it would arrive that afternoon, but it came the next morning."},
+   {s:"When they read it, they found a question inside about the card's first stop."},
+   {s:"Nearly every hand in the room went up."}],
   qs:[
-   {q:"Was Tom badly hurt?",a:"No, nothing was broken",
-    w:["Yes, his arm was broken","Yes, he stayed in hospital","Yes, he hurt his leg"]},
-   {q:"Why did the class talk about bike safety?",a:"Because of Tom's accident",
-    w:["Because of a coming bike race","Because the teacher bought a bike","Because a new road opened"]},
-   {q:"Why did Tom fall off his bike?",a:"He was riding too fast on a wet road",
-    w:["A car hit him","His wheel was already bent","Someone pushed him"]},
-   {q:"Why did the teacher call an ambulance when Tom said he was fine?",a:"She wanted a doctor to make sure",
-    w:["Tom could not walk at all","His arm was clearly broken","School rules say she must"]},
-   {q:"Why can Tom not ride to school this week?",a:"His bike has not been repaired yet",
-    w:["His arm still hurts too much","His dad took the bike away","The road is closed"]}]},
- 22:{title:"The Talent Show",lines:[
-   {s:"Our school has an international evening every year in May.",w:"international"},
-   {s:"Children from twelve countries show something from home."},
-   {s:"My class decides to dance, and our teacher says it is possible.",w:"possible"},
-   {s:"The dance looks easy, but the last part is very difficult.",w:"difficult"},
-   {s:"We practise every Tuesday after school."},
-   {s:"At the beginning we are almost never in time with the music.",w:"almost"},
-   {s:"Lin can turn twice in the air, which is an advanced step.",w:"advanced"},
-   {s:"For the rest of us that step is out of reach."},
-   {s:"Two weeks before the show it still looks impossible.",w:"impossible"},
-   {s:"Anyway, nobody in the class wants to give up.",w:"anyway"},
-   {s:"On the night everybody comes except Tom, who is ill at home.",w:"except"},
-   {s:"We wait five minutes and then start without him."},
-   {s:"In the middle of the dance I turn exactly the wrong way.",w:"exactly"},
-   {s:"It feels horrible, and my face goes red."},
-   {s:"But the music goes on, and so do we."},
-   {s:"Our teacher says the ending was brilliant and the whole show was successful.",w:"brilliant"},
-   {s:"I am not afraid of the big stage anymore.",w:"anymore"}],
+   {q:"Who was going to receive the card?",a:"Eli and Asha's class",w:["The person at the post office","A class in another town","Eli and Asha's parents"]},
+   {q:"Why couldn't Eli get the code from his phone?",a:"The phone ran out of power",w:["The phone had no camera","He had taken a picture of the wrong paper","He had forgotten to bring the phone to school"]},
+   {q:"What did Asha remember that helped Eli find the code?",a:"His schoolwork from the day before was in his desk",w:["He had left his bag by the post office door","The teacher had another copy of the photo","The maths book had the code printed in it"]},
+   {q:"When did the card actually arrive?",a:"The morning after the class looked up its trip",w:["Before the class looked up its trip","The afternoon when the class expected it","A week after it reached the town"]},
+   {q:"Why did most children put up their hands?",a:"They could answer the question from what they had seen",w:["They wanted to buy a red stamp","They were asking to go to the post office","They wanted to read a different card"]}]},
+ 22:{title:"A Story for Monday",lines:[
+   {s:"Lina's class wanted to make an audio story for the younger children at school."},
+   {s:"They wrote the words together in a document and chose three people to read them.",w:"document"},
+   {s:"Lina wore headphones to listen while the others took turns reading.",w:"headphones"},
+   {s:"Everything sounded clear except the part read by Tom."},
+   {s:"He spoke too softly because he was afraid of getting a word wrong."},
+   {s:"Lina sent Tom a message asking him to read only to her after school.",w:"message"},
+   {s:"Tom said he needed to practise at home first, but his family had no computer."},
+   {s:"He couldn't download a copy of the story at home.",w:"download"},
+   {s:"Lina used the school printer and put Tom's pages in an envelope.",w:"envelope"},
+   {s:"On each page she drew a little line where he could stop and take a breath."},
+   {s:"On Friday, Tom came back and read slowly but clearly."},
+   {s:"Lina used simple software to put his new part into the story.",w:"software"},
+   {s:"When the younger children heard it on Monday, they asked to hear the ending again."},
+   {s:"That was Tom's part."},
+   {s:"Next time the class needed a reader, Tom was the first to put up his hand."}],
   qs:[
-   {q:"When does the international evening happen?",a:"Once a year, in May",
-    w:["Every Tuesday","Two weeks before May","In the middle of winter"]},
-   {q:"Why is Tom not in the show?",a:"He is ill at home",
-    w:["He forgot the date","He does not like dancing","He is in another class"]},
-   {q:"Why does the class keep practising when the dance looks impossible?",a:"Nobody wants to give up",
-    w:["The teacher makes them stay","Lin can do every step already","They win money if they dance"]},
-   {q:"What goes wrong during the show?",a:"The writer turns the wrong way",
-    w:["The music stops","Lin falls over","They begin too early"]},
-   {q:"What has changed for the writer after that night?",a:"He is not afraid of the stage anymore",
-    w:["He wants to dance every day","He will never dance again","He can do Lin's advanced step"]}]},
- 23:{title:"My Reading Corner",lines:[
-   {s:"In the corner of my bedroom there is a small reading place."},
-   {s:"It has an old brown chair which is very comfortable.",w:"comfortable"},
-   {s:"My grandfather gave me the chair when I was six years old."},
-   {s:"I sit there and read nearly every evening after my homework.",w:"nearly"},
-   {s:"This month I am reading a longer book than usual."},
-   {s:"It is a foreign story about a girl who lives beside the sea.",w:"foreign"},
-   {s:"Some of the words are difficult, so I use a dictionary."},
-   {s:"I read those pages carefully, and afterwards I write the new words down.",w:"carefully"},
-   {s:"Many words look similar to Chinese words I already know.",w:"similar"},
-   {s:"That makes the book easier than I thought at first."},
-   {s:"Unfortunately, the last page of the book is missing.",w:"unfortunately"},
-   {s:"Nobody in my family knows how the story ends.",w:"nobody"},
-   {s:"My sister thinks the girl finds her lost dog."},
-   {s:"I think the girl becomes a famous swimmer instead."},
-   {s:"The same book is available at the school library.",w:"available"},
-   {s:"I will borrow it on Monday and read the ending there."},
-   {s:"Then I will tell my sister who was right."},
-   {s:"Reading before bed is the quietest part of my day."}],
+   {q:"How did the class prepare the words of the story?",a:"They wrote them together",w:["They copied them from a recording","They asked Tom to write them alone","They chose them from books in the library"]},
+   {q:"Why was Tom hard to hear the first time?",a:"He was worried about making a mistake",w:["He had the wrong pages of the story","He was reading too quickly to finish on time","He was waiting for his turn to read"]},
+   {q:"How did Lina help Tom practise at home?",a:"She gave him paper copies that showed where to pause",w:["She put special software on his computer","She left the school headphones with him","She sent him a copy to open on his computer"]},
+   {q:"Which part did the younger children want to hear once more?",a:"The last part, which Tom read",w:["The first words, which Lina read","All the parts except Tom's","The part that the whole class read together"]},
+   {q:"What does Tom volunteering at the end suggest?",a:"He felt more sure of himself as a reader",w:["He wanted to stop other children from reading","He thought the younger children disliked his part","He wanted to finish reading early and go home"]}]},
+ 23:{title:"The Play Without Lights",lines:[
+   {s:"Maya had a small part in a play at the town hall."},
+   {s:"A painter had made a blue sea and a yellow sun for the back of the stage.",w:"painter"},
+   {s:"Five minutes before the doors opened, the hall lost its electricity.",w:"electricity"},
+   {s:"The staff found out that the lights would not be back on that evening.",w:"staff"},
+   {s:"The hall's boss said the play could not go ahead on the dark stage.",w:"boss"},
+   {s:"Maya looked through a window and saw that it was still light outside."},
+   {s:"She asked if they could do the play in the yard behind the hall."},
+   {s:"A cleaner opened the gate and helped the children carry out some chairs.",w:"cleaner"},
+   {s:"The painted sea was too big to take through the gate."},
+   {s:"While a dancer showed the group how to make waves with a blue cloth, Maya called her mum.",w:"dancer"},
+   {s:"She used her mobile phone to ask her mum to tell families where to go.",w:"mobile phone"},
+   {s:"The people in the front row held the blue cloth when the sea was meant to be rough."},
+   {s:"Maya forgot one line because she was laughing, but a friend said it with her."},
+   {s:"The play ended just as the sun went down."},
+   {s:"Several people asked if the next play could be outside too."}],
   qs:[
-   {q:"When does the writer usually read?",a:"In the evening, after his homework",
-    w:["Early in the morning","At school lunchtime","Only at weekends"]},
-   {q:"Do the writer and his sister agree about the ending?",a:"No, they each guess something different",
-    w:["Yes, both say a dog","Yes, both say swimming","They have not talked about it"]},
-   {q:"Why does the writer not know how the story ends?",a:"The last page of his book is missing",
-    w:["He has stopped reading it","The book is in another language","His sister has the book"]},
-   {q:"Why is the book easier than he first thought?",a:"Many words look like words he already knows",
-    w:["It is shorter than usual","His sister reads it to him","The pictures explain everything"]},
-   {q:"What will the writer do on Monday?",a:"Read the ending in the library copy",
-    w:["Buy a new book","Ask his sister to write an ending","Get another chair from grandfather"]}]},
- 24:{title:"Sports Day",lines:[
-   {s:"Sports day is the biggest event of the year at our school.",w:"event"},
-   {s:"It happens in June, when the weather is usually warm and dry."},
-   {s:"Early in the morning the teachers carry all the equipment to the field.",w:"equipment"},
-   {s:"They put out flags, balls and a long rope for the last game."},
-   {s:"My class wears yellow shirts, so we are easy to find."},
-   {s:"My brother wants to run the long race himself, without any help.",w:"himself"},
-   {s:"He is nine, and this is his first long race at school."},
-   {s:"The other boys in his group are taller and older than he is."},
-   {s:"He is not the fastest runner, but he never stops."},
-   {s:"In the end he finishes at the bottom of his group.",w:"bottom"},
-   {s:"In my opinion, finishing at all was already a success for him.",w:"opinion"},
-   {s:"Our parents clap loudly, and his teacher gives him a small card."},
-   {s:"Afterwards we all eat ice cream under the big tree.",w:"afterwards"},
-   {s:"My brother eats two, because he is so hungry after the race."},
-   {s:"Actually, that quiet moment is my favourite part of the day.",w:"actually"},
-   {s:"We sit on the grass and watch the older students play football."},
-   {s:"This sports day will be a happy memory for our whole family.",w:"memory"},
-   {s:"Next year my brother says he will practise and finish in the middle."}],
+   {q:"Why couldn't the children use the usual stage?",a:"There would be no working lights in the hall",w:["The grass was too wet for the stage","The public had arrived too early","The painter needed more time to finish"]},
+   {q:"What first made Maya think the yard might work?",a:"She could see that it was still bright outside",w:["Her mum was already waiting in the yard","The chairs had been taken outside that morning","A friend said the gate was wide enough for the sea"]},
+   {q:"How did the group show the sea in the yard?",a:"They moved a piece of blue cloth like waves",w:["They brought out the large painting","They drew waves on the ground","They filled a large box with water"]},
+   {q:"Why did Maya call her mum?",a:"To get help telling people about the change of place",w:["To ask her to find more chairs for the yard","To ask her to bring the painting outside","To tell her she had forgotten part of the play"]},
+   {q:"How do we know some people liked the outdoor show?",a:"They wanted another play to be held outside",w:["They asked for their money back","They stayed inside until it got dark","They asked why the hall lights were off"]}]},
+ 24:{title:"Who Helped the Fair Open?",lines:[
+   {s:"Mina wanted to write about the school fair for the town newspaper."},
+   {s:"A journalist named Ruth told her to arrive before the fair opened.",w:"journalist"},
+   {s:"Mina thought she would just see people putting prices on cakes and books."},
+   {s:"At the gate, a young musician stood beside a small cart with a broken wheel.",w:"musician"},
+   {s:"The cart carried the drums for the first show, and they were too heavy to lift."},
+   {s:"The receptionist at the school office heard about the problem.",w:"receptionist"},
+   {s:"She called a local mechanic, who came with a tool kit.",w:"mechanic"},
+   {s:"While he worked, the fair organiser's assistant asked the band to play two quiet songs by the gate.",w:"assistant"},
+   {s:"People waiting to come in stopped asking when the doors would open."},
+   {s:"A businesswoman who was bringing cakes cleared a path for the cart.",w:"businesswoman"},
+   {s:"The cart reached the stage with only a minute to go."},
+   {s:"During the first show, Mina used her mobile phone to take a picture from the side of the stage."},
+   {s:"In it, the band was playing, and the man who had fixed the wheel was still holding his tools."},
+   {s:"Mina asked each person what their job was and what they had done that morning."},
+   {s:"She used their answers to write about the people most visitors never noticed."},
+   {s:"Ruth printed Mina's story with the photo the next week."}],
   qs:[
-   {q:"What will the brother do differently next year?",a:"Practise first so he can do better",
-    w:["Run a shorter race","Only watch the races","Wear a different shirt"]},
-   {q:"How will the family remember this sports day?",a:"As a happy day",
-    w:["As a disappointing day","As a day they want to forget","They will not remember it"]},
-   {q:"Why is the long race hard for the writer's brother?",a:"The other runners are older and bigger",
-    w:["He does not like running","He starts too late","His shoes are too small"]},
-   {q:"Why do the parents clap loudly even though he is last?",a:"He finished the whole race and never stopped",
-    w:["He won a prize","He was the fastest in his class","He is the youngest at school"]},
-   {q:"Which part of the day does the writer like best?",a:"Sitting quietly with ice cream after the races",
-    w:["The long race","Carrying the equipment","The rope game"]}]}
+   {q:"Why did the broken wheel matter to the fair?",a:"The band needed to move heavy drums to the stage",w:["The cart was blocking the only school entrance","The cakes for the fair fell out of the cart","The cart driver had to leave before the show"]},
+   {q:"What did the assistant do while the wheel was being fixed?",a:"Asked the band to play for the people who were waiting",w:["Used the office phone to call the newspaper","Took the cart back to the school office","Opened a second gate so people could go in"]},
+   {q:"How did the woman with the cakes help?",a:"She made space for the cart to pass",w:["She found another wheel for the cart","She brought the band something to eat","She carried two of the drums herself"]},
+   {q:"Why was Mina's photo a good choice for the story?",a:"It showed a performer and someone who helped the show happen",w:["It showed all the cakes and books on sale","It showed the gate before anyone had arrived","It showed Ruth talking to the people in the band"]},
+   {q:"Why was it helpful for Mina to arrive early?",a:"She saw work that most people missed",w:["She needed time to learn how to play the drums","She wanted to buy the best cakes first","She had to leave before the first show"]}]},
+ 25:{title:"The Bench by the Track",lines:[
+   {s:"Ned and Sal were on their way to a picnic in the park."},
+   {s:"Near a bench by the bike track, they saw a boy and a bicycle lying on the ground."},
+   {s:"Sal wanted to lift the bicycle, but Ned saw that it was not touching the boy."},
+   {s:"Ned called to a police officer who was walking past the park gate.",w:"police officer"},
+   {s:"The officer spoke to the boy, who said he had pain in his leg.",w:"pain"},
+   {s:"She told him to stay still and called an ambulance.",w:"ambulance"},
+   {s:"Sal saw a loose water bottle on the track near the bicycle."},
+   {s:"She said it might have caused the accident, but nobody knew for sure.",w:"accident"},
+   {s:"The officer asked Ned and Sal to stand on the grass and tell riders to slow down."},
+   {s:"One rider stopped to help and went to the gate to show the ambulance where to go."},
+   {s:"The boy didn't seem as worried once he knew that help was coming.",w:"seem"},
+   {s:"Sal stayed where he could see her and asked him about the picture on his bike helmet."},
+   {s:"He said it was a dragon from his favourite book."},
+   {s:"After the people from the ambulance arrived, the officer asked Ned to push the bicycle off the track.",w:"push"},
+   {s:"At the picnic, Ned and Sal were late, but their friends had saved them two seats."}],
+  qs:[
+   {q:"Where did Ned and Sal first see the boy?",a:"By a bench next to the bike track",w:["At the main park gate","On the grass at the picnic","Beside a van near the road"]},
+   {q:"Why did the officer ask Ned and Sal to tell other riders to slow down?",a:"The track was not safe to ride through at full speed",w:["She wanted to ask each rider about a missing bike","The children were about to start a race","The front gate was closed to people with bikes"]},
+   {q:"How did the rider who stopped help?",a:"The rider guided the people coming to help the boy",w:["The rider took the boy to his house","The rider found the owner of the water bottle","The rider picked up the bicycle straight away"]},
+   {q:"Why did Sal probably talk to the boy about his helmet?",a:"To give him something else to think about while he waited",w:["To find out where she could buy the same helmet","To see whether the helmet caused the fall","To ask him to lend his book to Ned"]},
+   {q:"What do we know about the cause of the fall?",a:"There was a possible clue, but no one was certain",w:["Another rider said they hit the boy","The officer watched it happen at the gate","The boy said he was trying to stop at the bench"]}]},
+ 26:{title:"The Missing Flags",lines:[
+   {s:"On Friday, Bea's class put paper flags above the school garden for a party."},
+   {s:"By Monday, every flag was gone."},
+   {s:"One child asked why anyone would steal paper flags.",w:"steal"},
+   {s:"Bea didn't believe that was what had happened.",w:"believe"},
+   {s:"It had been very windy on Sunday, and the flags were on an old string."},
+   {s:"Bea went to look by the garden wall before the teacher had to shut the gate.",w:"shut"},
+   {s:"She found one red flag caught under some leaves."},
+   {s:"Leo saw more flags in the flower bed and began to shout for the others to come.",w:"shout"},
+   {s:"Some flags were wet, and some had torn corners."},
+   {s:"The class used two boxes to sort the flags into those they could keep and those they couldn't.",w:"sort"},
+   {s:"They had only enough good flags to cover half the garden."},
+   {s:"Bea offered to share some coloured paper she had brought from home.",w:"share"},
+   {s:"The class had to decide whether the new flags should look just like the old ones.",w:"decide"},
+   {s:"In the end, each child drew a different flower on a new flag."},
+   {s:"They put all the flags back up with a stronger string."}],
+  qs:[
+   {q:"Why did the class first put up the flags?",a:"To get the garden ready for a party",w:["To mark the plants they had just put in","To find out which way the wind blew","To show which paths children could use"]},
+   {q:"What made Bea doubt that someone had taken the flags?",a:"The weather could have pulled them off the old string",w:["A child said the party had been cancelled","She had put all the flags in a box on Friday","Nobody had seen the flags in the garden"]},
+   {q:"Why did the children use two boxes?",a:"To keep the good flags separate from the damaged ones",w:["To send flags to two different schools","To put red flags and blue flags in different places","To see which flags were light enough to blow away"]},
+   {q:"How could someone tell the new flags from the old ones?",a:"The new flags had drawings of flowers",w:["The new flags all had red corners","The old flags had names written on them","The old flags were made from cloth"]},
+   {q:"Why did they use a stronger string at the end?",a:"They wanted the flags to stay up this time",w:["They wanted the flags to hang closer to the ground","They needed to tie the two boxes together","They wanted to make the flags easier to take down"]}]},
+ 27:{title:"A New Stop for the Library Van",lines:[
+   {s:"On Thursdays, a library van came to a village with no library of its own."},
+   {s:"The driver used to deliver all the books to one stop by the village shop.",w:"deliver"},
+   {s:"Iris went there every week, but her friend Mo never came."},
+   {s:"At first Iris thought he just didn't like reading."},
+   {s:"She was surprised to discover that Mo loved stories and read to his little brother every night.",w:"discover"},
+   {s:"He had to look after his brother, and the stop was too far from their house."},
+   {s:"Iris asked him to help her draw a map of their end of the village."},
+   {s:"They marked the shop, Mo's house and a wide space near his street where the van could park.",w:"wide"},
+   {s:"Then Iris took the map to the driver so they could discuss a second stop.",w:"discuss"},
+   {s:"The driver asked Iris to explain why it mattered where the van stopped.",w:"explain"},
+   {s:"Iris told her about Mo and other families who lived far from the shop."},
+   {s:"The driver said she could try the new stop for one month."},
+   {s:"On the first Thursday, seven children came to receive books at the new stop.",w:"receive"},
+   {s:"Mo chose a funny book with short chapters to read to his brother."},
+   {s:"The driver kept both stops after the month ended."}],
+  qs:[
+   {q:"Where could people get books before Iris spoke to the driver?",a:"At a stop near the shop",w:["At a stop outside Mo's house","At a library in the village","At the empty space on Mo's street"]},
+   {q:"Why didn't Mo use the old stop?",a:"He had to care for his brother and couldn't go that far",w:["There were no stories for young children in the van","He read only books he owned himself","He always went to the shop on a different day"]},
+   {q:"How did the map help Iris make her case?",a:"It showed a place where the van could stop nearer Mo",w:["It showed how many books would fit inside the van","It showed a different shop with longer opening hours","It showed the homes of all the people who drove the van"]},
+   {q:"Who was Mo thinking of when he chose his book?",a:"His little brother",w:["The van driver","The village shop owner","All the children at school"]},
+   {q:"What does keeping the new stop suggest?",a:"The idea worked well enough to continue",w:["The old stop had closed for good","Only Mo was allowed to use it","The driver had never stopped there during the month"]}]},
+ 28:{title:"Lunch in Two Lines",lines:[
+   {s:"On Friday, the school put on a lunch with food from around the world."},
+   {s:"The school hall was more crowded than usual.",w:"crowded"},
+   {s:"Hana chose a rice dish her neighbour had taught her to make from a foreign recipe book.",w:"foreign"},
+   {s:"She made twenty small bowls and put a picture of rice by her table."},
+   {s:"On a normal day, students could get their food in ten minutes.",w:"normal"},
+   {s:"Today, some children spent that long just asking which dishes had meat."},
+   {s:"The people behind them started to join the wrong line by mistake.",w:"wrong"},
+   {s:"Hana saw that the picture on her table wasn't enough to answer their questions."},
+   {s:"She put up a new card that listed everything in the dish."},
+   {s:"At the next table, Jin had a better idea for showing people where to wait.",w:"better"},
+   {s:"He put the menu between two lines, one for children ready to order and one for questions."},
+   {s:"Soon the lines were both moving, and children still had time to sit down and eat."},
+   {s:"Just before the end, Hana counted three rice bowls left."},
+   {s:"That was perfect for the three helpers who hadn't had lunch yet.",w:"perfect"},
+   {s:"They ate together and wrote a list of things to do differently next time."}],
+  qs:[
+   {q:"What was special about the food at Friday's lunch?",a:"It came from different parts of the world",w:["It was all from one new recipe book","It was the same at every table","It had all been made by Hana's neighbour"]},
+   {q:"Why did the lines become slow at first?",a:"Children needed more details before choosing food",w:["The helpers did not have enough bowls","Nobody could find a place to sit","Hana was still cooking when lunch began"]},
+   {q:"What did Hana change about the way she showed her dish?",a:"She added a list of what was in it",w:["She drew a bigger picture of her neighbour","She wrote how long it took to cook","She put the rice in larger bowls"]},
+   {q:"Who could use the order line after Jin's change?",a:"Children who already knew what they wanted",w:["Children who were waiting for their friends","Only the students who had brought food","People who needed to ask about the menu"]},
+   {q:"Why were the three bowls left at the end a good thing?",a:"There was one for each helper who hadn't eaten",w:["Hana could make a bigger picture with three bowls","The last students wanted to take food home","The neighbour had asked Hana to bring three bowls back"]}]},
+ 29:{title:"The Game with Two Ways to Play",lines:[
+   {s:"For sports day, Finn invented a game in which players threw a small ball into a bucket."},
+   {s:"He made the buckets attractive by painting them bright green and orange.",w:"attractive"},
+   {s:"His first plan was for everyone to throw from the same line, six steps away."},
+   {s:"His little sister Rose was an excellent player when the bucket was close.",w:"excellent"},
+   {s:"But from six steps away, she found it difficult even to reach the bucket.",w:"difficult"},
+   {s:"Finn tried the other ball that was available, but it was just as hard to throw that far.",w:"available"},
+   {s:"During the break, he watched Rose roll a ball between two chairs."},
+   {s:"He wondered whether it was possible to give players a choice of moves.",w:"possible"},
+   {s:"He placed a wide box on its side so that a rolling ball could go straight into it."},
+   {s:"He kept the bucket at the same distance for people who wanted to throw."},
+   {s:"The two ways of playing were similar because each person had three tries from the same line.",w:"similar"},
+   {s:"Every ball that reached its goal added one point to the team score."},
+   {s:"On sports day, Rose rolled two balls into the box, and her dad threw one into the bucket."},
+   {s:"Their team didn't win, but the game was still successful because people of all ages took part.",w:"successful"},
+   {s:"At the end of the day, another class asked if they could borrow both the bucket and the box."},
+   {s:"Finn drew a small picture to explain how to set up the game."}],
+  qs:[
+   {q:"What problem did Rose have with Finn's first game?",a:"She could not throw the ball far enough",w:["She could not see the colour of the bucket","She had to wait too long for a turn","She did not know which line to stand behind"]},
+   {q:"Where did Finn get the idea for a second way to play?",a:"He saw Rose make a ball move along the ground",w:["He read it in the sports day plan","He watched her dad throw into the bucket","He talked to the class that borrowed the game"]},
+   {q:"How many points did Rose and her dad get together?",a:"Three",w:["One","Two","Six"]},
+   {q:"What stayed the same when players chose to roll instead of throw?",a:"The number of tries each player got",w:["The kind of thing the ball went into","The way the ball moved to its goal","The hand each player had to use"]},
+   {q:"Why was the day a success for Finn even without a win?",a:"Adults and children could join in the same game",w:["Rose's team won the next game instead","His class sold the painted buckets","The game was harder than the other sports"]}]},
+ 30:{title:"Five Minutes for a Word",lines:[
+   {s:"An international club at Tia's school met every Tuesday after lunch.",w:"international"},
+   {s:"Each week, two children worked together to teach the club one new word."},
+   {s:"Tia had been coming since September, but her new partner, Dani, had only come once.",w:"since"},
+   {s:"Dani could read the word, but he did not feel comfortable saying it in front of the class.",w:"comfortable"},
+   {s:"They nearly told the teacher they needed another week.",w:"nearly"},
+   {s:"Then Tia asked Dani if he could draw the meaning instead of saying it."},
+   {s:"He liked the idea and began to draw a bird that comes out at night."},
+   {s:"The picture was almost ready when Tia noticed that it showed the bird under a bright sun.",w:"almost"},
+   {s:"Luckily, there was time to turn the sun into a moon.",w:"luckily"},
+   {s:"Tia held up the picture and Dani pointed to the bird."},
+   {s:"Two children guessed a bat and another guessed a duck."},
+   {s:"Dani added two big round eyes, and the club guessed exactly what he meant.",w:"exactly"},
+   {s:"Tia held up a card that said 'owl', and the children said the word together."},
+   {s:"When she asked if anyone wanted to say it alone, Dani raised his hand."},
+   {s:"He looked at his picture once more before he spoke."}],
+  qs:[
+   {q:"What did club partners have to do each week?",a:"Help the group learn a word",w:["Make a book about night animals","Bring a game for lunch","Read a page of an old story"]},
+   {q:"Why did Tia suggest drawing?",a:"It was a way for Dani to help without speaking at first",w:["The teacher wanted to check Dani's art","They couldn't find out how to say the word","None of the children had heard Tia speak before"]},
+   {q:"Why did the sun need to become a moon?",a:"The picture needed to show that the animal was active at night",w:["The group was learning the word for the moon","Dani needed to make his picture less bright","The club had already seen a picture of the sun"]},
+   {q:"What helped the other children make the right guess?",a:"Dani drew a clearer clue on the bird",w:["Tia showed them the answer on a card","Dani said the word correctly by himself","The teacher played them a sound from the bird"]},
+   {q:"What had changed for Dani by the end?",a:"He was ready to try saying the word to the group",w:["He wanted Tia to teach the class without him","He thought he needed one more week to draw","He forgot what the picture was supposed to show"]}]},
+ 31:{title:"The Map on the Fence",lines:[
+   {s:"For a park game, Jay and Ali had to find three wooden stars."},
+   {s:"Their map showed each star as a small red dot.",w:"dot"},
+   {s:"A park worker said the stars could be anywhere inside the low fence.",w:"anywhere"},
+   {s:"The boys found the first two near the gate, but the last one was harder to find."},
+   {s:"Jay read the last clue carefully and saw that they had to go east from the pond.",w:"carefully"},
+   {s:"He pointed towards a group of tall trees in the east.",w:"east"},
+   {s:"Ali thought the star was actually on the other side of the pond because the dot was on the left of the map.",w:"actually"},
+   {s:"They wondered why the map seemed to say two different things."},
+   {s:"Then Ali saw a small arrow marked 'E' pointing to the left edge of the map."},
+   {s:"They turned the map so that the arrow pointed towards the trees."},
+   {s:"The dot was now on the side of the pond the clue talked about."},
+   {s:"Unfortunately, the bench they needed was covered with wet leaves.",w:"unfortunately"},
+   {s:"Jay looked under the seat while Ali moved the leaves away."},
+   {s:"The star had fallen between the bench and the fence."},
+   {s:"Afterwards, the boys helped the park worker tie it back in place for the next team.",w:"afterwards"}],
+  qs:[
+   {q:"What did the little red marks on the map show?",a:"Places to look for wooden stars",w:["Places where the fence was broken","Ways to walk around the pond","Places where the game workers waited"]},
+   {q:"What was the problem with the map at first?",a:"The boys were holding it the wrong way round",w:["The worker had given them someone else's map","It had a star missing from it","It showed a bench that had been taken away"]},
+   {q:"What on the map helped them work out which way to hold it?",a:"An arrow near the edge",w:["A drawing of a wet leaf","The first red mark near the gate","A picture of the tall trees"]},
+   {q:"Where was the last star when they found it?",a:"In the space behind the bench by the fence",w:["On the seat under the leaves","Inside the park worker's bag","In the mud next to the gate"]},
+   {q:"Why did they tie the star back in place?",a:"So the next players could look for it as part of the game",w:["So nobody would need a map to find it","So they could come back and take it home later","So the worker could use it to close the gate"]}]},
+ 32:{title:"A Picture That Went Home",lines:[
+   {s:"At a school event, families brought old photos of their street.",w:"event"},
+   {s:"Amir was helping at the last table beside the door.",w:"beside"},
+   {s:"As the crowd began to leave, he found a photo of a girl on a green bike.",w:"crowd"},
+   {s:"He looked for a name at the bottom of the photo, but there was only a date.",w:"bottom"},
+   {s:"His teacher gave him some advice: look for something in the picture that he could find outside.",w:"advice"},
+   {s:"Amir noticed that a shop behind the girl had a big sun painted above the door."},
+   {s:"He walked along the street with his dad and looked for the same sun."},
+   {s:"A baker said she had a memory of seeing it in the window of the old flower shop.",w:"memory"},
+   {s:"The flower shop itself was now a small bookshop.",w:"itself"},
+   {s:"When Amir showed the photo, the man in the bookshop called his aunt."},
+   {s:"She came downstairs and pointed at the green bike."},
+   {s:"She told Amir she had used it to take flowers to people when she was young."},
+   {s:"No one in her family had another picture of her on that bike."},
+   {s:"Amir gave her the photo and asked if she would tell the story at school next time."},
+   {s:"She agreed and said she would bring the photo in a safe box."}],
+  qs:[
+   {q:"What could Amir read on the photo?",a:"The date",w:["The girl's name","The name of the flower shop","The number of the house"]},
+   {q:"What did Amir's teacher suggest he do?",a:"Use a place in the photo as a clue",w:["Wait outside the school until the owner came back","Put the photo with the books in the hall","Ask the baker to print a new photo"]},
+   {q:"Why did Amir go into the bookshop?",a:"It was in the place where the old flower shop had been",w:["The man in the shop had sold the green bike","The baker said the aunt still sold flowers there","Someone told him that the bookshop had copies of the photo"]},
+   {q:"What was the woman doing with the green bike when she was young?",a:"Taking flowers to different people",w:["Going to school events with her brother","Bringing bread to the baker every day","Carrying old books to the new shop"]},
+   {q:"Why was getting this photo back probably important to her?",a:"It showed part of her life that her other photos didn't show",w:["It helped her find a bike she still used every day","She needed to know the name of the new shop","She wanted to prove the baker's memory was wrong"]}]},
+ 33:{title:"A Bell on the Cart",lines:[
+   {s:"At the community centre, Grace pushed a cart of books from table to table."},
+   {s:"She picked up books that visitors had finished reading and took them to the library upstairs.",w:"upstairs"},
+   {s:"One afternoon, Grace was having trouble getting past people in the long hall.",w:"trouble"},
+   {s:"She kept to the left-hand side, but people coming the other way often moved to the same side.",w:"left-hand"},
+   {s:"Grace asked the man at the desk for his opinion about putting arrows on the floor.",w:"opinion"},
+   {s:"He said arrows might help, but some visitors were looking for their friends, not looking down."},
+   {s:"Across the hall, a woman sat at a table opposite the desk and rang a small bell to start a board game.",w:"opposite"},
+   {s:"When the bell rang, people nearby looked up at once."},
+   {s:"Grace wondered if a bell would help somebody hear her coming around a corner.",w:"somebody"},
+   {s:"She asked the woman if she could borrow the bell after the game."},
+   {s:"Grace tied it to the top of the cart herself, where she could reach it easily.",w:"herself"},
+   {s:"On her next trip she rang it once before the corner."},
+   {s:"A man leaving the art room heard her and waited to let her pass."},
+   {s:"Some children asked to ring it too, but Grace explained it was only for busy corners."},
+   {s:"The idea was a success, and the centre bought another small bell for the big cart.",w:"success"}],
+  qs:[
+   {q:"Why was Grace pushing the cart through the hall?",a:"To take finished books back to the library",w:["To carry games from the art room","To show visitors where to leave their bags","To deliver small bells to different rooms"]},
+   {q:"Why did the man think arrows would not always help?",a:"Some visitors might not see them on the floor",w:["The floor was too dirty for arrows","The hall did not have any corners","Grace could not move the cart over them"]},
+   {q:"When did Grace see a bell change what people did?",a:"When a woman used one to begin a game",w:["When the man at the desk asked for help","When the children were choosing books","When a visitor opened the door to the library"]},
+   {q:"Why did Grace ring just before she reached a corner?",a:"To let people know the cart was coming before they saw it",w:["To ask someone to unlock the art room","To tell children that it was their turn in a game","To let the librarian know which books were on the cart"]},
+   {q:"What shows that the centre thought Grace's idea was useful?",a:"It decided to use a bell on a second cart",w:["It asked Grace to bring the bell back immediately","It asked visitors to stop using the hall","It took the books out of the library"]}]},
+ 34:{title:"The Lanterns in the Rain",lines:[
+   {s:"At the beginning of the spring lantern walk, a heavy rain started.",w:"beginning"},
+   {s:"Ruby's group had made paper lanterns in the library, but nobody wanted to take them out in the rain."},
+   {s:"The librarian offered the large room downstairs instead.",w:"downstairs"},
+   {s:"Ruby wanted each family to find a lantern in the room and hear the story behind it."},
+   {s:"A visitor brought some equipment from the community centre: two small lamps and a microphone.",w:"equipment"},
+   {s:"The group put the lamps by the lanterns and asked the storytellers to speak into the microphone."},
+   {s:"Ruby put instructions near the door: choose a lantern, find its number and listen for that number.",w:"instructions"},
+   {s:"A boy said the numbers were too small to read from the back of the room."},
+   {s:"Ruby and her friends made bigger cards with the numbers and some information about the makers.",w:"information"},
+   {s:"Ruby added a drawing to each card so that even children who couldn't read could match it to a lantern."},
+   {s:"The drawings made a difference: a little girl found the yellow fish without asking for help.",w:"difference"},
+   {s:"When the fish's number was called, everybody heard how two sisters had made it from an old paper bag.",w:"everybody"},
+   {s:"The girl went home and drew a plan for a turtle lantern of her own."},
+   {s:"The group had missed their walk, but they wanted to share this new experience with other schools.",w:"experience"},
+   {s:"Ruby sent photos of the cards and lanterns to the school newspaper."},
+   {s:"For the next walk, the librarian kept the cards in a folder marked 'For Rainy Days'."}],
+  qs:[
+   {q:"Why didn't the group go ahead with the outdoor walk?",a:"The paper lanterns could get wet",w:["The street lights had stopped working","The librarian needed the lanterns for another group","The children had forgotten where to start"]},
+   {q:"What was a visitor asked to do after choosing a lantern?",a:"Find its number and wait to hear it called",w:["Draw a picture of it before going home","Carry it to the back of the room","Tell everyone how that lantern was made"]},
+   {q:"Why did Ruby add pictures to the new cards as well as bigger numbers?",a:"To let children match lanterns to cards without reading",w:["To show children how to turn on the lamps","To tell families which room to use","To help people remember the names of the schools"]},
+   {q:"What suggests the little girl got an idea from the activity?",a:"She started planning a lantern herself",w:["She asked the librarian to get her a bigger number","She took the yellow fish lantern home","She asked the group to go out when the rain stopped"]},
+   {q:"Why did the librarian save the cards in a special folder?",a:"They could help run another indoor event if it rained",w:["She wanted to post every card to the makers","She needed them to count who had come to the library","She planned to sell the lanterns on the next sunny day"]}]},
 };
 /* 手写故事的出题：5 道题全部手写，考的是有没有读懂意思。
    题目不会把原句挖空，也不会让孩子去找同一个词，必须想明白前因后果才能选。
@@ -5134,7 +5362,7 @@ function startBoss(seg,dev,practice){
   const paper=buildBossPaper(seg);
   if(!paper){                                  /* 词不够，直接放行 */
     if(dev||practice){toast("这一段可用例句不够，凑不出阅读文章");return;}
-    grantPendingPiece(seg);goView("puzzle");return;
+    toast("暂时无法打开本单元阅读，请返回地图重试。" );goView("map");return;
   }
   const bi=attrOf(seg);
   bossState={seg,paper,idx:-1,hp:BOSS_HITS,hpMax:BOSS_HITS,qMax:paper.qs.length,
@@ -5170,8 +5398,8 @@ function renderBoss(){
       '<div class="f-bullet" id="fBullet"></div>'+
       '<div class="f-mon-wrap" id="fMonWrap"><div class="f-cry" id="fCry">😭</div>'+
         '<div class="f-mon" id="fMon">'+B.mon.ic+'</div></div>'+
-      '<div class="f-mon-tag">'+["🌪️","🔥","🌩️","⚡","🧪"][B.bi]+
-        ' <b>'+B.mon.nm+'</b> Lv.'+bossLevel(B.seg)+
+      '<div class="f-mon-tag">'+ATTRS[B.bi].ic+
+        (holdsPiece(B.seg)?' 大 BOSS · ':' ')+'<b>'+B.mon.nm+'</b> Lv.'+bossLevel(B.seg)+
         '<div class="f-hp" id="fHp"></div></div>'+
       '<div class="f-step" id="fStep"></div>'+
     '</div>'+
@@ -5286,7 +5514,7 @@ function bindBossOpts(){
       if(!B.dev)save();
       setTimeout(()=>{
         B.busy=false;
-        if(!bossState)return;                  /* 中途退出了就别接着跑 */
+        if(bossState!==B)return;               /* 中途退出或另开一关就不再推进 */
         if(B.step>=BOSS_STEPS){bossLose();return;}
         if(B.hp<=0){bossWin();return;}
         B.idx++;
@@ -5374,12 +5602,14 @@ function bossWin(){
     [0,1,2].map(()=>'<button class="bbox">🎁</button>').join("")+
     '</div><p class="tips" id="boxTip" style="margin:2px 0 8px">🎁 挑一个盲盒打开，看看是什么奖励！</p>';
   stopRead();
-  if(B.practice&&!B.dev){                    /* 复习打赢：只庆祝，不开盲盒、不重复记通关 */
+  if(!B.dev&&(B.practice||S.boss[B.seg]||S.migratedDone.includes(B.seg))){
+    const first=!S.boss[B.seg];
+    if(first){S.boss[B.seg]=true;grantPendingPiece(B.seg);save();checkAch();}
     SFX.big();confetti(24);
     $("#learnArea").innerHTML=
       '<div class="study"><div style="font-size:78px">🎉</div>'+
-      '<h2 class="title" style="justify-content:center">又一次打败 '+B.mon.nm+'！</h2>'+
-      '<p style="font-size:16px;font-weight:bold">复习模式不发奖励，读懂了才是真本事</p>'+
+      '<h2 class="title" style="justify-content:center">'+(first?'打败 ':'又一次打败 ')+B.mon.nm+'！</h2>'+
+      '<p style="font-size:16px;font-weight:bold">'+(first?'新阅读通过，旧版已发放的奖励不会重复发放。':'复习模式不发奖励，读懂了才是真本事')+'</p>'+
       '<div class="row"><button class="btn green" id="bossAgain">🔁 再做一遍</button>'+
       '<button class="btn ghost sm" id="bossLater">回地图</button></div>'+
       (bossRevBtn(B)?'<div class="row" style="margin-top:8px">'+bossRevBtn(B)+'</div>':'')+
@@ -5536,12 +5766,12 @@ function openBossErrBook(){
 }
 /* 徽章最后一块：打赢才发 */
 function grantPendingPiece(seg){
-  if(S.pendBoss===seg||holdsPiece(seg)){
+  if(S.boss[seg]&&studiedSeg(seg)&&holdsPiece(seg)){
     const fishU0=fishUnlockedN(S.pieces.length);
     if(!S.pieces.includes(seg))S.pieces.push(seg);
-    S.pendBoss=null;
+    if(S.pendBoss===seg)S.pendBoss=null;
     const bi=attrOf(seg);
-    if([0,1,2,3,4].every(k=>S.pieces.includes(bi*5+k))&&!S.cardDate[bi])S.cardDate[bi]=today();
+    if(badgeDone(bi)&&!S.cardDate[bi])S.cardDate[bi]=today();
     save();
     fishUnlockNotice(fishU0);
   }
@@ -5607,13 +5837,14 @@ function finishSegment(){
   const fishU0=fishUnlockedN(S.pieces.length);   /* 先存一份，下面可能会 push */
   if(!sess.custom){
     S.resume=null;                            // 这一段做完了，断点清掉
+    for(const w of segWords(sess.seg)){delete S.migratedProg[w.en];delete S.migratedEarned[w.en];}
     if(holdsPiece(sess.seg)){                 // 徽章最后一块先扣着，打赢 BOSS 才发
       if(!S.pieces.includes(sess.seg))S.pendBoss=sess.seg;
     }else if(!S.pieces.includes(sess.seg))S.pieces.push(sess.seg);
     if(!S.stars[sess.seg]||S.stars[sess.seg]<stars)S.stars[sess.seg]=stars;
     if(S.curSeg===sess.seg&&S.curSeg<SEG_COUNT-1)S.curSeg++;
     const bi=attrOf(sess.seg);
-    if([0,1,2,3,4].every(k=>S.pieces.includes(bi*5+k))&&!S.cardDate[bi])S.cardDate[bi]=today();
+    if(badgeDone(bi)&&!S.cardDate[bi])S.cardDate[bi]=today();
     if(acc>=100)S.flags.perfect=true;
     boss=needBoss(sess.seg)&&!S.boss[sess.seg];
   }
@@ -5693,12 +5924,15 @@ function sectorPath(k){
 function renderBadges(){
   const box=$("#badges");box.innerHTML="";
   ATTRS.forEach((a,bi)=>{
-    const got=[0,1,2,3,4].filter(k=>S.pieces.includes(bi*5+k)),full=got.length===5;
-    let defs='<defs><image id="img'+bi+'" href="'+badgeImg(bi)+'" x="0" y="0" width="'+(R*2)+'" height="'+(R*2)+
-      '" preserveAspectRatio="xMidYMid slice"/>';
+    const got=badgePieceCount(bi),full=got===PER_BADGE;
+    let defs='<defs>'+(bi<5?'<image id="img'+bi+'" href="'+badgeImg(bi)+'" x="0" y="0" width="'+(R*2)+'" height="'+(R*2)+
+      '" preserveAspectRatio="xMidYMid slice"/>':
+      '<g id="img'+bi+'"><rect width="'+(R*2)+'" height="'+(R*2)+'" fill="url(#g'+bi+')"/>'+
+      (bi===5?'<path d="M0 43 Q26 20 52 43 T104 43 T156 43 M0 82 Q26 59 52 82 T104 82 T156 82 M0 121 Q26 98 52 121 T104 121 T156 121" fill="none" stroke="#D6FDFF" stroke-width="6" opacity=".8"/>':
+              '<path d="M22 38l7 13 13 7-13 7-7 13-7-13-13-7 13-7z M108 10l6 12 12 6-12 6-6 12-6-12-12-6 12-6z M128 87l8 16 16 8-16 8-8 16-8-16-16-8 16-8z M61 102l6 12 12 6-12 6-6 12-6-12-12-6 12-6z" fill="#FFF1BC"/>')+'</g>');
     let slots="",secs="";
     for(let k=0;k<5;k++){
-      const d=sectorPath(k),id="cp"+bi+"_"+k,on=S.pieces.includes(bi*5+k);
+      const d=sectorPath(k),id="cp"+bi+"_"+k,on=badgePiece(bi*5+k);
       defs+='<clipPath id="'+id+'"><path d="'+d+'"/></clipPath>';
       slots+='<path class="pz-slot" d="'+d+'"/>';
       secs+='<g class="pz-sector'+(on?"":" hidden")+'"><g clip-path="url(#'+id+')"><use href="#img'+bi+'"/></g>'+
@@ -5711,12 +5945,13 @@ function renderBadges(){
       '<circle cx="'+R+'" cy="'+R+'" r="'+(IR-4)+'" fill="url(#g'+bi+')"/>'+
       '<text x="'+R+'" y="'+(R+11)+'" text-anchor="middle" font-size="30">'+a.ic+'</text></svg>'+
       '<div class="nm">'+a.nm+(full?" ✨":"")+'</div>'+
-      '<div class="sub">'+got.length+'/5 块 · 第 '+(bi*5+1)+'-'+(bi*5+5)+' 段</div>';
+      '<div class="sub">'+got+'/'+PER_BADGE+' 块 · 第 '+(bi*5+1)+'-'+(bi*5+5)+' 段</div>';
     box.appendChild(d);
   });
-  const fullN=ATTRS.filter((a,bi)=>[0,1,2,3,4].every(k=>S.pieces.includes(bi*5+k))).length;
-  $("#pzText").textContent="已集齐 "+S.pieces.length+" / 25 块 · 完整徽章 "+fullN+" / 5"+
-    (fullN===5?"　🏅 恭喜成为学院大魔法师！":"");
+  const fullN=ATTRS.filter((_,bi)=>badgeDone(bi)).length;
+  const count=SEG_SIZES.filter((_,i)=>badgePiece(i)).length;
+  $("#pzText").textContent="已集齐 "+count+" / "+SEG_COUNT+" 块 · 完整徽章 "+fullN+" / "+ATTRS.length+
+    (fullN===ATTRS.length?"　恭喜成为学院大魔法师！":"");
 }
 /* ---------- 海鱼图鉴 ----------
    列的就是开机页水里游的那 13 种，解锁进度和那边同一个来源
@@ -5743,7 +5978,7 @@ function renderFishDex(){
   $("#fdCount").textContent=fu+" / "+FISH_TOTAL+" 种";
   $("#fdText").textContent=fu>=FISH_TOTAL
     ?"13 种全部集齐了！它们现在都在首页的海里游。"
-    :("每通关 2 段，首页的海里就会多出一种鱼。最后一种蓝鲸要 25 段全部通关才会出现。"
+    :("每拿到 2 块拼图，首页的海里就会多出一种鱼，最多解锁前 12 种。集齐全部 "+SEG_COUNT+" 块新课程拼图，解锁蓝鲸。"
       +(fu?"点已解锁的鱼可以听它的英文名。":""));
   box.innerHTML=FISH_SPECIES.map((s,k)=>{
     const got=k<fu;
@@ -5785,7 +6020,7 @@ function renderCards(){
   const all=ATTRS.every((a,bi)=>S.cardDate[bi]);
   const u=document.createElement("div");u.className="card ult "+(all?"got":"lock");
   u.innerHTML='<div class="cic">'+(all?"🧙":"🔒")+'</div><div class="cnm">学院大魔法师</div>'+
-    '<div class="cdt">'+(all?"五大属性全部掌握！":"集齐 5 张属性卡合成")+'</div>';
+    '<div class="cdt">'+(all?"七大属性全部掌握！":"集齐 "+ATTRS.length+" 张属性卡合成")+'</div>';
   box.appendChild(u);
 }
 
@@ -5793,7 +6028,10 @@ function renderCards(){
    14. 商店 + 小魔法师形象
    =========================================================== */
 let shopTab="badge";
-const badgeDone=i=>[0,1,2,3,4].every(k=>S.pieces.includes(i*5+k));
+/* 旧版拼图保留原徽章槽位，但不当成新版的关卡成绩。 */
+const badgePiece=i=>S.pieces.includes(i)||!!S.legacy?.pieces.includes(i);
+const badgePieceCount=i=>[0,1,2,3,4].filter(k=>badgePiece(i*5+k)).length;
+const badgeDone=i=>badgePieceCount(i)===PER_BADGE;
 function eggyHTML(size){
   const e=S.equip||{},get=k=>{const it=ITEMS.find(i=>i.id===e[k]);return it?it.ic:"";};
   const sc=size==="small"?"transform:scale(.8)":"";
@@ -5842,9 +6080,9 @@ function renderShop(){
   $("#shopTabs").innerHTML=SLOTS.map(s=>'<button type="button" data-k="'+s.k+'" aria-pressed="'+(s.k===shopTab)+'" class="'+(s.k===shopTab?"on":"")+'">'+slotNames[s.k]+'</button>').join("");
   document.querySelectorAll("#shopTabs button").forEach(b=>b.onclick=()=>{shopTab=b.dataset.k;renderShop();});
   if(shopTab==="badge"){        /* 徽章靠通关获得，不花钱。海鱼图鉴在底部导航的「🧩 徽章」页 */
-    $("#shopCount").textContent=ATTRS.filter((_,i)=>badgeDone(i)).length+" / 5 已集齐";
+    $("#shopCount").textContent=ATTRS.filter((_,i)=>badgeDone(i)).length+" / "+ATTRS.length+" 已集齐";
     $("#goods").innerHTML=ATTRS.map((a,i)=>{
-      const done=badgeDone(i),got=[0,1,2,3,4].filter(k=>S.pieces.includes(i*5+k)).length;
+      const done=badgeDone(i),got=badgePieceCount(i);
       const on=S.equip.badge==="b"+i;
       return '<button type="button" class="good '+(on?"on":(done?"owned":""))+(done?"":" no")+'" data-bd="'+i+'" aria-pressed="'+on+'">'+
         '<span class="gstatus">'+(on?"已装备":done?"已拥有":"待解锁")+'</span>'+
@@ -5949,7 +6187,7 @@ function renderParent(){
     '<div><b>'+dueCount()+'</b>🔄今日待复习</div>'+
     '<div><b>'+S.family+'</b>🏆家庭积分</div>'+
     '<div><b>'+S.coins+'</b>🪙可用魔法币</div>'+
-    '<div><b>'+S.pieces.length+'</b>通关段数</div>'+
+    '<div><b>'+SEG_SIZES.filter((_,i)=>studiedSeg(i)).length+'</b>词测完成单元</div>'+
     '<div><b>'+Object.keys(S.boss).length+'</b>👹BOSS 胜利</div>'+
     '<div><b>'+st+'</b>连续天数</div>'+
     '<div><b>'+days+'</b>累计打卡天</div>'+
@@ -6035,7 +6273,7 @@ const ACHS=[
  {id:"boss1", ic:"👹",nm:"初战告捷",  ds:"打赢 1 场阅读 BOSS", f:()=>(S.flags.boss||0)>=1},
  {id:"boss5", ic:"⚔️",nm:"BOSS 猎人", ds:"打赢 5 场阅读 BOSS", f:()=>(S.flags.boss||0)>=5},
  {id:"badge1",ic:"🏅",nm:"第一枚徽章",ds:"集齐 1 枚魔法徽章",  f:()=>Object.keys(S.cardDate).length>=1},
- {id:"badge5",ic:"🧙",nm:"大魔法师",  ds:"集齐 5 枚魔法徽章",  f:()=>Object.keys(S.cardDate).length>=5},
+ {id:"badge5",ic:"🧙",nm:"大魔法师",  ds:"集齐全部 "+ATTRS.length+" 枚魔法徽章",  f:()=>ATTRS.every((_,i)=>S.cardDate[i])},
  {id:"st7",   ic:"📅",nm:"一周不断",  ds:"连续打卡 7 天",      f:()=>streak()>=7},
  {id:"st30",  ic:"🗓️",nm:"一月坚持",  ds:"连续打卡 30 天",     f:()=>streak()>=30},
  {id:"shop",  ic:"🛒",nm:"第一次购物",ds:"在商店买第一件东西",  f:()=>S.owned.length>=1},
@@ -6289,7 +6527,16 @@ const VOICE_INDEX={
 };
 /* 取回某段的音频包，切成一条条独立音频。失败就静默放弃，自动退回在线语音。 */
 function loadVoicePack(seg){
-  const key="seg"+String(seg+1).padStart(2,"0");
+  const keys=new Set();
+  for(const w of segWords(seg)){
+    for(const text of [zhLine(w),w.talk]){
+      const key=VOICE_KEY_BY_TEXT.get(text);
+      if(key)keys.add(key);
+    }
+  }
+  keys.forEach(loadVoiceKey);
+}
+function loadVoiceKey(key){
   const idx=VOICE_INDEX[key];
   if(!idx||VOICE_PACK[key])return;                 /* 没有这一段，或者已经在取了 */
   VOICE_PACK[key]="loading";
@@ -6308,8 +6555,11 @@ function loadVoicePack(seg){
   }).catch(()=>{VOICE_PACK[key]="none";});         /* 用 file:// 直接打开时会失败，走在线 */
 }
 /* 音频包里已有的句子集合：这些句子不必再走在线预取 */
-const PACK_TEXTS=new Set();
-Object.keys(VOICE_INDEX).forEach(k=>Object.keys(VOICE_INDEX[k]).forEach(t=>PACK_TEXTS.add(t)));
+const VOICE_KEY_BY_TEXT=new Map();
+Object.entries(VOICE_INDEX).forEach(([k,index])=>Object.keys(index).forEach(t=>{
+  if(!VOICE_KEY_BY_TEXT.has(t))VOICE_KEY_BY_TEXT.set(t,k);
+}));
+const PACK_TEXTS=new Set(VOICE_KEY_BY_TEXT.keys());
 const zhOnline=t=>"https://fanyi.baidu.com/gettts?lan=zh&spd=5&source=web&text="+encodeURIComponent(t);
 const zhSrc=t=>ZH_AUDIO[t]||zhOnline(t);
 const zhWarm=new Map();     /* 预加载过的在线音频，浏览器会把数据留在缓存里 */
@@ -6561,10 +6811,15 @@ $("#impFile").onchange=e=>{
   rd.onload=()=>{
     try{
       const o=JSON.parse(rd.result);
-      if(!o.save)throw new Error("不是有效的存档文件");
+      const imported=normalizeSave(o.save);
       if(!confirm("导入后会覆盖当前进度，确定吗？"))return;
-      snapshot(true,"导入前");            /* 导入前先给当前进度留一份，导错了能回滚 */
-      localStorage.setItem(KEY,JSON.stringify(o.save));
+      snapshot(true,"导入前");
+      if(o.save.v<5){
+        const copies=loadBackups();
+        copies.push({t:new Date().toISOString(),day:today(),tag:"原版课程存档",m:bkMeta(o.save),save:o.save});
+        writeBackups(copies.slice(-BMAX));
+      }
+      localStorage.setItem(KEY,JSON.stringify(imported));
       if(o.setting)localStorage.setItem(SKEY,JSON.stringify(o.setting));
       alert("导入成功！页面将重新加载。");location.reload();
     }catch(err){alert("导入失败："+err.message);}
@@ -6580,6 +6835,7 @@ $("#impFile").onchange=e=>{
    ④ 绑定一个本地文件后，之后自动往里写备份，不用每次手动导出
    =========================================================== */
 const BKEY="eggy_backups_v1";
+const MIRROR_KEY="save_units_v5";
 const BMAX=14, SNAP_GAP=15*60*1000;
 let lastSnap=+(SET.lastSnapT||0), bkFile=null, bkFileState="none";   /* none/granted/prompt */
 function loadBackups(){try{return JSON.parse(localStorage.getItem(BKEY))||[]}catch(e){return []}}
@@ -6618,7 +6874,7 @@ let lastMirror=0;
 function autoBackupTick(){
   const now=Date.now();
   if(snapshot(false)){writeBackupFile().catch(()=>{});}
-  if(now-lastMirror>60000){lastMirror=now;idbSet("save",S).catch(()=>{});}
+  if(now-lastMirror>60000){lastMirror=now;idbSet(MIRROR_KEY,S).catch(()=>{});}
 }
 /* ---- IndexedDB：存文件句柄和存档镜像 ---- */
 function idb(){
@@ -6716,7 +6972,7 @@ function restoreBackup(i){
   if(!confirm("回到 "+bkTime(b.t)+" 的存档吗？\n那时：已掌握 "+b.m.w+" 词 · 通关 "+b.m.seg+
               " 段\n（当前进度会先自动留一份快照）"))return;
   snapshot(true,"回滚前");
-  localStorage.setItem(KEY,JSON.stringify(b.save));
+  localStorage.setItem(KEY,JSON.stringify(normalizeSave(b.save)));
   alert("已回到那份存档，页面将重新加载。");location.reload();
 }
 $("#bkListBtn").onclick=()=>{
@@ -6744,15 +7000,14 @@ $("#bkFileBtn").onclick=()=>{
   /* localStorage 空了但 IndexedDB 里还有存档 → 问要不要恢复 */
   try{
     if(!localStorage.getItem(KEY)){
-      const m=await idbGet("save");
-      if(m&&Object.keys(m.scored||{}).length&&
-         confirm("检测到浏览器里的进度不见了，但找到一份自动备份（已掌握 "+
-                 Object.keys(m.scored).length+" 词），要恢复吗？")){
-        localStorage.setItem(KEY,JSON.stringify(m));location.reload();return;
+      const m=(await idbGet(MIRROR_KEY))||(!localStorage.getItem(LEGACY_KEY)?await idbGet("save"):null);
+      if(m&&!localStorage.getItem(KEY)&&confirm("找到了自动备份（已掌握 "+
+                 Object.keys(m.scored||{}).length+" 词），要恢复吗？")){
+        localStorage.setItem(KEY,JSON.stringify(normalizeSave(m)));location.reload();return;
       }
     }
   }catch(e){}
-  snapshot(false);
+  save();
   setInterval(()=>{if(snapshot(false))writeBackupFile().catch(()=>{});},5*60*1000);
   addEventListener("visibilitychange",()=>{
     if(document.visibilityState==="hidden"){snapshot(false);writeBackupFile().catch(()=>{});}
@@ -6804,8 +7059,8 @@ function paSegInfo(){
   const i=+$("#paSeg").value||0,ws=segWords(i);
   const done=ws.filter(w=>S.scored[w.en]).length;
   $("#paSegInfo").textContent="第 "+(i+1)+" 段共 "+ws.length+" 词，已掌握 "+done+" 词"+
-    (S.pieces.includes(i)?" · 已拿到拼图块":" · 未通关")+
-    (needBoss(i)?(S.boss[i]?" · BOSS 已通过":" · 有 BOSS"):"")+
+    (S.pieces.includes(i)?" · 已拿到拼图块":studiedSeg(i)?" · 词测完成":" · 未通关")+
+    " · "+(holdsPiece(i)?"大 BOSS":"阅读理解")+(S.boss[i]?"已通过":"未通过")+
     "　当前进度停在第 "+(S.curSeg+1)+" 段";
 }
 /* 直接判这一段过关：词算掌握、拼图块和 BOSS 都给，但不发积分 */
@@ -6828,7 +7083,9 @@ function passSeg(i){
 }
 /* 清掉某一段的成绩 */
 function resetSeg(i){
-  segWords(i).forEach(w=>{delete S.scored[w.en];delete S.errors[w.en];delete S.srs[w.en];});
+  segWords(i).forEach(w=>{delete S.scored[w.en];delete S.errors[w.en];delete S.srs[w.en];delete S.migratedProg[w.en];delete S.migratedEarned[w.en];});
+  S.migratedDone=S.migratedDone.filter(p=>p!==i);
+  if(S.resume?.seg===i)S.resume=null;
   S.pieces=S.pieces.filter(p=>+p!==i);
   delete S.stars[i];delete S.boss[i];
   Object.keys(S.bossErr).forEach(k=>{if(+k.split(":")[0]===i)delete S.bossErr[k];});
@@ -6842,6 +7099,7 @@ function resetSeg(i){
 /* 清掉全部背诵进度 */
 function resetAllWords(wipeRewards){
   S.scored={};S.errors={};S.srs={};S.pieces=[];S.stars={};S.boss={};S.cardDate={};
+  S.legacy=null;S.migratedDone=[];S.migratedProg={};S.migratedEarned={};
   S.curSeg=0;S.pendBoss=null;S.days={};S.flags={};S.ach=[];
   S.bossErr={};S.bossPre=[];S.resume=null;
   if(wipeRewards){S.family=0;S.coins=0;S.spins=0;S.x2=0;S.owned=[];S.equip={};}
