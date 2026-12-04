@@ -6,8 +6,8 @@
 <!-- 不发送来源信息：中文语音服务会拒绝带来源的请求，去掉后中文才能正常发声；
      实测英文单词通道不受影响，反而更快。 -->
 <meta name="referrer" content="no-referrer">
-<title>魔法单词学院 · v2.7.0</title>
-<meta name="app-version" content="2.7.0">
+<title>魔法单词学院 · v2.9.0</title>
+<meta name="app-version" content="2.9.0">
 <!-- 空 favicon：不声明的话浏览器会自己去请求 /favicon.ico，控制台每次都报一条 404 -->
 <link rel="icon" href="data:,">
 <script data-goatcounter="https://afliek.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -551,38 +551,67 @@ h2.title{margin:4px 0 14px;font-size:21px;display:flex;align-items:center;gap:8p
 .bbox.shake{animation:bboxShake .62s}
 @keyframes bboxShake{0%,100%{transform:rotate(0)}18%{transform:rotate(-13deg) scale(1.05)}
   42%{transform:rotate(12deg) scale(1.05)}66%{transform:rotate(-8deg)}86%{transform:rotate(6deg)}}
-.bbox.open{background:linear-gradient(160deg,#D9FFE4,#8AE98C);box-shadow:0 5px 0 #43B14A,0 0 22px 6px rgba(138,233,140,.6);
-  animation:bboxPop .5s}
+.bbox.open{background:linear-gradient(160deg,#D9FFE4,#8AE98C);box-shadow:0 5px 0 #43B14A,0 0 22px 6px rgba(138,233,140,.6)}
+.bbox.reveal{animation:bboxPop .5s}
 @keyframes bboxPop{0%{transform:scale(.7)}55%{transform:scale(1.22)}100%{transform:scale(1)}}
-/* 文章一次全部铺开，不给它内部滚动条：孩子要能一眼从头看到尾，
-   页面本身滚动就够了，再套一层滚动条容易把后半篇文章漏掉。 */
-.article{background:linear-gradient(160deg,#FFFDF4,#FFF6E2);border:3px dashed var(--orange);
-  border-radius:20px;padding:15px 17px;font-size:18px;line-height:1.95;text-align:left;
-  overflow:visible}
-.article b{background:linear-gradient(transparent 62%,#FFE27A 62%);font-weight:bold}
-/* 文章里可点开看意思的单词 */
-.article b.wk{background:none;border-bottom:2px dotted var(--orange);color:#8A5A00;
-  cursor:pointer;padding:0 1px}
-.article b.wk:active{background:#FFE27A}
-#wkPop{position:fixed;z-index:360;width:220px;display:none;background:#fff;border:3px solid #EFEAFB;
-  border-radius:18px;padding:11px 13px;box-shadow:0 10px 26px rgba(43,45,110,.22);text-align:center}
+/* 预读和回顾的原文全宽展开；答题时两栏各自滚动。 */
+.article{border-radius:18px;padding:15px 17px;font-size:17px;line-height:1.75;text-align:left;overflow-wrap:anywhere}
+.article-title{font-size:1.18em;line-height:1.4;margin:0 0 8px}
+.article-text{margin:0}
+.boss-reading.is-quiz{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:12px;
+  height:clamp(230px,56vh,600px);height:clamp(230px,56dvh,600px)}
+.boss-reading.is-quiz .boss-pane{min-width:0;min-height:0;overflow:auto;overscroll-behavior-y:contain}
+.boss-pane:focus-visible{outline:2px solid var(--purple);outline-offset:2px}
+.boss-question{padding:12px;background:#F8F5FC;border:1px solid var(--line);border-radius:18px;overflow-wrap:anywhere}
+.reading-field{white-space:pre-wrap;overflow-wrap:anywhere}
+button.wk{appearance:none;display:inline-block;max-width:100%;margin:0;padding:0;border:0;border-radius:3px;
+  background:transparent;font:inherit;color:inherit;line-height:inherit;text-align:inherit;cursor:pointer;white-space:normal;
+  vertical-align:baseline;overflow-wrap:anywhere}
+button.wk.is-mark{text-decoration:underline dotted var(--orange);text-underline-offset:.17em}
+button.wk:hover,button.wk[aria-expanded=true]{background:#F5E4AB;color:#493550}
+button.wk:focus-visible{outline:2px solid var(--purple);outline-offset:1px}
+#wkPop{position:fixed;z-index:360;display:none;width:min(264px,calc(100vw - 24px));
+  max-height:calc(100vh - 24px);overflow:auto;overscroll-behavior:contain;background:#fff;border:2px solid #E6DCF5;
+  border-radius:16px;padding:11px 43px 11px 13px;box-shadow:0 10px 26px rgba(43,45,110,.22);text-align:left;overflow-wrap:anywhere}
 #wkPop.show{display:block}
 .wk-en{font-size:21px;font-weight:bold}
-.wk-ph{font-size:13px;color:var(--purple)}
 .wk-zh{font-size:16px;font-weight:bold;margin-top:3px}
-.wk-ok{font-size:11px;color:var(--green);font-weight:bold;margin-top:3px}
-.wk-say{margin-top:7px;border:none;border-radius:12px;padding:6px 13px;font-family:inherit;
-  font-weight:bold;font-size:12px;color:#fff;cursor:pointer;
-  background:linear-gradient(135deg,var(--blue),var(--purple))}
-.article .zh{display:block;font-size:13px;opacity:.6;margin-top:8px;line-height:1.6}
-.bq{font-size:17px;font-weight:bold;text-align:left;margin:12px 0 8px}
+.wk-say,#wkClose,.bopt-select{border:1px solid #D7CBE8;border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
+.wk-say,.bopt-select{padding:6px 10px;color:#4F3D78;background:#F0EAF9;font-size:13px}
+.wk-say{margin-top:8px;min-height:34px}
+#wkClose{position:absolute;right:6px;top:6px;width:34px;height:34px;padding:0;background:#fff;color:var(--deep);font-size:21px}
+.bq{font-size:17px;line-height:1.45;font-weight:bold;text-align:left;margin:0 0 8px}
+.bq-num{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
 .bopts{display:flex;flex-direction:column;gap:9px}
-.bopt{text-align:left;padding:14px 16px;font-size:16px;font-weight:bold;border-radius:16px;cursor:pointer;
-  background:#fff;border:4px solid #EFEAFB;box-shadow:0 4px 0 #E3DFF3;font-family:inherit;color:var(--deep)}
-.bopt:active{transform:translateY(3px)}
-.bopt.ok{background:linear-gradient(135deg,#8AE98C,var(--green));color:#fff;border-color:#fff}
-.bopt.no{background:#FFD9E3;border-color:#FFB3C6;animation:shake .4s}
+.bopt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;text-align:left;
+  padding:8px 10px;font-size:16px;background:#fff;color:var(--deep)}
+.bopt-select{min-height:38px;white-space:nowrap;justify-self:end}
+.bopt-select:hover:not([aria-disabled=true]),.wk-say:hover,#wkClose:hover{background:#E6DCF5}
+.bopt-select[aria-disabled=true]{cursor:default;opacity:.72}
+.bopt.ok .bopt-select{color:#276444;background:#fff;border-color:#63A580;opacity:1}
+.bopt.no .bopt-select{color:#8E5062;background:#fff;border-color:#D9A3B0;opacity:1}
+.bopt.no.answer-shake{animation:shake .4s}
+@media(max-width:560px){
+  .boss-reading.is-quiz{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .boss-reading.is-quiz .article,.boss-question{padding:8px;border-radius:12px}
+  .boss-reading.is-quiz .article,.bq{font-size:15px;line-height:1.5}
+  .bopt{grid-template-columns:minmax(0,1fr);gap:4px;padding:6px;font-size:14px}
+  .bopt-select{min-height:34px}
+  #wkPop{width:auto;left:10px;right:10px;top:auto;bottom:max(10px,env(safe-area-inset-bottom));max-height:50vh}
+}
 .bprog{font-size:13px;font-weight:bold;opacity:.7;text-align:center;margin-top:8px}
+.boss-tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+.boss-tier{display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;
+  padding:13px 14px;border:2px solid #E3D9F7;border-radius:16px;background:#FFF;color:var(--deep);
+  font:inherit;cursor:pointer;box-shadow:0 3px 0 #E3DFF3}
+.boss-tier:hover:not(:disabled){background:#F8F3FF;border-color:var(--purple)}
+.boss-tier:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+.boss-tier:disabled{opacity:.65;cursor:default}
+.boss-tier b,.boss-tier .tier-score{font-size:15px;font-weight:bold}
+.boss-tier [lang=en]{font-size:14px;overflow-wrap:anywhere}
+.boss-score{font-size:17px;font-weight:bold;margin:0;color:#34765D}
+.f-mon.defeated{animation:none;transform:translateY(26px) rotate(96deg);opacity:.16;filter:grayscale(1)}
+@media(max-width:560px){.boss-tiers{grid-template-columns:1fr}}
 .seg .boss{position:absolute;top:-9px;left:-6px;font-size:16px}
 
 /* ===== 成就墙 ===== */
@@ -1264,6 +1293,9 @@ body.t-night .release-footer,body.t-night .release-footer a{color:#F1EAFB}
         <div class="pa-t">🧾 版本与回退 · <span data-app-version></span></div>
         <button class="btn sm ghost" id="verToggle" style="width:100%">📜 查看各版本详细记录 ▾</button>
         <div id="verBody" style="display:none;margin-top:6px">
+        <p class="tips" style="text-align:left;margin:0 0 6px"><b>v2.9.0</b>：预读时原文全宽；答题时左文右题，手机也保持双栏，两栏可分别滚动。阅读和错题回顾中的英文单词可离线查义，查词不算作答。第 16–35 单元简单档进一步简化；原有考点、错题记录和通关奖励保留。</p>
+        <p class="tips" style="text-align:left;margin:0 0 6px"><b>v2.8.1</b>：重写第 16–35 单元简单与中等档的正文、题干和选项。简单档以日常词和基本句型为主；中等档使用常见连接词、比较句和跨句线索。困难档、原题考点、题序和通关奖励不变。</p>
+        <p class="tips" style="text-align:left;margin:0 0 6px"><b>v2.8.0</b>：第 16–35 单元的阅读可自由选择简单、中等或困难；新增简单和中等篇，原篇和原题保留为困难。每次正式通过分别得 30、50、100 积分，再练也会发本档积分，不重复发首胜盲盒或拼图。第 1–15 单元的阅读及词测转盘规则不变。家长错题本按篇目显示难度，旧错题无需迁移。</p>
         <p class="tips" style="text-align:left;margin:0 0 6px"><b>v2.7.0</b>：课程扩展为 7 个板块、35 个单元。前 15 个单元不变，第 16–35 单元每单元 10 或 11 词，各配一篇新阅读。词表仍为 482 词，每个板块的最后一关为大 BOSS。旧版学习记录与已获奖励会自动迁移。</p>
         <p class="tips" style="text-align:left;margin:0 0 6px">
           <b>v2.6.0</b>：打赢过守关怪的关卡，地图上会多一个「📖 再做一遍阅读理解」按钮，可以随时把这一段的阅读文章和 5 道题重新做一遍。复习模式照样打怪，但不开盲盒、不发积分和转盘、不改通关记录；答错的题仍会记进家长面板的错题本。</p>
@@ -1406,7 +1438,12 @@ body.t-night .release-footer,body.t-night .release-footer a{color:#F1EAFB}
   </div>
 </div>
 
-<div id="wkPop" aria-live="polite"></div>
+<div id="wkPop" role="dialog" aria-labelledby="wkTitle" aria-describedby="wkMeaning">
+  <div class="wk-en" id="wkTitle" lang="en"></div>
+  <div class="wk-zh" id="wkMeaning"></div>
+  <button id="wkClose" type="button" aria-label="关闭词义">×</button>
+  <button class="wk-say" type="button">听一听</button>
+</div>
 
 <div id="ult"><div class="core"></div><div class="txt"></div></div>
 
@@ -3156,7 +3193,7 @@ const S_DEF={v:5,family:0,coins:0,pieces:[],stars:{},spins:0,x2:0,curSeg:0,score
   ach:[],          /* 已解锁成就 id */
   boss:{},         /* {段号:true} 已打赢的 BOSS */
   pendBoss:null,   /* 等待 BOSS 胜利才解锁的拼图块（段号） */
-  bossErr:{},      /* 阅读理解错题：键 "段号:题号"，值 {n:错几次, pick:最后选错的答案, at:日期} */
+  bossErr:{},      /* 原篇键 "段号:题号"，新篇键 "段号:篇目ID:题号"，值 {n,pick,at} */
   bossPre:null,    /* 开始记错题之前就已经打赢的段号，用来在错题本里做占位说明 */
   resume:null,     /* 没做完就退出的那一段的断点，下次进来接着做 */
   flags:{}};       /* 杂项标记，用于成就判定 */
@@ -3272,10 +3309,13 @@ document.querySelectorAll(".nav button").forEach(b=>{
     document.querySelectorAll(".view").forEach(v=>v.classList.remove("on"));
     $("#v-"+b.dataset.v).classList.add("on");
     const v=b.dataset.v;
-    if(v!=="learn"){stopSpeak();stopRead();}   /* 离开学单词页就停掉还在读的单词/例句/文章 */
-    /* 回到学单词页时按当前状态恢复画面：BOSS 中 / 闯关中 / 都没有就显示欢迎页 */
+    if(v!=="learn"){
+      closeWordPop();
+      stopSpeak();stopRead();                  /* 离开学单词页就停掉还在读的内容 */
+      hideBossEffects();
+    }
     if(v==="learn"){
-      if(bossState)renderBoss();
+      if(bossState)showBossPanel();            /* 已挂载的选档、答题或结算面板原样保留 */
       else if(sess)nextQ();
       else welcome();
     }
@@ -3348,7 +3388,7 @@ function renderMap(){
         }catch(e){alert("出错了："+(e&&e.message||e));console.error(e);}
       };
       const stop=document.createElement("li");stop.className="route-stop";stop.appendChild(d);
-      if(S.boss[i]&&BOSS_STORY[i]&&!DEV()){    /* 打赢过的段：可以再做一遍阅读理解 */
+      if(S.boss[i]&&bossStory(i)&&!DEV()){    /* 打赢过的段：可以再做一遍阅读理解 */
         const b=document.createElement("button");b.type="button";b.className="replay-btn";
         b.textContent="📖 再做一遍阅读理解";
         b.onclick=e=>{e.stopPropagation();startBoss(i,false,true);};
@@ -3500,7 +3540,10 @@ function repairState(){
   const should=Math.min(SEG_COUNT-1,next);
   if(S.curSeg<should)S.curSeg=should;                  /* 已通关的段之后必须解锁 */
   S.curSeg=Math.max(0,Math.min(SEG_COUNT-1,S.curSeg));
-  if(S.pendBoss!=null&&S.boss[S.pendBoss])grantPendingPiece(S.pendBoss);
+  if(S.pendBoss!=null&&S.boss[S.pendBoss]){
+    const fishU0=grantPendingPiece(S.pendBoss);
+    if(fishU0!==null){save();fishUnlockNotice(fishU0);}
+  }
   if(S.pendBoss!=null&&S.pieces.includes(S.pendBoss))S.pendBoss=null;
 }
 /* 一次最多讲几个词。超过就分组：讲完一组马上练这一组，练全对了再讲下一组。
@@ -4518,14 +4561,8 @@ const BOSS_MON=[
  {ic:"🦅",nm:"流光鹰"},{ic:"🐲",nm:"星辉巨龙"}
 ];
 const monOf=seg=>BOSS_MON[Math.max(0,Math.min(BOSS_MON.length-1,seg))];
-/* 文章里凡是词表里有的词，都包成可点击的标签，点一下能看中文意思 */
+/* 阅读词典复用课程词。 */
 const WMAP=(()=>{const m={};WORDS.forEach(w=>{m[w.en.toLowerCase()]=w;});return m;})();
-function linkWords(txt){
-  return txt.replace(/[A-Za-z']+/g,m=>{
-    const w=WMAP[m.toLowerCase()];
-    return w?'<b class="wk" data-w="'+w.en+'">'+m+'</b>':m;
-  });
-}
 /* 25 段每段一篇手写文章，键就是 0 起的段号（0 = 第 1 段）。
    难度按 5 档递进：Lv1（第 1-5 段）8 句短句 · Lv2（6-10 段）11 句 · Lv3（11-15 段）13 句
    Lv4（16-20 段）15 句、开始用 because / while / who 这类连接
@@ -5332,42 +5369,2717 @@ const BOSS_STORY={
    {q:"What suggests the little girl got an idea from the activity?",a:"She started planning a lantern herself",w:["She asked the librarian to get her a bigger number","She took the yellow fish lantern home","She asked the group to go out when the rain stopped"]},
    {q:"Why did the librarian save the cards in a special folder?",a:"They could help run another indoor event if it rained",w:["She wanted to post every card to the makers","She needed them to count who had come to the library","She planned to sell the lanterns on the next sunny day"]}]},
 };
-/* 手写故事的出题：5 道题全部手写，考的是有没有读懂意思。
-   题目不会把原句挖空，也不会让孩子去找同一个词，必须想明白前因后果才能选。
-   每篇的顺序是先两道简单的，再三道要动脑筋的，选项数量跟着难度走。 */
-function storyPaper(seg,st){
+const BOSS_STORY_EXTRA={
+15:{easy:{title:"Pots for the Garden",lines:[
+ {s:"Mia and her friend went to a garden."},
+ {s:"They came for a morning tour.",w:"tour"},
+ {s:"The gate was still closed."},
+ {s:"Each visitor had to wait by the gate.",w:"visitor"},
+ {s:"Each guest could paint a pot.",w:"guest"},
+ {s:"Mia took a small brush from her backpack.",w:"backpack"},
+ {s:"She painted a yellow bee on her pot."},
+ {s:"Her friend painted a green leaf on his pot."},
+ {s:"A man who worked in the garden came with a key."},
+ {s:"He opened the gate."},
+ {s:"Mia went in and planted beans in her pot."},
+ {s:"She left it by the gate for all to see."},
+ {s:"Mia said, 'I'll come back on Friday.'"},
+ {s:"She wanted to water her pot."}
+],qs:[
+ {q:"The gate was closed. What could each guest paint?",a:"A pot",w:["A gate","A sign","A bench"],e:[2,3,4]},
+ {q:"What did Mia take from her backpack?",a:"A small brush",w:["A water bottle","A bag of seeds","A green pen"],e:[5]},
+ {q:"What did Mia paint on her pot?",a:"A yellow bee",w:["A green leaf","A red flower","A blue bird"],e:[6]},
+ {q:"When did Mia say she would come back?",a:"On Friday",w:["On Thursday","On Saturday","On Sunday"],e:[12]},
+ {q:"What did Mia do after she went in?",a:"She planted beans",w:["She took out her brush","Her friend painted a leaf","The man from the garden came with a key"],e:[5,7,8,9,10]}
+]},medium:{title:"The Last Photo on the Wall",lines:[
+ {s:"Leo helped choose photos for a walking tour of his town.",w:"tour"},
+ {s:"Before the walk, each visitor could see them in the library.",w:"visitor"},
+ {s:"The first two photos already showed the station and the park."},
+ {s:"The last photo had to show the end of the walk."},
+ {s:"On Saturday, Leo and his aunt went on the same walk."},
+ {s:"They passed a roundabout with a big stone horse in the middle.",w:"roundabout"},
+ {s:"They finished the walk at a shop that sold bread."},
+ {s:"Leo used the camera in his backpack to take a photo of the shop window.",w:"backpack"},
+ {s:"At the library, his aunt showed the photo to two children."},
+ {s:"Neither child could read the shop name because a basket covered it."},
+ {s:"Leo went back to the shop and took a new photo from the other side of the window."},
+ {s:"This time, both children read the name without any help."}
+],qs:[
+ {q:"Where could people see the photos before the walk?",a:"In the library",w:["At the station","In the park","Inside the bread shop"],e:[1]},
+ {q:"What was in the middle of the roundabout?",a:"A stone horse",w:["A flower bed","A wooden seat","A street map"],e:[5]},
+ {q:"What place did Leo need to show in the last photo?",a:"The bread shop",w:["The station","The park","The roundabout"],e:[3,6]},
+ {q:"What could the children do with the new photo but not with the first one?",a:"Read the shop name",w:["See where the walk started","Count the baskets in the window","Find the stone horse"],e:[9,11]},
+ {q:"Why did Leo probably take a photo from the other side?",a:"To make the shop name easier to see",w:["To show what was across the street","To get his aunt in the photo","To show the stone horse behind the shop"],e:[9,10,11]}
+]}},
+16:{easy:{title:"A Game with Bags",lines:[
+ {s:"Rosa stayed at a campsite with her cousins in May.",w:"campsite"},
+ {s:"The guidebook had a list of games.",w:"guidebook"},
+ {s:"People could take the games for free and bring them back."},
+ {s:"Rosa got a box of small bags at the camp office."},
+ {s:"The cousins drew three circles on the tennis court.",w:"court"},
+ {s:"The circles were not all the same size."},
+ {s:"Each cousin threw a bag into a circle."},
+ {s:"Rosa picked the smallest circle for the final turn.",w:"final"},
+ {s:"Her cousin Jo won with the last bag."},
+ {s:"Then the wind blew the empty box away."},
+ {s:"Jo ran after the box."},
+ {s:"Jo caught it by the fence."},
+ {s:"They put the bags back in the box."}
+],qs:[
+ {q:"Who stayed with Rosa?",a:"Her cousins",w:["Her classmates","Her grandparents","Her neighbours"],e:[0]},
+ {q:"Where did Rosa get the small bags?",a:"At the camp office",w:["At a shop","In her tent","By the fence"],e:[3]},
+ {q:"Which circle did Rosa pick for the final turn?",a:"The smallest circle",w:["The biggest circle","The circle that was not the biggest or smallest","A new fourth circle"],e:[5,7]},
+ {q:"Where did Jo catch the box?",a:"By the fence",w:["By the office door","By their tent","In the middle of the court"],e:[11]},
+ {q:"Why did Jo run after the box?",a:"The wind blew it away",w:["The next players needed it","Rosa left it in the office","The small bags fell out"],e:[9,10]}
+]},medium:{title:"The Leaf Boats",lines:[
+ {s:"At a campsite in the woods, Kim and his sister Alice made boats from leaves.",w:"campsite"},
+ {s:"Kim put a yellow paper flag on his boat, and Alice used a blue one."},
+ {s:"They wanted to see which boat would sail faster down the stream.",w:"sail"},
+ {s:"A picture in the guidebook showed two paths to the water.",w:"guidebook"},
+ {s:"The path behind the basketball court went straight to a wide bridge.",w:"court"},
+ {s:"The path behind the shop led to a place with stones to step on."},
+ {s:"Dad told them to watch the boats from the bridge."},
+ {s:"The children put both boats in the water at the same time."},
+ {s:"The boat with the blue flag stopped next to a stick."},
+ {s:"Kim moved the stick away with a long branch from a tree."},
+ {s:"Then both boats reached the big rock at the end of the race."},
+ {s:"Kim asked for another race with no stick in the way."}
+],qs:[
+ {q:"What did Kim and Alice make their boats from?",a:"Leaves",w:["Paper cups","Small sticks","Pieces of wood"],e:[0]},
+ {q:"What marked the end of the race?",a:"A big rock",w:["A stone to step on","A wide bridge","A stick"],e:[10]},
+ {q:"Which path led to the place Dad chose for the children?",a:"The path behind the basketball court",w:["The path behind the shop","The path by the stepping stones","The path past the big rock"],e:[4,5,6]},
+ {q:"Whose boat stopped during the race?",a:"Alice's boat",w:["Kim's boat","Both boats","Neither boat"],e:[1,8]},
+ {q:"What did Kim probably want to find out in another race?",a:"Which boat was faster with nothing in the way",w:["Which boat was easier to carry back to camp","Which flag was easier to see from the shop","Which boat could carry a heavier stick"],e:[2,8,9,11]}
+]}},
+17:{easy:{title:"A Race on Saturday",lines:[
+ {s:"Hana helped get the town stadium ready for Saturday.",w:"stadium"},
+ {s:"Each runner had to find the start of the race.",w:"runner"},
+ {s:"The first sign showed the way to the soccer field.",w:"soccer"},
+ {s:"But the race started by the cricket field.",w:"cricket"},
+ {s:"Hana turned the sign."},
+ {s:"Now it showed the way to the cricket field."},
+ {s:"She drew two arrows on a card to show the way."},
+ {s:"She put the card on the wall by the gate."},
+ {s:"Her brother looked at the signs before lunch."},
+ {s:"He found the start of the race."},
+ {s:"He did not ask for help."},
+ {s:"Hana took a photo of the signs for her teacher."}
+],qs:[
+ {q:"What day did Hana get the stadium ready for?",a:"Saturday",w:["Thursday","Friday","Sunday"],e:[0]},
+ {q:"Where did Hana put the card?",a:"On the wall by the gate",w:["On a seat by the field","On the fence at the start","On the sports shop door"],e:[7]},
+ {q:"Who looked at the signs before lunch?",a:"Hana's brother",w:["Hana's teacher","A runner","A stadium worker"],e:[8]},
+ {q:"Who was the photo for?",a:"Hana's teacher",w:["Hana's brother","The first runner","The soccer coach"],e:[11]},
+ {q:"Why did Hana turn the first sign?",a:"It showed the way to the wrong field",w:["It was too close to the gate","It was hard for kids to read","It showed the wrong day"],e:[2,3,4,5]}
+]},medium:{title:"The Score by the Gate",lines:[
+ {s:"On Sunday, Nina worked at the information desk inside the town stadium.",w:"stadium"},
+ {s:"The bus stop outside the main gate was always busy after lunch."},
+ {s:"People needed tickets for both games that day."},
+ {s:"The soccer game started at noon on the main field.",w:"soccer"},
+ {s:"The cricket game started an hour later behind the cafe.",w:"cricket"},
+ {s:"People at the bus stop often asked Nina about the first game."},
+ {s:"She wrote its score on a board next to the bus stop.",w:"score"},
+ {s:"Then a man asked when the numbers on the board last changed."},
+ {s:"Nina put the time next to the score and checked the board every ten minutes."},
+ {s:"A woman stopped to read the board during her run."},
+ {s:"She missed the first game, but she used her ticket to watch the second one."},
+ {s:"At the end of the day, some people asked for a board at the other gate too."}
+],qs:[
+ {q:"Where did Nina work?",a:"At the information desk",w:["At the bus stop","At the cafe","At the other gate"],e:[0]},
+ {q:"How often did Nina check the board?",a:"Every ten minutes",w:["Every five minutes","Every fifteen minutes","Every thirty minutes"],e:[8]},
+ {q:"Which score did Nina put on the board?",a:"The soccer score",w:["The cricket score","Both scores","Neither score"],e:[3,4,5,6]},
+ {q:"Where did the woman go to watch a game?",a:"Behind the cafe",w:["To the main field","By the bus stop","Outside the other gate"],e:[3,4,9,10]},
+ {q:"Why did people probably ask for a second board?",a:"They found the first board useful",w:["They wanted the cafe to move to the other gate","They wanted the later game to start earlier","They thought the first board was too small to read"],e:[5,6,11]}
+]}},
+18:{easy:{title:"A Song in the Shop",lines:[
+ {s:"Liv's dad sold fruit."},
+ {s:"On Fridays, Liv helped him clean and close the shop."},
+ {s:"Dad turned on the radio.",w:"radio"},
+ {s:"They listened to it and cleaned the shop."},
+ {s:"They heard the same song after the news each Friday.",w:"news"},
+ {s:"Liv knew the tune from music class at school.",w:"tune"},
+ {s:"One Friday, Dad let Liv turn off the radio."},
+ {s:"She played the song on a small drum.",w:"drum"},
+ {s:"Dad stopped cleaning and listened."},
+ {s:"He moved his foot to the song."},
+ {s:"After the song, he asked Liv to play it again."},
+ {s:"Liv played it again."},
+ {s:"This time Dad tapped a cup with a spoon."},
+ {s:"They laughed and went back to cleaning the shop."}
+],qs:[
+ {q:"What did Liv's dad sell?",a:"Fruit",w:["Books","Shoes","Flowers"],e:[0]},
+ {q:"Where did Liv learn the tune?",a:"In music class at school",w:["At a friend's house","At the fruit shop","At a music show"],e:[5]},
+ {q:"What did Liv play the song on?",a:"A small drum",w:["A guitar","A piano","A cup"],e:[7]},
+ {q:"What did Dad tap with a spoon?",a:"A cup",w:["A plate","A box","A bottle"],e:[12]},
+ {q:"Liv played the song two times. What did Dad do after the first time?",a:"He asked Liv to play it again",w:["He turned on the radio","He put the drum away","He finished cleaning the shop"],e:[7,10,11]}
+]},medium:{title:"Music at the Bakery",lines:[
+ {s:"A group of young people needed a place to practise music on Tuesdays."},
+ {s:"They could not use their room at school all month because people were painting it."},
+ {s:"Tariq heard about the group on the local radio while he was making bread.",w:"radio"},
+ {s:"The station asked people to call after the news if they could help.",w:"news"},
+ {s:"Tariq gave the band a room above his bakery to use for free.",w:"band"},
+ {s:"They first came at six, just as the last customers were leaving."},
+ {s:"The children carried a drum upstairs, but they did not hit it on the way.",w:"drum"},
+ {s:"Later, Tariq heard some slow music while he put the bread away."},
+ {s:"He kept the bakery door open until the music ended."},
+ {s:"A woman heard the music and asked to bring a friend next time."},
+ {s:"The next Tuesday, Tariq put two chairs just inside the bakery door."},
+ {s:"A small sign invited anyone to sit and listen."}
+],qs:[
+ {q:"Why couldn't the group use its school room?",a:"People were painting it",w:["It was full of desks","The school had sold it","Another band was using it"],e:[1]},
+ {q:"What time did the group first come to the bakery?",a:"Six o'clock",w:["Five o'clock","Seven o'clock","Eight o'clock"],e:[5]},
+ {q:"What did Tariq offer after hearing the radio message?",a:"A place to practise",w:["A ride back to school","A place to buy a new drum","A free meal after the news"],e:[0,3,4]},
+ {q:"If the woman brought her friend the next Tuesday, where could they sit?",a:"Just inside the bakery door",w:["In the room above the bakery","On the pavement outside the bakery","In the music room at school"],e:[9,10,11]},
+ {q:"How did Tariq probably feel about people stopping to listen?",a:"He was happy for them to stay and listen",w:["He wanted them to leave before the music ended","He wanted them to listen at home instead","He wanted them to wait upstairs without talking"],e:[8,10,11]}
+]}},
+19:{easy:{title:"Gran's TV Show",lines:[
+ {s:"Ella found a comedy on TV.",w:"comedy"},
+ {s:"Gran loved this funny show."},
+ {s:"The title of the show was A Cat at Work.",w:"title"},
+ {s:"Ella found the TV channel for the show.",w:"channel"},
+ {s:"The show was on at four o'clock."},
+ {s:"Gran had to see the dentist at four o'clock."},
+ {s:"Ella asked Dad to record the show for Gran.",w:"record"},
+ {s:"Dad showed Ella the red button to press."},
+ {s:"The show began and Ella pressed it."},
+ {s:"After dinner, Gran sat down to watch the show."},
+ {s:"Ella brought her a cup of tea."},
+ {s:"The cat sat on a cake."},
+ {s:"Ella and Gran both laughed."}
+],qs:[
+ {q:"What was the title of the TV show?",a:"A Cat at Work",w:["A Cat at School","A Dog at Work","A Cake for Gran"],e:[2]},
+ {q:"What time was the show on?",a:"Four o'clock",w:["Three o'clock","Five o'clock","Six o'clock"],e:[4]},
+ {q:"What colour was the button?",a:"Red",w:["Green","Blue","Black"],e:[7]},
+ {q:"What did Ella bring Gran?",a:"A cup of tea",w:["A glass of water","A piece of cake","A bowl of fruit"],e:[10]},
+ {q:"Why did Ella ask Dad to record the show?",a:"Gran had to see the dentist at four",w:["Gran wanted to give the show to a friend","Ella had to leave home before dinner","Ella wanted the dentist to see the show"],e:[4,5,6]}
+]},medium:{title:"The Garden in One Minute",lines:[
+ {s:"A TV channel for children asked for short videos about gardens.",w:"channel"},
+ {s:"The best video would go at the end of a TV show on Saturday."},
+ {s:"Ben and Sara chose to record their video in the school garden.",w:"record"},
+ {s:"Ben wanted to make a comedy about a bird that steals seeds.",w:"comedy"},
+ {s:"Sara wanted to show how much a bean plant could grow in a week."},
+ {s:"Under the rules, each video had to be less than a minute."},
+ {s:"Their first video used both ideas, but it was almost two minutes long."},
+ {s:"They kept the part about the bean plant and chose the title Seven Days in the Garden.",w:"title"},
+ {s:"They used just one picture from each day so the video was shorter."},
+ {s:"Ben showed the video to his little brother, but he did not explain the story."},
+ {s:"His brother pointed to the last picture and asked for a bean to plant."},
+ {s:"Ben and Sara sent their video that evening."}
+],qs:[
+ {q:"Where did they make their video?",a:"In the school garden",w:["In Ben's kitchen","In Sara's garden","At the TV station"],e:[2]},
+ {q:"What did they call their video?",a:"Seven Days in the Garden",w:["The Bird with the Seeds","Saturday in the Garden","A Garden for My Brother"],e:[7]},
+ {q:"Why did they change their first video?",a:"It was longer than the rules allowed",w:["They made it in the wrong place","It did not show a plant","It had already been on TV"],e:[5,6]},
+ {q:"Whose idea did they keep?",a:"Sara's idea about a bean plant growing",w:["Ben's idea about a bird that stole seeds","Ben's brother's idea about growing flowers","Neither child's idea about the garden"],e:[3,4,7]},
+ {q:"What did Ben probably learn when his brother watched?",a:"A younger child could understand the video without help",w:["Someone needed to explain each picture","The video was too long for a child to keep watching","The story was more interesting before they took out the bird"],e:[7,9,10]}
+]}},
+20:{easy:{title:"A Flute at School",lines:[
+ {s:"Ava put an old flute on a table at school."},
+ {s:"People came to see it at the school show."},
+ {s:"Her uncle gave her the instrument.",w:"instrument"},
+ {s:"At home, he blew into it to make music."},
+ {s:"Ava put a microphone on the table by the flute.",w:"microphone"},
+ {s:"She played a CD of her uncle's flute music.",w:"CD"},
+ {s:"Then she asked people to talk about their music."},
+ {s:"One boy said, 'I sing with my sister.'"},
+ {s:"Ava used the microphone to save his story."},
+ {s:"She called the file Two Voices.",w:"file"},
+ {s:"A woman told Ava about her first guitar."},
+ {s:"Ava saved her story too."}
+],qs:[
+ {q:"What did Ava show at school?",a:"An old flute",w:["An old guitar","A small piano","A music book"],e:[0,1]},
+ {q:"Who gave Ava the flute?",a:"Her uncle",w:["Her grandfather","Her teacher","Her brother"],e:[0,2]},
+ {q:"Who did the boy sing with?",a:"His sister",w:["His cousin","His mother","His friend"],e:[7]},
+ {q:"What did Ava call the file?",a:"Two Voices",w:["My First Guitar","The Old Flute","Music at School"],e:[9]},
+ {q:"Ava played the CD. She then saved the boy's story. What did she do in between?",a:"She asked people to talk about their music",w:["She saved a story about a guitar","She played the flute herself","She put the microphone away"],e:[5,6,8]}
+]},medium:{title:"The Missing Label",lines:[
+ {s:"Mara helped set up a music exhibition at the town hall.",w:"exhibition"},
+ {s:"One table had a wooden instrument, and the other had a metal one.",w:"instrument"},
+ {s:"A label on each table told visitors about its sound."},
+ {s:"On Saturday morning, Mara found the metal one's label on the floor."},
+ {s:"She had a CD with both sounds, but the player did not work.",w:"CD"},
+ {s:"Mara asked a friend to play each instrument while she held a microphone close to it.",w:"microphone"},
+ {s:"The metal one made a long sound like a bell."},
+ {s:"She saved each sound in its own file, one called Wood and the other Metal.",w:"file"},
+ {s:"She put a tablet on each table so visitors could hear just that instrument."},
+ {s:"Mara put the label back just before the doors opened."},
+ {s:"A girl listened to both sounds twice and then brought her brother over."},
+ {s:"Mara left the tablets there even after she fixed the label."}
+],qs:[
+ {q:"Where was the exhibition?",a:"At the town hall",w:["At Mara's school","At the library","At a music shop"],e:[0]},
+ {q:"What did the metal instrument sound like?",a:"A bell",w:["A whistle","A door closing","Someone clapping"],e:[6]},
+ {q:"Why did Mara need to record the sounds again?",a:"She could not play the CD there",w:["The CD had only one sound","The CD explained how to make the labels","The metal instrument was too quiet to hear"],e:[4,5,8]},
+ {q:"Which file could people play at the table with the wooden instrument?",a:"Wood",w:["Metal","Both files","Neither file"],e:[1,7,8]},
+ {q:"Why did Mara probably keep the tablets out after she fixed the label?",a:"Visitors seemed to enjoy hearing both sounds",w:["Visitors could no longer find the metal instrument","Mara needed the tablets to print new labels","The label fell again just after the doors opened"],e:[8,9,10,11]}
+]}},
+21:{easy:{title:"A Boat Made of Stamps",lines:[
+ {s:"Omar made a picture of a boat for the library."},
+ {s:"He asked his family to save stamps from their letters."},
+ {s:"He kept the stamps in a folder under his bed.",w:"folder"},
+ {s:"His aunt gave him a blue stamp with a fish.",w:"stamp"},
+ {s:"Omar put it at the bottom of the picture."},
+ {s:"He made the boat with three green stamps."},
+ {s:"The library put his picture online on Monday.",w:"online"},
+ {s:"At home, Omar opened the library page on the big screen.",w:"screen"},
+ {s:"His aunt saw the fish on the page."},
+ {s:"She smiled."},
+ {s:"She asked Omar to help her make another picture."}
+],qs:[
+ {q:"Where did Omar keep the stamps?",a:"In a folder under his bed",w:["In a box by the door","In a bag in his desk","In a kitchen drawer"],e:[2]},
+ {q:"What was on his aunt's stamp?",a:"A fish",w:["A boat","A tree","A bird"],e:[3]},
+ {q:"What colour were the three stamps Omar made the boat with?",a:"Green",w:["Blue","Red","Yellow"],e:[5]},
+ {q:"When did the library put the picture online?",a:"On Monday",w:["On Tuesday","On Saturday","On Sunday"],e:[6]},
+ {q:"The picture went online. Then his aunt saw the fish. What did Omar do in between?",a:"He opened the library page at home",w:["He asked his family to save stamps","He put the blue stamp on the picture","He made another picture"],e:[6,7,8]}
+]},medium:{title:"A Card for the New Neighbours",lines:[
+ {s:"Lena's class made a picture card to welcome new families to town."},
+ {s:"The town sends its welcome cards by mail at the start of each month.",w:"mail"},
+ {s:"The class kept two photos in a folder on the school computer.",w:"folder"},
+ {s:"One showed the park gate, and the other showed the ducks on the lake."},
+ {s:"Lena opened the town site to read the rules.",w:"site"},
+ {s:"The picture had to help a family find the park from the street."},
+ {s:"When the class looked at the gate photo on the computer, they could read the street name."},
+ {s:"They chose that photo and put the park's opening times on the back of the card."},
+ {s:"Lena bought a stamp and sent a card to her grandad as a test.",w:"stamp"},
+ {s:"He had never been to the park, but he found the gate without a map."},
+ {s:"The next morning, he asked Lena where to see the ducks."},
+ {s:"Lena took him there after school."}
+],qs:[
+ {q:"When does the town mail its welcome cards?",a:"At the start of each month",w:["At the end of each month","Every Friday afternoon","On the first day of each school term"],e:[1]},
+ {q:"What did the class put on the back of the card?",a:"The park's opening times",w:["The school name","A list of birds on the lake","The price of a stamp"],e:[7]},
+ {q:"Which photo met the town's rule?",a:"The photo of the park gate",w:["The photo of the ducks","Both photos together","Neither photo"],e:[3,5,6,7]},
+ {q:"Where did Lena take her grandad after school?",a:"To the lake",w:["To the town office","To the school office","To the post office"],e:[3,10,11]},
+ {q:"What did Lena probably learn from the test?",a:"The card could help people find the gate on their first visit",w:["The card could show exactly where the ducks were","The card needed a map to be useful","The card could tell people when to feed the ducks"],e:[5,6,8,9]}
+]}},
+22:{easy:{title:"A Map for Nina",lines:[
+ {s:"Nina went to the museum with her cousin Ben on Saturday."},
+ {s:"Nina wanted to see the oldest boat there."},
+ {s:"Her teacher asked her to get a map of the museum."},
+ {s:"Nina had to download the map at home.",w:"download"},
+ {s:"At the museum, Ben put on his headphones.",w:"headphones"},
+ {s:"He listened to a story."},
+ {s:"Nina opened a document with the map.",w:"document"},
+ {s:"The oldest boat was on the top floor."},
+ {s:"Nina went up first."},
+ {s:"She sent Ben a message with the room number.",w:"message"},
+ {s:"Ben finished the story."},
+ {s:"Ben and the guide got there at the same time."},
+ {s:"The guide showed them a spoon made of wood."},
+ {s:"It came from the boat."}
+],qs:[
+ {q:"Who went to the museum with Nina?",a:"Her cousin",w:["Her teacher","Her sister","Her neighbour"],e:[0]},
+ {q:"What did Ben listen to?",a:"A story",w:["A song","The news","A talk with questions and answers"],e:[4,5]},
+ {q:"Where was the oldest boat?",a:"On the top floor",w:["By the front door","By the museum shop","In the garden"],e:[7]},
+ {q:"What did the guide show Nina and Ben?",a:"A spoon made of wood",w:["A cup made of silver","A black hat","A paper ticket"],e:[12]},
+ {q:"How did Ben know where to go?",a:"Nina sent him the room number",w:["Nina waited for him by the stairs","The guide took him to the room","The teacher called him at the museum"],e:[8,9,11]}
+]},
+medium:{title:"Breakfast Birds",lines:[
+  {s:"Eva wanted to enter a radio competition about sounds people hear in the morning."},
+  {s:"On Monday the school office sent a message about it.",w:"message"},
+  {s:"Eva read the rules in a document from the radio station.",w:"document"},
+  {s:"Each sound had to last less than thirty seconds."},
+  {s:"On Tuesday Eva recorded birds in her garden before breakfast."},
+  {s:"At school she tried to download the recording from her online folder.",w:"download"},
+  {s:"But the file wouldn't open on the school computer."},
+  {s:"Her brother had saved a copy on their computer at home."},
+  {s:"After school Eva put on her headphones and listened to that copy.",w:"headphones"},
+  {s:"The first ten seconds were quiet, but the birds sang for the next twenty."},
+  {s:"Eva used the computer to cut out just the quiet start."},
+  {s:"A week later, the station picked her recording for its breakfast show."},
+  {s:"Eva wrote the time on a note and put it by the family's breakfast plates."}],qs:[
+  {q:"When did the school send news about the competition?",a:"On Monday",w:["On Tuesday","On Thursday","On Saturday"],e:[0,1]},
+  {q:"Where did Eva record the birds?",a:"In her garden",w:["Outside the school office","On the radio station roof","In a park near her home"],e:[4]},
+  {q:"Where did Eva listen when the file wouldn't open at school?",a:"On the computer at home",w:["On the school office computer","On the radio station website","On a friend's phone in the garden"],e:[6,7,8]},
+  {q:"What was left to send after Eva made the recording shorter?",a:"Twenty seconds of birds singing",w:["The ten quiet seconds at the start","All thirty seconds","The quiet part and the first five seconds of singing"],e:[3,9,10]},
+  {q:"Why did Eva probably leave the note by the plates?",a:"She wanted her family to hear her recording on the radio",w:["She wanted her family to record new sounds at breakfast","She needed her brother to open the recording again","She wanted everyone to have breakfast earlier"],e:[11,12]}]}},
+23:{easy:{title:"The Freezer Stops",lines:[
+ {s:"Olly helped at his aunt's shop on Saturday mornings."},
+ {s:"He put paper cups by the ice cream freezer."},
+ {s:"At eleven, the shop had no electricity.",w:"electricity"},
+ {s:"The freezer stopped working."},
+ {s:"His aunt called the repair company on her mobile phone.",w:"mobile phone"},
+ {s:"They fix things that stop working."},
+ {s:"The cleaner got a blanket from the back room.",w:"cleaner"},
+ {s:"Olly helped her put it over the freezer."},
+ {s:"His aunt told the staff to keep the freezer closed.",w:"staff"},
+ {s:"They waited for help and sold cold lemonade."},
+ {s:"The freezer worked again after lunch."},
+ {s:"Olly chose strawberry ice cream for his walk home."}
+],qs:[
+ {q:"What did Olly put by the freezer?",a:"Paper cups",w:["Plastic spoons","Glass bottles","Wooden boxes"],e:[1]},
+ {q:"Who did Olly's aunt call?",a:"The company that fixes things",w:["The shop next door","The school near the shop","The place that makes the ice cream"],e:[4,5]},
+ {q:"Where did the cleaner get the blanket?",a:"From the back room",w:["From the shop window","From her car","From Olly's house"],e:[6]},
+ {q:"What kind of ice cream did Olly choose?",a:"Strawberry",w:["Chocolate","Lemon","Banana"],e:[11]},
+ {q:"The freezer did not work. What did the shop sell then?",a:"Cold lemonade",w:["Fruit ice cream","Hot tea","Milkshakes"],e:[2,3,9]}
+]},
+medium:{title:"A Scarf with Stars",lines:[
+  {s:"On Wednesday Lena went to the sports centre to watch her sister's swimming race."},
+  {s:"After the race, she found a green scarf near the cafe door."},
+  {s:"A cleaner told Lena about a group of people who danced there that afternoon.",w:"cleaner"},
+  {s:"Lena wanted to take a photo, but her mobile phone had no power.",w:"mobile phone"},
+  {s:"The staff at the front desk gave her a pencil and some paper to use.",w:"staff"},
+  {s:"She drew the green scarf, but she didn't draw the stars at the ends."},
+  {s:"She put her picture on the wall next to the list of swimming times."},
+  {s:"A dancer called Max stopped to look at the picture.",w:"dancer"},
+  {s:"He lost his green scarf at a dance class that afternoon."},
+  {s:"He told Lena about the stars at both ends of his scarf."},
+  {s:"Lena took the scarf from her bag and gave it to him."},
+  {s:"She took her picture down before she went home."}],qs:[
+  {q:"When did Lena go to the sports centre?",a:"Wednesday",w:["Monday","Thursday","Saturday"],e:[0]},
+  {q:"Where did Lena find the scarf?",a:"Near the cafe door",w:["In a swimming bag","By the front desk","On a chair in the dance room"],e:[1]},
+  {q:"How did Lena tell people about the scarf without her phone?",a:"She drew it and put the picture on the wall",w:["She asked the cleaner to send a photo","She wrote a note on the list of swimming times","She left the scarf on the cafe door"],e:[3,5,6]},
+  {q:"What did Max tell Lena about a part of the scarf she didn't draw?",a:"The scarf had stars at both ends",w:["The scarf was green","He lost it that afternoon","He went to a dance class"],e:[5,9]},
+  {q:"Why did Lena probably leave the stars out?",a:"She wanted the owner to tell her a detail only they knew",w:["She planned to draw the stars after Max left","She thought the stars would show the wrong swimming time","She wanted people to think she had lost the scarf"],e:[5,9,10]}]}},
+24:{easy:{title:"A Wall of Photos",lines:[
+ {s:"Ruby's class put photos of jobs on a wall."},
+ {s:"A journalist gave Ruby a photo of the town newspaper.",w:"journalist"},
+ {s:"Ruby's uncle was a mechanic.",w:"mechanic"},
+ {s:"He fixed cars at a small garage."},
+ {s:"He stood by a blue car for his photo."},
+ {s:"On Tuesday, a musician brought a guitar to class.",w:"musician"},
+ {s:"He played it for the class."},
+ {s:"The school receptionist took a photo of him.",w:"receptionist"},
+ {s:"On Thursday, Ruby wrote names under the photos."},
+ {s:"The teacher said, 'I'll show the wall to parents on Friday.'"},
+ {s:"Two chairs were in front of the photos."},
+ {s:"Ruby moved them away."},
+ {s:"Her uncle brought one more photo of the garage."}
+],qs:[
+ {q:"What did the journalist give Ruby?",a:"A photo of the town newspaper",w:["A photo of the school building","A photo of the town hall","A photo of the class at work"],e:[1]},
+ {q:"What colour was the car in her uncle's photo?",a:"Blue",w:["Red","Green","White"],e:[4]},
+ {q:"What did the musician bring?",a:"A guitar",w:["A drum","A keyboard","A violin"],e:[5]},
+ {q:"Who did the teacher want to show the wall to on Friday?",a:"The parents",w:["The musicians","The school cleaners","The newspaper workers"],e:[9]},
+ {q:"The parents would see the wall on Friday. What did Ruby do the day before?",a:"She wrote names under the photos",w:["She listened to the musician in class","She took a photo of her uncle","She asked for a copy of the newspaper"],e:[8,9]}
+]},
+medium:{title:"Guess That Sound",lines:[
+  {s:"Theo and his sister visited a radio station on Saturday morning."},
+  {s:"The receptionist gave each person a card with three empty boxes.",w:"receptionist"},
+  {s:"A journalist asked them to listen to three sounds and write one guess in each box.",w:"journalist"},
+  {s:"In the first recording, a mechanic was closing a car door.",w:"mechanic"},
+  {s:"In the second one, a musician was shaking a small box.",w:"musician"},
+  {s:"Theo thought it was rain, but his sister guessed rice."},
+  {s:"Someone from the station said the little box could fit in a pocket."},
+  {s:"Theo crossed out rain and wrote his sister's guess instead."},
+  {s:"The last recording was quiet until someone sneezed."},
+  {s:"Theo knew that sound because it was just like his dad's sneeze."},
+  {s:"At the end, the radio team played a video for each sound."},
+  {s:"The last video showed Theo's dad hiding behind the studio door."},
+  {s:"His dad had said he was going shopping that morning."}],qs:[
+  {q:"Who gave people the cards?",a:"The receptionist",w:["The journalist","The mechanic","Theo's sister"],e:[1]},
+  {q:"What was the first sound?",a:"A car door closing",w:["A box shaking","Someone sneezing","Rain hitting a window"],e:[3]},
+  {q:"What was Theo's new guess for the second sound?",a:"Rice",w:["Coins","Keys","Sand"],e:[5,7]},
+  {q:"Where was the person who made the last sound?",a:"Behind the studio door",w:["Inside a parked car","At the front desk","Outside a shop"],e:[8,9,10,11]},
+  {q:"Why did Theo's dad probably say he was going shopping?",a:"He wanted his part in the game to be a surprise",w:["He wanted Theo to buy a box of rice for the game","He needed Theo to pick him up at the shops","He wanted his children to get there after the game"],e:[8,10,11,12]}]}},
+25:{easy:{title:"The Wet Step",lines:[
+ {s:"On Sunday, Mia and her dad went to the market."},
+ {s:"They bought a bag of apples."},
+ {s:"They walked to the bus stop with their apples."},
+ {s:"Mia fell on a wet step and dropped the bag."},
+ {s:"A police officer across the road saw Mia fall.",w:"police officer"},
+ {s:"She came over to help Mia."},
+ {s:"She told Mia to sit and not move."},
+ {s:"Mia had pain in her left arm.",w:"pain"},
+ {s:"The officer called an ambulance.",w:"ambulance"},
+ {s:"She stayed with Mia and her dad."},
+ {s:"Mia's dad picked up the apples."},
+ {s:"After the accident, a shop worker put a sign by the step.",w:"accident"},
+ {s:"At home that night, Mia ate an apple with her dinner."}
+],qs:[
+ {q:"Where were Mia and her dad going with the apples?",a:"To the bus stop",w:["To the front of the market","To the police station","To the school gate"],e:[2]},
+ {q:"Where did Mia feel pain?",a:"In her left arm",w:["In her right hand","In her left foot","In her right leg"],e:[7]},
+ {q:"Who picked up the apples?",a:"Mia's dad",w:["The police officer","The shop worker","Mia"],e:[10]},
+ {q:"What did Mia eat with dinner?",a:"An apple",w:["A pear","A banana","An orange"],e:[12]},
+ {q:"Why do you think the shop worker put a sign by the step?",a:"To tell people the step was wet",w:["To show people where to buy apples","To say when the market closed","To show people where the bus stop was"],e:[3,11]}
+]},
+medium:{title:"The Walk to the Pool",lines:[
+  {s:"Sam took the number eight bus to his first swimming lesson."},
+  {s:"A police officer stopped the bus by the shop on the corner.",w:"police officer"},
+  {s:"There had been an accident near the bridge ahead.",w:"accident"},
+  {s:"An ambulance was leaving, but the road was still closed.",w:"ambulance"},
+  {s:"The driver said the bus would wait there for twenty minutes."},
+  {s:"A woman by the door had pain in her back and asked for a seat.",w:"pain"},
+  {s:"Sam moved his swim bag off a seat so she could sit down."},
+  {s:"It was only a ten-minute walk to the pool through the park."},
+  {s:"That was quicker than waiting on the bus, so Sam got off by the shop."},
+  {s:"At the pool, Sam could see the other children through a big window."},
+  {s:"They were still putting their things in the lockers."},
+  {s:"Sam left his towel folded in his bag and went to join them."}],qs:[
+  {q:"Which bus did Sam take?",a:"The number eight bus",w:["The number two bus","The number four bus","The number ten bus"],e:[0]},
+  {q:"Where did the woman by the door feel pain?",a:"In her back",w:["In her shoulder","In her knee","In her foot"],e:[5]},
+  {q:"How could Sam get to the pool before the bus moved again?",a:"By walking through the park",w:["By staying on the bus","By waiting for the bridge to open","By asking the driver to leave early"],e:[4,7,8]},
+  {q:"How did Sam see the children at their lockers?",a:"Through a window at the pool",w:["Through a bus window","Through the door of the shop","From the path in the park"],e:[9,10]},
+  {q:"What is probably true about when Sam got there?",a:"He had time to join the class before they got in the water",w:["He got there after the class finished swimming","He got there before all the other children","He had to wait for a later class that day"],e:[9,10,11]}]}},
+26:{easy:{title:"A Bird at Lunch",lines:[
+ {s:"Jill and her brother Tom took lunch to the beach."},
+ {s:"They sat on a blue towel by the steps."},
+ {s:"Tom helped Jill sort the food into two boxes.",w:"sort"},
+ {s:"Jill had one more sandwich to share with Tom.",w:"share"},
+ {s:"Tom saw a bird in the sky."},
+ {s:"He thought, 'That bird won't come near us.'"},
+ {s:"But the big white bird came down by the boxes."},
+ {s:"It went right up to Jill's food."},
+ {s:"Jill began to shout at the bird.",w:"shout"},
+ {s:"But it was able to steal Jill's extra sandwich.",w:"steal"},
+ {s:"It flew off with the sandwich."},
+ {s:"Tom shut both boxes to keep other birds out."},
+ {s:"They went home to eat the rest of their lunch."}
+],qs:[
+ {q:"What did Jill and Tom sit on?",a:"A blue towel",w:["A wooden bench","A white blanket","A flat rock"],e:[1]},
+ {q:"Who did Jill want to share a sandwich with?",a:"Tom",w:["Her mum","Another child","A friend from school"],e:[3]},
+ {q:"What did the bird take?",a:"The sandwich Jill wanted to share",w:["A lunch box","A piece of fruit","A bag of crisps"],e:[3,9,10]},
+ {q:"Where did they take the rest of their lunch?",a:"Home",w:["To a cafe","To a bench by a shop","To a friend's house"],e:[12]},
+ {q:"Why did Tom shut the boxes?",a:"To keep other birds out",w:["To keep the sandwiches warm","So the wind could not blow the boxes away","To make more room on the towel"],e:[9,10,11]}
+]},
+medium:{title:"The Quiet Round",lines:[
+  {s:"Ari made a card game at home and brought it to games club."},
+  {s:"Before the game, the children had to sort the cards by colour.",w:"sort"},
+  {s:"In the game, players could steal cards from the other players' piles.",w:"steal"},
+  {s:"If someone won, they had to shout the name of an animal.",w:"shout"},
+  {s:"Ben sat on a chair by the window and watched the first game."},
+  {s:"Later, Ben told Ari that sudden loud sounds hurt his ears."},
+  {s:"Ari thought the game could be fun without any shouting."},
+  {s:"He asked everyone to share ideas for a quiet way to show a win.",w:"share"},
+  {s:"Maya drew a little star and held it up for everyone to see."},
+  {s:"Ari told the next winner to hold up Maya's picture instead."},
+  {s:"Ben moved his chair to the table for that round."},
+  {s:"At home, Ari added a star card to each pack and wrote the new rule on the back."}],qs:[
+  {q:"How did the children sort the cards?",a:"By colour",w:["By number","By size","By animal"],e:[1]},
+  {q:"Where did Ben sit in the first game?",a:"By the window",w:["By the door","In the middle of the room","By the cupboard"],e:[4]},
+  {q:"Why was the first rule for winners a problem for Ben?",a:"The winner's shout could hurt his ears",w:["The winner showed a card he couldn't see from his seat","The winner took a card from his pile","The winner had to stand up and move their chair"],e:[3,5]},
+  {q:"What did Ari want the next winner to hold up?",a:"A picture of a star",w:["A picture of a window","A picture of an animal","A picture of an ear"],e:[8,9]},
+  {q:"What do Ari's changes tell us about future games?",a:"He wanted players to show they won without making noise",w:["He wanted to make the game louder","He thought only Maya would be allowed to win","He planned to stop bringing the game to the club"],e:[8,9,11]}]}},
+27:{easy:{title:"The Picture Under the Paper",lines:[
+ {s:"On Tuesday, Gus helped his teacher put up pictures."},
+ {s:"First, he had to deliver paint to Room Four.",w:"deliver"},
+ {s:"A wide table was by the window.",w:"wide"},
+ {s:"Gus put the paint on it."},
+ {s:"He began to take old paper off the table."},
+ {s:"He was surprised to discover a picture under it.",w:"discover"},
+ {s:"It showed a purple cat."},
+ {s:"The cat was asleep on a piano."},
+ {s:"Gus told his teacher about the picture."},
+ {s:"She began to explain a rule.",w:"explain"},
+ {s:"Each picture needed a card with a name."},
+ {s:"Gus saw his friend Ella's name on the back."},
+ {s:"He made a card for Ella."},
+ {s:"Then he put the picture up."}
+],qs:[
+ {q:"What did Gus take to Room Four?",a:"Paint",w:["Clean paper","Books","Brushes"],e:[1]},
+ {q:"Where was the wide table?",a:"By the window",w:["By the stairs","In front of the door","Under the board for pictures"],e:[2]},
+ {q:"What did the cat in the picture sleep on?",a:"A piano",w:["A chair","A box","A bed"],e:[6,7]},
+ {q:"Whose name was on the back of the picture?",a:"Ella's",w:["Gus's","His teacher's","The head teacher's"],e:[11]},
+ {q:"What did Gus do just before he put the picture up?",a:"He made a card with Ella's name",w:["He painted another cat","He moved the table to the window","He put more paper over the picture"],e:[10,11,12,13]}
+]},
+medium:{title:"Where the Shadow Goes",lines:[
+  {s:"Tara's grandfather asked her to deliver some plants to the school garden.",w:"deliver"},
+  {s:"She found a round stone with lines on it near the gate."},
+  {s:"Tara asked her science teacher about the stone."},
+  {s:"It was a kind of clock that used the sun to tell the time."},
+  {s:"Her teacher drew a clock on the board to explain the idea.",w:"explain"},
+  {s:"Tara wanted to discover where a shadow went during the day.",w:"discover"},
+  {s:"She put a stick in a pot next to a wide path.",w:"wide"},
+  {s:"At twelve, she drew a chalk line along the stick's shadow."},
+  {s:"An hour later, she drew another line along the shadow."},
+  {s:"By then, the shadow of a tree was close to the pot."},
+  {s:"At two, the tree's shadow covered the pot and both lines."},
+  {s:"Tara copied her two lines onto paper so she could show her class."},
+  {s:"She decided to try again in the open playground the next day."}],qs:[
+  {q:"What did Tara bring to the garden?",a:"Some plants",w:["A clock","A round stone","A bag of soil"],e:[0]},
+  {q:"What did the teacher draw on the board?",a:"A clock",w:["A tree","A garden path","A flower pot"],e:[4]},
+  {q:"When did Tara make her second mark?",a:"At one",w:["At eleven","At twelve","At two"],e:[7,8]},
+  {q:"What did Tara show her class on paper?",a:"Her two lines for the stick's shadow",w:["A map of the wide path","The numbers on the teacher's clock","A picture of the tree near the pot"],e:[7,8,11]},
+  {q:"Why did Tara probably pick the open playground next time?",a:"She thought she could see the stick's shadow for longer there",w:["She thought a clock in the playground would tell her the time","She thought the stone clock would be easier to carry there","She thought her drawings would be smaller there"],e:[7,8,10,12]}]}},
+28:{easy:{title:"Seats by the Window",lines:[
+ {s:"Anya and her dad went to the sea by train."},
+ {s:"It was a holiday."},
+ {s:"The train station was crowded.",w:"crowded"},
+ {s:"A foreign visitor asked about tickets.",w:"foreign"},
+ {s:"The visitor came from another country."},
+ {s:"Anya pointed to the ticket office by the front door."},
+ {s:"Anya and Dad got on the right train."},
+ {s:"They went past their seats."},
+ {s:"They sat in the wrong seats.",w:"wrong"},
+ {s:"Another family came to sit there."},
+ {s:"Dad looked at their tickets."},
+ {s:"They went back to their seats."},
+ {s:"They had a bigger window there."},
+ {s:"Anya liked these seats better.",w:"better"},
+ {s:"She could see the sea from her seat."},
+ {s:"She drew a little boat in her notebook."}
+],qs:[
+ {q:"Why was the station crowded?",a:"It was a holiday",w:["There was a football game","A train was late","The ticket office was closed"],e:[1,2]},
+ {q:"Where could the visitor buy a ticket?",a:"By the front door",w:["By the cafe","Behind the station","On the train"],e:[3,5]},
+ {q:"What did Anya draw?",a:"A boat",w:["A train","A fish","A house"],e:[15]},
+ {q:"Who looked at the tickets on the train?",a:"Anya's dad",w:["Anya","The visitor from another country","Someone from the other family"],e:[10]},
+ {q:"Why did Anya like their own seats better?",a:"She could see the sea",w:["They were by the train door","They were near the other family","She could see the station"],e:[11,12,13,14]}
+]},
+medium:{title:"The Coat with Two Pockets",lines:[
+  {s:"Luis wanted a warm coat, so he went to a shop that sold used clothes."},
+  {s:"On most Tuesdays he could go straight to the clothes."},
+  {s:"Today the shop was crowded because the winter clothes were all on sale.",w:"crowded"},
+  {s:"Near the door, he took a long brown coat off the rail."},
+  {s:"Its paper tag said five pounds."},
+  {s:"There was a hole in one pocket, but Luis found a foreign coin in the other.",w:"foreign"},
+  {s:"At the desk, the shopkeeper said the price on the tag was wrong.",w:"wrong"},
+  {s:"Each winter coat cost three pounds that day."},
+  {s:"Luis showed her the coin and put it in her hand."},
+  {s:"She said she had a better coat in a bag behind the desk.",w:"better"},
+  {s:"Luis tried it on, but both pockets had holes."},
+  {s:"He paid for the brown coat and asked for a needle and thread."},
+  {s:"He wanted two good pockets for his keys and bus pass."}],qs:[
+  {q:"What colour was the coat Luis took off the rail?",a:"Brown",w:["Black","Green","Blue"],e:[3]},
+  {q:"What was in one pocket of the brown coat?",a:"A foreign coin",w:["A bus pass","A paper tag","A needle"],e:[3,5]},
+  {q:"How much less than the price on the tag did Luis pay?",a:"Two pounds less",w:["One pound less","Three pounds less","Five pounds less"],e:[4,6,7,11]},
+  {q:"Which coat had fewer pockets with holes?",a:"The coat from the rail",w:["The coat in the bag","Both coats had the same number","Neither coat had pockets with holes"],e:[3,5,9,10]},
+  {q:"What will Luis probably do with the needle and thread?",a:"Fix the hole in the brown coat's pocket",w:["Make a cloth bag for the coin","Put a new price tag on the other coat","Make a pocket for the shopkeeper's coat"],e:[5,11,12]}]}},
+29:{easy:{title:"The Small Pizzas",lines:[
+ {s:"Nora wanted to make pizza for her brother's birthday lunch."},
+ {s:"Her parents were at work."},
+ {s:"Uncle Ben came to help her."},
+ {s:"The big oven did not work."},
+ {s:"It looked difficult to fix.",w:"difficult"},
+ {s:"Only the small oven was available for them to use.",w:"available"},
+ {s:"Ben said, 'It's possible to make small pizzas in it.'",w:"possible"},
+ {s:"Nora used a cup to cut circles from the pizza dough."},
+ {s:"She made two similar pizzas with cheese and tomatoes.",w:"similar"},
+ {s:"She put mushrooms on the third pizza for her brother."},
+ {s:"The first pizzas came out well."},
+ {s:"They made six more."},
+ {s:"At lunch, her brother ate his mushroom pizza first."}
+],qs:[
+ {q:"Who helped Nora make lunch?",a:"Her uncle",w:["Her father","Her mother","Her brother"],e:[2]},
+ {q:"What did Nora use to cut circles for the pizzas?",a:"A cup",w:["A plate","A bowl","A spoon"],e:[7]},
+ {q:"What did Nora put on the third pizza?",a:"Mushrooms",w:["Tomatoes","Peppers","Onions"],e:[9]},
+ {q:"What meal did they have the birthday pizzas for?",a:"Lunch",w:["Breakfast","A snack after lunch","Dinner"],e:[0,12]},
+ {q:"Why did they make small pizzas, not one big one?",a:"Only the small oven worked",w:["They did not have much dough left","They wanted the pizzas to look different","They had to take the pizzas to a party"],e:[3,5,6]}
+]},medium:{title:"A Film About Pip",lines:[
+ {s:"Maya offered to make a film about Pip, a cat at the animal centre."},
+ {s:"The centre wanted to put it online to help Pip find a home."},
+ {s:"Pip hid when Maya came close, so it was difficult to film him.",w:"difficult"},
+ {s:"A chair was available behind a low fence, so Maya sat there with her phone.",w:"available"},
+ {s:"She could see Pip from there without going into his part of the garden."},
+ {s:"Len worked at the centre and told Maya about Pip's favourite toys: paper balls."},
+ {s:"Len put one paper ball near Pip and a similar one by the fence.",w:"similar"},
+ {s:"Pip played with the first ball, then ran to the fence and hit something round with his paw."},
+ {s:"This time the filming was successful, and Maya got a clear video of Pip playing.",w:"successful"},
+ {s:"On Friday, a woman saw the film online and called the centre."},
+ {s:"She asked when she could come and meet Pip."}
+],qs:[
+ {q:"Why did the centre want to put the film online?",a:"To help Pip find a home",w:["To find more workers","To sell cat toys","To tell people about the garden"],e:[1]},
+ {q:"What did Len say Pip liked to play with?",a:"Paper balls",w:["Pieces of string","Small toy mice","Empty paper bags"],e:[5]},
+ {q:"Why was it better to film Pip from the chair?",a:"Maya could see Pip without getting too close",w:["Pip only came out when he saw a chair","Maya could get into the garden faster","Pip could sit next to Maya on the chair"],e:[2,3,4]},
+ {q:"What did Pip hit with his paw by the fence?",a:"The second paper ball",w:["A chair leg","The side of Maya's phone","The first paper ball"],e:[6,7]},
+ {q:"What does the woman's call suggest about the film?",a:"It might help Pip find a home",w:["It might help the centre sell paper toys","It might make people think Pip is lost","It might make people want to film at the centre"],e:[1,9,10]}
+]}},
+30:{easy:{title:"A Seat for Grandpa",lines:[
+ {s:"Yuki and Grandpa went to an international swimming race.",w:"international"},
+ {s:"The swimmers came from many countries."},
+ {s:"They went to the pool by bus on Saturday morning."},
+ {s:"They sat near the front, by a big window."},
+ {s:"Grandpa did not feel comfortable in the bright sun.",w:"comfortable"},
+ {s:"Yuki nearly gave him her hat.",w:"nearly"},
+ {s:"Then she saw a worker."},
+ {s:"She asked the worker for two seats in a new row."},
+ {s:"Luckily, two seats under the stairs were empty.",w:"luckily"},
+ {s:"The worker showed them where to sit."},
+ {s:"Yuki could see all of the pool from there."},
+ {s:"Grandpa bought her an ice cream after the race."}
+],qs:[
+ {q:"How did Yuki and Grandpa get to the pool?",a:"By bus",w:["By car","By train","By bike"],e:[2]},
+ {q:"What did Yuki almost give Grandpa?",a:"Her hat",w:["Her coat","Her ticket","Her bag"],e:[5]},
+ {q:"Where were the two empty seats?",a:"Under the stairs",w:["By the big window","By the front door","Behind the pool"],e:[8]},
+ {q:"What did Grandpa buy after the race?",a:"An ice cream",w:["A cold drink","A piece of cake","A sandwich"],e:[11]},
+ {q:"Why did Yuki ask for new seats?",a:"The sun was too bright for Grandpa",w:["She lost their seat numbers","Grandpa had a hard time on the stairs","She wanted to sit nearer the window"],e:[3,4,7]}
+]},medium:{title:"Film Night at Camp",lines:[
+ {s:"Rosa and Adam held a film night in the dining hall at an international summer camp.",w:"international"},
+ {s:"The children at the camp came from many countries."},
+ {s:"Rosa and Adam chose a funny film about two children who miss a train."},
+ {s:"Rosa put soft seats at the front so the younger children could feel comfortable.",w:"comfortable"},
+ {s:"They were nearly ready, but Adam couldn't get the speakers to work.",w:"nearly"},
+ {s:"The sound from the computer was too quiet for people at the back."},
+ {s:"The camp leader wasn't sure when she could bring new speakers."},
+ {s:"Luckily, Adam made the actors' words appear on the screen.",w:"luckily"},
+ {s:"Some of the youngest children couldn't read the words fast enough."},
+ {s:"Rosa sat with them and read the funny parts in a quiet voice."},
+ {s:"When the children in the film missed the train again, the younger children laughed first."},
+ {s:"After the film, two of them asked Rosa to sit with them again next week."}
+],qs:[
+ {q:"Where did the children watch the film?",a:"In the dining hall",w:["In the camp office","In the games room","In the school theatre"],e:[0]},
+ {q:"Who were the soft seats for?",a:"The younger children at camp",w:["The camp leaders","The visitors' parents","The older children at camp"],e:[3]},
+ {q:"How did Adam help people at the back follow the film?",a:"He showed the actors' words on the screen",w:["He moved the soft seats to the back","He waited for the new speakers","He gave everyone a copy of the story"],e:[4,5,7]},
+ {q:"Why did Rosa read parts of the film aloud?",a:"Some children couldn't read the words on the screen fast enough",w:["The children at the front couldn't see the screen at all","The leader wanted Rosa to read while Adam fixed the screen","The children asked for a story before the film"],e:[7,8,9]},
+ {q:"Why did two children probably ask Rosa to sit with them again?",a:"She helped them enjoy the funny parts",w:["They wanted her to choose a different kind of film","They hoped she would let them use the speakers","They wanted to teach her to read faster"],e:[8,9,10,11]}
+]}},
+31:{easy:{title:"Beans by the Window",lines:[
+ {s:"Sam bought two bags of seeds at the market."},
+ {s:"The bag of bean seeds had a green dot.",w:"dot"},
+ {s:"The other bag had flower seeds."},
+ {s:"Bees like those flowers."},
+ {s:"Sam carefully read the words on the bag of bean seeds.",w:"carefully"},
+ {s:"It said, 'Put the pot by a sunny window.'"},
+ {s:"His kitchen window faced east.",w:"east"},
+ {s:"The sun came in each morning."},
+ {s:"Sam used an old cup as a pot."},
+ {s:"He filled the cup with dirt."},
+ {s:"He put three bean seeds in the dirt."},
+ {s:"Afterwards, he gave the seeds some water.",w:"afterwards"},
+ {s:"He left the cup by the kitchen window."},
+ {s:"A week later, he saw a little leaf."}
+],qs:[
+ {q:"Where did Sam buy the bags of seeds?",a:"At the market",w:["At school","At a friend's house","At the library"],e:[0]},
+ {q:"Which bag had the green dot?",a:"The bag of bean seeds",w:["The bag of flower seeds","The bag of grass seeds","The bag of tree seeds"],e:[1]},
+ {q:"Where did Sam leave the cup?",a:"In the kitchen",w:["In his bedroom","In the living room","In the bathroom"],e:[12]},
+ {q:"How many seeds did Sam put in the cup?",a:"Three",w:["One","Two","Four"],e:[10]},
+ {q:"What did Sam do just after he put in the seeds?",a:"He gave them water",w:["He opened the bag of flower seeds","He looked for a cup","He filled the cup with dirt"],e:[10,11]}
+]},medium:{title:"A Sound for the School Radio",lines:[
+ {s:"Asha wanted to record ducks calling for the school radio show."},
+ {s:"Her dad lent her a small machine to record the sound."},
+ {s:"A red dot appeared on the screen when the machine started to record.",w:"dot"},
+ {s:"Asha stood by the water on the east side of the lake and watched some ducks swim.",w:"east"},
+ {s:"She held the machine carefully and let it record for a minute.",w:"carefully"},
+ {s:"When she played it back, she heard the wind but not the ducks."},
+ {s:"She could hear the ducks from a bench behind a low wall."},
+ {s:"Asha sat there, and the wind was much weaker behind the wall."},
+ {s:"She made a second recording and listened to it afterwards.",w:"afterwards"},
+ {s:"She could hear the ducks clearly as soon as she pressed play."},
+ {s:"Back at school, she kept both recordings and wrote the place name on each one."}
+],qs:[
+ {q:"Who lent Asha the machine?",a:"Her dad",w:["Her teacher","Her brother","Her friend"],e:[1]},
+ {q:"How did Asha know the machine was recording?",a:"A red mark appeared on the screen",w:["The screen went dark","A number flashed on the screen","A picture of a duck appeared"],e:[2]},
+ {q:"Why did Asha make a second recording for the show?",a:"The first one was missing a sound she needed",w:["The first one ended before she got to the lake","The first one was much longer than a minute","The first one had the sound of people talking"],e:[0,5]},
+ {q:"Where did Asha record the ducks clearly?",a:"On a bench behind a wall",w:["In the school radio room","At the gate by the road","At her first spot by the water"],e:[6,7,8,9]},
+ {q:"What could Asha show her class with the two recordings and their place names?",a:"The sounds you record can change when you move to a new spot",w:["Ducks always call louder in the afternoon","A new screen can make a recording clearer","A longer recording always has less wind noise"],e:[3,5,7,8,9,10]}
+]}},
+32:{easy:{title:"The Paper Boat Race",lines:[
+ {s:"Leo made a paper boat for an event in the park.",w:"event"},
+ {s:"It was a boat race for children."},
+ {s:"The race was in a long pool."},
+ {s:"Leo and his sister waited beside the pool.",w:"beside"},
+ {s:"The bottom of his boat got wet before the race.",w:"bottom"},
+ {s:"His sister had some advice.",w:"advice"},
+ {s:"She said, 'Try paper that is not so thin.'"},
+ {s:"Leo made a new boat from an old postcard."},
+ {s:"His new boat came second."},
+ {s:"The child who came first got a blue bag."},
+ {s:"It had a picture of a boat on it."},
+ {s:"Leo had fun at the race."},
+ {s:"He wanted to remember it."},
+ {s:"He put the boat on a shelf over his desk."}
+],qs:[
+ {q:"Who waited with Leo by the pool?",a:"His sister",w:["His father","His friend","His teacher"],e:[3]},
+ {q:"What did Leo use to make his new boat?",a:"An old postcard",w:["A page from a book","A piece of newspaper","An empty paper bag"],e:[7]},
+ {q:"How did Leo do in the race?",a:"He came second",w:["He came first","He came third","He came last"],e:[8]},
+ {q:"What colour was the bag for the child who came first?",a:"Blue",w:["Green","Red","Yellow"],e:[9]},
+ {q:"Why did Leo make a new boat before the race?",a:"His first boat got wet",w:["His sister wanted her own boat","His first boat was too long for the pool","He wanted his boat to look like the one on the bag"],e:[4,5,6,7]}
+]},medium:{title:"A Train for Mr Bell",lines:[
+ {s:"The library had a special day to help people fix old toys."},
+ {s:"Ella sat beside her aunt, and her aunt was good at fixing wooden toys.",w:"beside"},
+ {s:"Mr Bell brought a yellow toy train with one wheel missing."},
+ {s:"The train was part of a happy memory: Mr Bell played with his brother on Saturdays.",w:"memory"},
+ {s:"Ella saw his brother's name on the bottom of the train.",w:"bottom"},
+ {s:"Her aunt's advice was to check the size of the other wheels first.",w:"advice"},
+ {s:"Ella found two extra yellow wheels, but both were too small."},
+ {s:"She found a blue wheel at another table, and it was the right size."},
+ {s:"Mr Bell didn't mind the colour if the train could move."},
+ {s:"Ella helped put it on, and the train rolled across the table."},
+ {s:"Mr Bell picked it up and said his brother's birthday was the next week."},
+ {s:"He asked Ella for some paper to wrap the train."}
+],qs:[
+ {q:"Where did people take their toys to get help?",a:"To the library",w:["To a toy shop","To a train station","To a school hall"],e:[0]},
+ {q:"What did Ella read on the train?",a:"The name of Mr Bell's brother",w:["The name of the toy shop","The date of the next event","The number of a real train"],e:[4]},
+ {q:"Why did Ella use the blue wheel, not a yellow one?",a:"It was the right size for the train",w:["It was the only extra wheel there","Mr Bell asked for a wheel in a new colour","Her aunt said it was easier to paint"],e:[5,6,7,9]},
+ {q:"How did Ella know the train worked as Mr Bell wanted?",a:"It moved across the table",w:["All the wheels looked the same colour","The name on it was easier to read","It was small enough to wrap"],e:[8,9]},
+ {q:"Why did Mr Bell probably ask for paper?",a:"He wanted to give the train to his brother",w:["He wanted to give Ella the extra wheels","He needed to carry more toys to the library","He wanted to cover the blue wheel before he tested it"],e:[3,10,11]}
+]}},
+33:{easy:{title:"Jack's Ticket",lines:[
+ {s:"Mina and her brother Jack went to a school art show."},
+ {s:"The pictures were upstairs.",w:"upstairs"},
+ {s:"They were in a room across from the music room."},
+ {s:"Jack had trouble at the door.",w:"trouble"},
+ {s:"He could not find his show ticket."},
+ {s:"Jack looked in the left-hand pocket of his coat first.",w:"left-hand"},
+ {s:"He only found a bus ticket in his coat."},
+ {s:"Mina saw a teacher at a desk opposite the stairs.",w:"opposite"},
+ {s:"The teacher found Jack's ticket number on a list."},
+ {s:"Jack wrote down the number."},
+ {s:"He showed the number at the door."},
+ {s:"Jack and Mina both got in."},
+ {s:"Jack bought a little picture of a fox."}
+],qs:[
+ {q:"Where did Jack look first?",a:"In the left pocket of his coat",w:["In the right pocket of his coat","In the front pocket of his bag","In the back pocket of his jeans"],e:[5]},
+ {q:"What did Jack find in his coat?",a:"A bus ticket",w:["A small key","A shopping list","A phone"],e:[6]},
+ {q:"Where was the teacher's desk?",a:"Across from the stairs",w:["In the art room","By the school gate","In the music room"],e:[7]},
+ {q:"What did Jack buy at the show?",a:"A picture of a fox",w:["A card with a picture of the school","A photo of a dog","A drawing of a bus"],e:[12]},
+ {q:"How did Jack get in without his show ticket?",a:"He showed the ticket number the teacher found",w:["He bought another ticket at the door","He showed his bus ticket","He went in with the teacher"],e:[8,9,10,11]}
+]},medium:{title:"Lunch While You Wait",lines:[
+ {s:"On Saturday mornings, Ivy helped at a café opposite the bus station.",w:"opposite"},
+ {s:"People often bought lunch there before they got on a bus."},
+ {s:"They could also sit and read in a small room upstairs.",w:"upstairs"},
+ {s:"Some people had trouble buying lunch after they read upstairs.",w:"trouble"},
+ {s:"Their favourite sandwiches often sold out before they came down."},
+ {s:"Ivy's boss let readers pay for lunch before they went up."},
+ {s:"Ivy put two boxes on the counter."},
+ {s:"The left-hand box was for cheese sandwiches, and the other was for egg sandwiches.",w:"left-hand"},
+ {s:"When someone paid early, Ivy wrote their name on the bag."},
+ {s:"She put the bag in the box for that kind of sandwich."},
+ {s:"Ana paid early for a cheese sandwich and went up to read."},
+ {s:"When she came down, there were no cheese sandwiches on the shelf."},
+ {s:"But Ivy still had Ana's sandwich in its bag."},
+ {s:"Ana took her lunch and left for her bus with a smile."}
+],qs:[
+ {q:"When did Ivy help in the café?",a:"On Saturday mornings",w:["On Sunday mornings","On Friday evenings","On Monday afternoons"],e:[0]},
+ {q:"What could people do in the small room upstairs?",a:"Sit and read",w:["Make a sandwich","Buy a bus ticket","Watch a film"],e:[2]},
+ {q:"How did paying early help the readers?",a:"Ivy could keep their lunch for them while they read",w:["They got a free sandwich after reading","They could read at a table downstairs","They got more time before their buses left"],e:[4,5,8,9,12]},
+ {q:"Which box held Ana's sandwich while she read?",a:"The box on the left",w:["The box on the right","A box in the reading room","A box on the café shelf"],e:[7,8,9,10]},
+ {q:"Why did Ana probably smile?",a:"She was glad her lunch was still there",w:["She was glad she had finished a whole book","She was happy to find a cheaper café","She was excited to start work with Ivy"],e:[10,11,12,13]}
+]}},
+34:{easy:{title:"Two Birds on the Pond",lines:[
+ {s:"On Tuesday, Eli's class went to a pond."},
+ {s:"A guide let the class use some equipment.",w:"equipment"},
+ {s:"Eli took binoculars from a blue bag."},
+ {s:"The guide gave him instructions on how to use them.",w:"instructions"},
+ {s:"Eli held them up to his eyes."},
+ {s:"They made birds far away look close."},
+ {s:"He saw two birds with black heads."},
+ {s:"A board by the water had information on the birds.",w:"information"},
+ {s:"It told him about a difference: the colour of their feet.",w:"difference"},
+ {s:"Moorhens have green feet."},
+ {s:"One bird got up on a stone."},
+ {s:"Eli saw its green feet."},
+ {s:"Now he knew it was a moorhen."},
+ {s:"He wrote about it in his school book."}
+],qs:[
+ {q:"What day did the class go to the pond?",a:"Tuesday",w:["Monday","Thursday","Friday"],e:[0]},
+ {q:"What did Eli take from the blue bag?",a:"Binoculars",w:["A camera","A bird book","A pencil"],e:[2]},
+ {q:"Where did Eli read about the birds?",a:"On a board by the water",w:["On a card in the blue bag","On a sign in his classroom","On a page in his school book"],e:[7,8]},
+ {q:"Where did Eli write about his time at the pond?",a:"In his school book",w:["On the guide's board","On a card for the guide","In a letter to his class"],e:[13]},
+ {q:"How did Eli know what kind of bird was on the stone?",a:"He could see the colour of its feet",w:["The bird opened its wings","He could hear the bird sing","The bird stood by a sign with its name"],e:[8,9,10,11]}
+]},medium:{title:"Rain in Two Jars",lines:[
+ {s:"In science class, Bea and Omar wanted to find out how much rain fell at school."},
+ {s:"Their equipment was simple: two jars of the same size, a ruler and two pencils.",w:"equipment"},
+ {s:"The teacher gave them instructions for the test.",w:"instructions"},
+ {s:"The jars had to stay outside from Monday to Friday."},
+ {s:"Bea put hers in the open playground, away from trees."},
+ {s:"Omar put his under a tree because the ground there was flat."},
+ {s:"On Friday, they saw a difference: Bea's jar had more water than Omar's.",w:"difference"},
+ {s:"The teacher said leaves could keep some rain out of Omar's jar."},
+ {s:"She asked them to try again the next week to get more information.",w:"information"},
+ {s:"They emptied the jars and put them side by side in the open playground."},
+ {s:"That Friday, the water was at the same level in both jars."},
+ {s:"Omar drew on the class chart to show where the jars were each week."}
+],qs:[
+ {q:"What did the children use apart from jars and pencils?",a:"A ruler",w:["A watch","A spoon","A cup"],e:[1]},
+ {q:"Why did Omar first put his jar under a tree?",a:"The ground there was flat",w:["It was next to the classroom","Bea had put a jar there before","The teacher had marked the spot"],e:[5]},
+ {q:"Why did the teacher think Omar's jar had less water?",a:"Leaves could stop some rain from getting into it",w:["Bea emptied it before they used the ruler","Omar took it inside before Friday","The grass under it used up the water"],e:[5,6,7]},
+ {q:"How did the children change the positions of the jars?",a:"They put them next to each other in the open",w:["They put them under the same tree","They put them farther apart","They put them under two different trees"],e:[4,5,9]},
+ {q:"Why was it useful to draw where the jars were?",a:"The places could help explain why the results changed",w:["The pictures could show which jar was the teacher's","The pictures could show when it would rain next","The places could help the class find a missing ruler"],e:[5,6,7,9,10,11]}
+]}},
+};
+/* 阅读查义数据与查询：开始 */
+const READING_GLOSS={
+"a":"一个；一位；表示泛指的不定冠词",
+"a.m.":"上午；凌晨（用于正午前的时间）",
+"able":"能；有能力的（be able to：能够）",
+"about":"关于；大约；谈及",
+"above":"在……上方；在……楼上；高于",
+"accident":"事故；意外",
+"across":"穿过；横越；在……对面（across from：在……对面）",
+"actions":"行为；举动；行动",
+"active":"活跃的；好动的",
+"activity":"活动",
+"actors":"演员（复数）",
+"actually":"实际上；其实",
+"ada":"艾达（人名）",
+"ada's":"艾达的",
+"adam":"亚当（人名）",
+"add":"添加；加上；补充",
+"added":"添加了；加上了；补充了",
+"adult":"成年人；成年的",
+"adults":"成年人（复数）",
+"advice":"建议；劝告",
+"afraid":"害怕的；担心的",
+"after":"在……之后；后来（look after：照看）",
+"afternoon":"下午",
+"afternoons":"下午（复数）；每逢下午",
+"afterwards":"后来；然后；事后",
+"again":"再一次；又",
+"ages":"年龄（复数）；各个年龄（of all ages：各个年龄段的）",
+"ago":"以前；……前（用于一段时间后）",
+"agreed":"同意了；答应了",
+"ahead":"在前面；向前（go ahead：继续进行；按计划进行）",
+"air":"空气；空中",
+"ali":"阿里（人名）",
+"alice":"爱丽丝（人名）",
+"alice's":"爱丽丝的",
+"all":"所有的；全体；完全",
+"allowed":"允许了；获准（be allowed to：被允许做……）",
+"almost":"几乎；差一点",
+"alone":"独自；单独",
+"along":"沿着；一路向前",
+"aloud":"出声地；大声地",
+"already":"已经；早已",
+"alright":"好吧；没问题；还好",
+"also":"也；还；此外",
+"always":"总是；一直",
+"am":"是；处于……状态（与主语 I 连用的 be 的现在式）",
+"amazed":"惊讶的；惊叹的",
+"ambulance":"救护车",
+"amir":"阿米尔（人名）",
+"amir's":"阿米尔的",
+"amount":"量；数量",
+"amounts":"数量；用量（复数）",
+"an":"一个；一位（用于以元音音素开头的词前）",
+"ana":"安娜（人名）",
+"ana's":"安娜的",
+"and":"和；并且；接着",
+"angry":"生气的；愤怒的",
+"animal":"动物",
+"animals":"动物（复数）",
+"another":"另一个；再一个；另一位",
+"answer":"答案；回答；答复",
+"answers":"答案；回答（复数）；答复（动词第三人称单数）",
+"any":"任何；一些；一点（常用于疑问句或否定句）",
+"anya":"安雅（人名）",
+"anya's":"安雅的",
+"anyone":"任何人；有人",
+"anywhere":"任何地方；某个地方（用于疑问句）",
+"apart":"分开地；相隔（apart from：除了……）",
+"apartment":"公寓；公寓套房",
+"appear":"出现；显现；看起来",
+"appeared":"出现了；显现了",
+"apple":"苹果",
+"apples":"苹果（复数）",
+"are":"是；处于……状态（与 you 或复数主语连用的 be 的现在式）",
+"ari":"阿里（人名，与 Ali 是不同角色）",
+"ari's":"阿里的（指 Ari）",
+"arm":"手臂；胳膊",
+"armchair":"扶手椅",
+"around":"在……周围；绕过；在各处；大约",
+"arrive":"到达；抵达；送到",
+"arrived":"到达了；抵达了；送到了",
+"arrow":"箭；箭头；方向标记",
+"arrows":"箭；箭头；方向标记（复数）",
+"art":"艺术；美术；艺术作品",
+"as":"作为；当……时；因为；如同；用于同级比较",
+"asha":"阿莎（人名）",
+"asha's":"阿莎的",
+"ask":"问；请求；要求（ask for：索要；请求）",
+"asked":"问了；请求了；要求了",
+"asking":"询问；请求（进行式或动名词）",
+"asks":"询问；请求；要求（第三人称单数）",
+"asleep":"睡着的（fall asleep：入睡）",
+"assistant":"助手；助理；店员",
+"at":"在；于（表示地点、时刻或位置）；朝、向",
+"ate":"吃了（eat 的过去式）",
+"attractive":"有吸引力的；好看的",
+"audience":"观众；听众",
+"audio":"音频；有声的",
+"august":"八月",
+"aunt":"姨妈；姑妈；伯母；婶婶；舅妈（也可泛称阿姨）",
+"aunt's":"姨妈的；姑妈的；其他女性长辈的",
+"ava":"艾娃（人名）",
+"available":"可用的；有空的；可获得的",
+"away":"离开；在远处；拿走或收起（take away：拿走；put away：收好）",
+"babies":"婴儿（复数）",
+"baby":"婴儿；幼崽",
+"back":"回去；回来；归还；背面；后部（play back：回放）",
+"backpack":"背包；双肩包",
+"bad":"坏的；糟糕的（a bad tooth：坏牙）",
+"bag":"袋子；包",
+"bags":"袋子；包（复数）",
+"baker":"面包师；面包店从业者",
+"baker's":"面包师的；面包店从业者的",
+"bakery":"面包店；面包房",
+"ball":"球；球状物",
+"balls":"球（复数）",
+"banana":"香蕉",
+"band":"乐队；带子（故事中指乐队）",
+"band's":"乐队的",
+"bank":"银行；河岸（故事中的 bank card 指银行卡）",
+"basket":"篮子；筐",
+"basketball":"篮球；篮球运动",
+"baskets":"篮子；筐（复数）",
+"bat":"蝙蝠；球棒（故事中指蝙蝠）",
+"bathroom":"浴室；卫生间",
+"battery":"电池；蓄电池",
+"be":"是；成为；处于某种状态（也用于构成被动和进行时）",
+"bea":"比娅（人名）",
+"bea's":"比娅的",
+"beach":"海滩；沙滩",
+"bean":"豆子；豆类（bean plant：豆株）",
+"beans":"豆子（复数）",
+"because":"因为；由于",
+"become":"成为；变成",
+"becomes":"成为；变成（第三人称单数）",
+"bed":"床；花坛（flower bed）；go to bed：上床睡觉",
+"bedroom":"卧室",
+"bee":"蜜蜂",
+"been":"是过；一直是；去过；来过（be 的过去分词）",
+"bees":"蜜蜂（复数）",
+"beetle":"甲虫",
+"before":"在……之前；以前；先前",
+"began":"开始了（begin 的过去式）",
+"begin":"开始；着手",
+"beginning":"开始；开头；起初",
+"begins":"开始（第三人称单数）",
+"behind":"在……后面；落在……后面",
+"being":"作为；当（be 的现在分词或动名词）；用于构成正在进行的被动",
+"believe":"相信；认为……是真的",
+"bell":"铃；钟；贝尔（人名，Mr Bell：贝尔先生）",
+"bell's":"贝尔先生的（Mr Bell's）",
+"bells":"铃；钟（复数）",
+"belong":"属于；归……所有；应在某处",
+"ben":"本（人名）",
+"ben's":"本的",
+"bench":"长凳；长椅",
+"beside":"在……旁边",
+"best":"最好的；最；最好地",
+"better":"更好的；更好地；更（like … better：更喜欢……）",
+"between":"在……之间",
+"bicycle":"自行车",
+"big":"大的；重要的",
+"bigger":"更大的",
+"biggest":"最大的",
+"bike":"自行车；骑自行车",
+"bikes":"自行车（复数）",
+"binoculars":"双筒望远镜",
+"biology":"生物学；生物课",
+"bird":"鸟",
+"birds":"鸟（复数）",
+"birthday":"生日",
+"bite":"咬；叮；一口",
+"black":"黑色的；黑色",
+"blanket":"毯子；毛毯",
+"blew":"吹；吹动了；把……吹走（blow 的过去式）",
+"blocking":"挡住；堵住（进行式或动名词）",
+"blonde":"金发的；金色的（指头发）",
+"blouse":"女式衬衫；女式短上衣",
+"blow":"吹；吹动（blow away：吹走；被风吹走）",
+"blowing":"吹；吹动（进行式或动名词）",
+"blue":"蓝色的；蓝色",
+"board":"板；公告牌；记分板（board game：桌游）；登上交通工具",
+"boat":"船；小船",
+"boats":"船；小船（复数）",
+"boil":"煮沸；用沸水煮",
+"boiled":"煮过的；用水煮了",
+"bones":"骨头；骨骼（复数）",
+"book":"书；课本；预订",
+"bookmark":"书签；为网页加书签",
+"books":"书；书籍（复数）",
+"bookshop":"书店",
+"bookstore":"书店（美式用语）",
+"borrow":"借入；向别人借",
+"borrowed":"借入了；向别人借了",
+"boss":"老板；负责人",
+"both":"两者；两个都",
+"bottle":"瓶子；一瓶",
+"bottles":"瓶子（复数）",
+"bottom":"底部；下部；底面",
+"bought":"买了（buy 的过去式或过去分词）",
+"bowl":"碗；一碗",
+"bowls":"碗；几碗（复数）",
+"box":"盒子；箱子",
+"boxes":"盒子；箱子（复数）",
+"boy":"男孩",
+"boy's":"男孩的",
+"boys":"男孩们",
+"branch":"树枝；分支；分店（故事中指树枝）",
+"brave":"勇敢的",
+"bread":"面包",
+"break":"休息；休息时间；打破；弄坏",
+"breakfast":"早餐；早饭",
+"breath":"呼吸；一口气（take a breath：吸一口气）",
+"bridge":"桥；桥梁",
+"bright":"明亮的；鲜艳的；聪明的",
+"bring":"带来；拿来；带到",
+"bringing":"带来；带到（进行式或动名词）",
+"broke":"打破了；弄坏了（break 的过去式）",
+"broken":"坏的；破碎的；断断续续的（如声音）",
+"broom":"扫帚",
+"brother":"哥哥；弟弟；兄弟",
+"brother's":"哥哥的；弟弟的",
+"brought":"带来了；拿来了（bring 的过去式或过去分词）",
+"brown":"棕色；棕色的；褐色的",
+"brush":"刷子；画笔；刷（brush one's teeth：刷牙）",
+"brushes":"刷子；画笔（复数）",
+"bucket":"桶；水桶",
+"buckets":"桶；水桶（复数）",
+"building":"建筑物；大楼；正在建造",
+"builds":"建造；修建（第三人称单数）",
+"bus":"公共汽车；巴士",
+"buses":"公共汽车；巴士（复数）",
+"businesswoman":"女商人；女企业家",
+"busy":"忙碌的；繁忙的",
+"but":"但是；不过；除了",
+"button":"按钮；纽扣",
+"buy":"买；购买",
+"buying":"买；购买（进行式或动名词）",
+"buys":"买；购买（第三人称单数）",
+"by":"在……旁边；在……之前或不迟于；乘坐；通过；由",
+"cabinet":"柜子；橱柜",
+"cafe":"咖啡馆；简餐店",
+"café":"咖啡馆；简餐店",
+"cake":"蛋糕；糕点",
+"cakes":"蛋糕；糕点（复数）",
+"call":"叫；称呼；打电话；发出叫声",
+"called":"打了电话；叫作；呼叫了",
+"calling":"叫唤；发出叫声；打电话（进行式或动名词）",
+"calls":"称呼；叫作；打电话；发出叫声（第三人称单数）",
+"came":"来；来到；到了（come 的过去式）",
+"camera":"照相机；摄像机",
+"camp":"营地；营会（summer camp：夏令营）；露营",
+"campsite":"露营地；扎营地点",
+"can":"能；会；可以；罐头；金属罐",
+"cancelled":"取消了；被取消的",
+"candles":"蜡烛（复数）",
+"cannot":"不能；不会；不可以",
+"car":"汽车；小汽车",
+"card":"卡片；贺卡；银行卡；纸牌",
+"card's":"卡片的；贺卡的",
+"cards":"卡片；卡；纸牌（复数）",
+"care":"关心；照料（care for：照顾）；小心",
+"carefully":"小心地；仔细地",
+"carried":"拿着；搬运了；载着（carry 的过去式或过去分词）",
+"carries":"拿着；搬运；携带（第三人称单数）",
+"carry":"拿；提；搬；携带；运送",
+"carrying":"拿着；搬运；携带（进行式或动名词）",
+"cars":"汽车（复数）",
+"cart":"手推车；小车",
+"case":"情况；例子；盒；理由或主张（make one's case：陈述理由）",
+"cash":"现金；用现金支付",
+"cat":"猫",
+"catch":"接住；抓住；赶上（车等）",
+"caught":"接住了；抓住了；被卡住（catch 的过去式或过去分词）",
+"cause":"原因；起因；导致",
+"caused":"造成了；导致了",
+"cd":"光盘；激光唱片",
+"cds":"光盘；激光唱片（复数）",
+"centre":"中心；中央；活动中心（英式拼写）",
+"certain":"确定的；有把握的；某个",
+"chair":"椅子",
+"chairs":"椅子（复数）",
+"chalk":"粉笔；用粉笔画写",
+"change":"改变；更换；兑换；变化；零钱",
+"changed":"改变了；更换了",
+"changes":"变化；改动（复数）；改变（动词第三人称单数）",
+"channel":"频道；渠道",
+"chapters":"章；章节（复数）",
+"chart":"图表；记录表",
+"chat":"闲聊；聊天",
+"cheap":"便宜的；价廉的",
+"cheaper":"更便宜的",
+"check":"检查；核对；查看；确认",
+"checked":"检查了；查验了；核对了",
+"checking":"检查；核对；搜查（进行式或动名词）",
+"checks":"检查；核对（第三人称单数）",
+"cheese":"奶酪；芝士",
+"chicken":"鸡；鸡肉",
+"child":"孩子；儿童",
+"child's":"孩子的；儿童的",
+"children":"孩子们；儿童（child 的复数）",
+"chilli":"辣椒",
+"chocolate":"巧克力；巧克力味的",
+"choice":"选择；选择权；可选项",
+"choose":"选择；挑选",
+"choosing":"选择；挑选（进行式或动名词）",
+"chose":"选择了；挑选了（choose 的过去式）",
+"circle":"圆；圆圈；圈出",
+"circles":"圆；圆圈；圆片（复数）",
+"circus":"马戏团；马戏表演",
+"city":"城市",
+"clapping":"拍手；鼓掌",
+"class":"班级；课；上课；类别",
+"classmates":"同班同学（复数）",
+"classroom":"教室",
+"clean":"干净的；清洁；打扫",
+"cleaned":"清理了；打扫了；弄干净了",
+"cleaner":"清洁工；清洁剂；更干净的（故事中指清洁工）",
+"cleaners":"清洁工；清洁剂（复数）",
+"cleaning":"清洁；打扫（进行式或动名词）",
+"clear":"清楚的；清晰的；晴朗的；清除",
+"cleared":"清除了；清理了；腾出（cleared a path：让出一条通道）",
+"clearer":"更清楚的；更清晰的",
+"clearly":"清楚地；清晰地；显然",
+"climbed":"爬上了；攀登了",
+"clock":"钟；时钟（o'clock：……点整）",
+"close":"关上；关闭；打烊；靠近的或靠近地（close to：靠近）",
+"closed":"关着的；关闭了；不营业的；封闭的",
+"closer":"更近的；更靠近地",
+"closing":"关上；关闭；结束（进行式或动名词）",
+"cloth":"布；布料；一块布",
+"clothes":"衣服；服装",
+"club":"俱乐部；社团",
+"clue":"线索；提示",
+"coach":"教练；指导训练；长途客车（故事中指教练）",
+"coat":"外套；大衣；一层涂料",
+"coat's":"外套的；大衣的",
+"coats":"外套；大衣（复数）",
+"code":"代码；编号；查询码",
+"coin":"硬币",
+"coins":"硬币（复数）",
+"cola":"可乐",
+"cold":"冷的；凉的；感冒",
+"colour":"颜色；给……上色（英式拼写）",
+"coloured":"有颜色的；彩色的；涂了色的",
+"come":"来；来到；到达",
+"comedy":"喜剧；喜剧片",
+"comes":"来；来到（第三人称单数）",
+"comfortable":"舒适的；自在的；不紧张的",
+"coming":"正在来；即将到来的",
+"community":"社区；群体（community centre：社区活动中心）",
+"company":"公司；陪伴（故事中指公司）",
+"compare":"比较；对照",
+"competition":"比赛；竞赛；竞争",
+"computer":"电脑；计算机",
+"concert":"音乐会；演奏会",
+"congratulations":"恭喜！祝贺！",
+"continue":"继续；接着进行",
+"conversation":"谈话；对话；交谈",
+"cook":"做饭；烹饪；煮熟；厨师",
+"cooked":"烹调了；做熟了；煮熟的",
+"cooker":"炉灶；炊具",
+"cooking":"做饭；烹饪（进行式或动名词）",
+"cooks":"厨师们；做饭或烹饪（第三人称单数）",
+"copied":"抄写了；复制了；仿照了",
+"copies":"副本；复印件；仿制品（复数）；复制（第三人称单数）",
+"copy":"副本；复制品；复制；抄写",
+"corner":"角；拐角；街角",
+"corners":"角；拐角；街角（复数）",
+"correctly":"正确地；无误地",
+"cost":"花费；售价；费用",
+"could":"能；会；可以（can 的过去式，也表可能或委婉语气）",
+"couldn't":"不能；没能；不可能（could not 的缩写）",
+"count":"数数；清点；计入；总数",
+"counted":"数了；清点了；算进去了",
+"counter":"柜台；台面",
+"countries":"国家（复数）",
+"country":"国家；乡下",
+"countryside":"乡下；农村；乡村地区",
+"court":"球场；法庭（故事中指网球场或篮球场）",
+"cousin":"堂兄弟姐妹；表兄弟姐妹",
+"cousins":"堂兄弟姐妹；表兄弟姐妹（复数）",
+"cover":"覆盖；遮住；盖上；封面",
+"covered":"覆盖了；遮住了；被覆盖的",
+"cream":"奶油；乳霜（ice cream：冰淇淋）",
+"creature":"生物；动物",
+"cricket":"板球；蟋蟀（故事中指板球运动）",
+"crisps":"薯片（英式用语）",
+"crossed":"穿过了；横越了；划去（crossed out）",
+"crowd":"人群；一群人；挤满",
+"crowded":"拥挤的；挤满人的",
+"cry":"哭；喊叫；叫声",
+"cup":"杯子；一杯",
+"cupboard":"橱柜；储物柜",
+"cups":"杯子；几杯（复数）",
+"curry":"咖喱；咖喱菜肴",
+"curtain":"窗帘；帘子；幕布",
+"customer":"顾客；客户",
+"customers":"顾客；客户（复数）",
+"cut":"切；剪；剪辑（cut out：剪下；剪去；截取）",
+"cuts":"切；剪（第三人称单数）；切口（复数）",
+"dad":"爸爸",
+"dad's":"爸爸的",
+"damaged":"损坏了；受损的",
+"dance":"跳舞；舞蹈；舞会",
+"danced":"跳了舞",
+"dancer":"舞者；跳舞的人",
+"dancing":"跳舞；舞蹈（进行式或动名词）",
+"dani":"丹尼（人名）",
+"dani's":"丹尼的",
+"dark":"黑暗的；昏暗的；深色的",
+"date":"日期；约会；枣（故事中指日期）",
+"day":"一天；白天；日子",
+"days":"天；日子（复数）",
+"decide":"决定；作出选择",
+"decided":"决定了；作出了选择",
+"degrees":"度（温度、角度的单位）；学位（复数）",
+"delayed":"延误了；推迟了；延误的",
+"deliver":"递送；运送；交付",
+"dentist":"牙医",
+"dentist's":"牙医的（dentist's room：牙医诊室）",
+"desert":"沙漠；荒漠（desert house：沙漠植物温室）",
+"desk":"书桌；办公桌；服务台",
+"desks":"书桌；办公桌（复数）",
+"detail":"细节；详情",
+"details":"细节；详细情况（复数）",
+"did":"做了（do 的过去式）；用于过去时的问句或强调",
+"didn't":"没有；不曾（did not 的缩写）",
+"difference":"差别；不同之处（make a difference：产生影响；起作用）",
+"different":"不同的；不一样的",
+"differently":"以不同的方式；不同地",
+"difficult":"困难的；费力的",
+"dining":"用餐（dining hall：餐厅；食堂）",
+"dinner":"晚餐；正餐",
+"dirt":"泥土；灰尘",
+"dirty":"脏的；肮脏的",
+"discount":"折扣；打折",
+"discover":"发现；发觉",
+"discuss":"讨论；商量",
+"dish":"菜肴；一道菜；盘子",
+"dishes":"菜肴；盘子；餐具（复数）",
+"disliked":"不喜欢（过去式）",
+"distance":"距离；间距",
+"do":"做；干；也作助动词构成问句、否定或强调",
+"document":"文件；文档；记录",
+"does":"做（do 的第三人称单数）；也作助动词构成问句、否定或强调",
+"dog":"狗",
+"doing":"正在做；做（do 的现在分词或动名词）",
+"done":"做完了；完成的（do 的过去分词）",
+"door":"门（next door：隔壁）",
+"doorbell":"门铃",
+"doors":"门（复数）",
+"dot":"小圆点；点",
+"doubt":"怀疑；疑问",
+"dough":"面团",
+"down":"向下；沿着；坐下或写下来等短语中的副词",
+"download":"下载",
+"downstairs":"在楼下；到楼下；楼下的",
+"dragon":"龙；故事中的龙形生物",
+"draw":"画；绘制；拉；抽取",
+"drawer":"抽屉",
+"drawing":"画画；绘画；图画；示意图",
+"drawings":"图画；绘画作品；示意图（复数）",
+"drew":"画了；绘制了（draw 的过去式）",
+"drink":"喝；饮料",
+"drinks":"饮料（复数）；喝（动词第三人称单数）",
+"drive":"开车；驾驶；开车送；路程；车道",
+"driver":"司机；驾驶员",
+"drives":"开车；驾驶；开车送（第三人称单数）",
+"drop":"掉落；使掉下；一滴（drop off：让乘客下车；顺路送到）",
+"dropped":"掉下了；掉落了；让……下车或送到（dropped off）",
+"drove":"开车了；开车送了（drive 的过去式）",
+"drum":"鼓；击鼓",
+"drums":"鼓（复数）",
+"dry":"干的；弄干；变干",
+"duck":"鸭子；低头躲闪（故事中指鸭子）",
+"ducks":"鸭子（复数）",
+"during":"在……期间",
+"e":"东、东方（地图上 East 的缩写）",
+"each":"每个；各自",
+"ear":"耳朵；（谷类的）穗",
+"earlier":"更早；先前",
+"early":"早的；提早；在初期",
+"earn":"赚得；挣；赢得",
+"ears":"耳朵；（谷类的）穗（复数）",
+"easier":"更容易的；更轻松的",
+"easily":"容易地；轻松地",
+"east":"东；东方；向东",
+"easy":"容易的；轻松的",
+"eat":"吃；进食",
+"eaten":"吃过；被吃掉（eat 的过去分词）",
+"eating":"吃；进食",
+"eats":"吃；进食（第三人称单数）",
+"edge":"边缘；边沿；刃；优势",
+"egg":"蛋；鸡蛋",
+"eight":"八；八点",
+"eighty":"八十",
+"electricity":"电；电力",
+"eleven":"十一；十一点",
+"eli":"伊莱（人名）",
+"eli's":"伊莱的（人名所有格）",
+"ella":"埃拉（人名）",
+"ella's":"埃拉的",
+"else":"其他的；另外；否则",
+"else's":"其他人的（如 someone else's：别人的）",
+"emptied":"倒空了；清空了",
+"empty":"空的；未填的；倒空",
+"end":"末尾；尽头；结束（in the end：最后）",
+"ended":"结束了；终止了",
+"ending":"结尾；结局",
+"ends":"两端；末端（复数）；结束（第三人称单数）",
+"energy":"精力；体力；能量；能源",
+"engine":"发动机；引擎",
+"enjoy":"喜欢；享受；从……中获得乐趣",
+"enough":"足够的；足够地；足够的量",
+"enter":"进入；报名参加；输入",
+"entrance":"入口；进场；入场资格",
+"envelope":"信封",
+"environment":"环境；自然环境",
+"equipment":"设备；器材；装备",
+"eraser":"橡皮擦",
+"euro":"欧元",
+"eva":"伊娃（人名）",
+"even":"甚至；即使；平坦的；偶数的",
+"evening":"傍晚；晚上",
+"evenings":"傍晚；晚上（复数，也可指经常在晚上）",
+"event":"活动；事件；比赛项目",
+"events":"活动；事件；比赛项目（复数）",
+"every":"每个；每隔（若干时间等）",
+"everybody":"每个人；大家",
+"everyone":"每个人；大家",
+"everything":"一切；所有事情",
+"exactly":"恰好；精确地；正是",
+"exam":"考试；测验",
+"excellent":"极好的；出色的",
+"except":"除……之外；除了",
+"excited":"兴奋的；激动的",
+"excuse":"原谅；借口（excuse me：打扰一下；劳驾；对不起）",
+"exhibition":"展览；展览会",
+"expected":"预料；期待（过去式或过去分词）；预期的",
+"experience":"经历；经验；体验",
+"explain":"解释；说明",
+"explained":"解释了；说明了",
+"extinct":"灭绝的；绝种的",
+"extra":"额外的；另外；额外的费用",
+"eyes":"眼睛（复数）",
+"faced":"面向；朝着；面对（过去式或过去分词）",
+"factory":"工厂",
+"fail":"失败；未能做到；考试不及格",
+"failing":"失败；不及格（fail 的现在分词）；缺点",
+"fair":"集市；游园会；展销会；公平的",
+"fall":"落下；摔倒；跌落；下降；秋天（美式）（fall asleep：入睡）",
+"fallen":"已落下；已倒下（fall 的过去分词）；落下的",
+"falls":"掉落；跌倒；下降（第三人称单数）；瀑布",
+"families":"家庭；家人（复数）",
+"family":"家庭；家人；家族",
+"family's":"这个家庭的；这家人的",
+"far":"远；很远；远远地；……得多",
+"farther":"更远的；更远地",
+"fast":"快的；迅速地；禁食",
+"faster":"更快的；更快地",
+"fastest":"最快的；最快地",
+"father":"父亲；爸爸",
+"favourite":"最喜欢的；最喜爱的人或事物",
+"feed":"喂养；给……喂食；供给",
+"feel":"感觉；觉得；摸；触摸",
+"feet":"脚（foot 的复数）；英尺（复数）",
+"fell":"落下；跌倒；降下（fall 的过去式）",
+"felt":"感觉；觉得；摸到（feel 的过去式或过去分词）；毛毡",
+"fence":"栅栏；围栏",
+"festival":"节日；庆典；节庆活动",
+"fewer":"更少的（修饰可数名词）",
+"field":"运动场；田野；领域",
+"fifteen":"十五",
+"fifth":"第五；五分之一",
+"fifty":"五十",
+"file":"文件；档案；归档",
+"files":"文件；档案（复数）；归档（第三人称单数）",
+"filled":"装满；填满（过去式或过去分词）",
+"film":"电影；影片；拍摄；胶卷；薄膜",
+"filming":"拍摄；摄制",
+"films":"电影；影片（复数）；拍摄（第三人称单数）",
+"final":"最后的；最终的；决赛",
+"find":"找到；发现；发觉；认为",
+"finds":"找到；发现（第三人称单数）",
+"finish":"完成；结束；终点",
+"finished":"完成了；结束了；做完的",
+"finn":"芬恩（人名）",
+"finn's":"芬恩的",
+"first":"第一；最先的；首先；第一次",
+"fish":"鱼；鱼肉；钓鱼",
+"fish's":"鱼的（故事中指鱼形灯笼的）",
+"fit":"容得下；放得进；合身；适合；健康的",
+"five":"五；五点",
+"fix":"修理；修补；固定；解决",
+"fixed":"修好了；固定；解决（过去式或过去分词）；固定的",
+"fixes":"修理；修好",
+"fixing":"正在修理、修补或固定",
+"flag":"旗；旗帜；标志；标记",
+"flags":"旗子；旗帜（复数）",
+"flashed":"闪现；闪过（过去式或过去分词）",
+"flat":"平坦的；平的；扁平的；公寓（英式）",
+"flew":"飞；飞走（fly 的过去式）",
+"floor":"地板；室内地面；楼层",
+"flower":"花；开花",
+"flowers":"花朵（复数）；开花（第三人称单数）",
+"flute":"长笛；笛子",
+"fly":"飞；飞行；乘飞机；苍蝇",
+"folded":"折叠起来的；折叠（过去式或过去分词）",
+"folder":"文件夹；资料夹",
+"follow":"跟随；照着做；理解；跟踪进展",
+"followed":"跟着；跟随；遵循（过去式或过去分词）",
+"following":"接下来的；下一个的；跟随；下列",
+"food":"食物；食品",
+"foot":"脚；英尺；底部（on foot：步行）",
+"football":"足球；足球运动；（美式）橄榄球",
+"for":"为了；供……使用；给、替、对……而言；持续（某段时间）；因为",
+"foreign":"外国的；外来的",
+"forget":"忘记；忘了做",
+"forgot":"忘了（forget 的过去式）",
+"forgotten":"忘了；被遗忘的（forget 的过去分词）",
+"forty":"四十",
+"found":"找到；发现（find 的过去式或过去分词）；创立",
+"four":"四；四点",
+"fourth":"第四；四分之一",
+"fox":"狐狸",
+"free":"免费的；空着的；有空的；自由的；释放",
+"freezer":"冰柜；冷冻柜；冷冻室",
+"friday":"星期五",
+"friday's":"星期五的",
+"fridays":"星期五；每逢星期五",
+"fried":"油煎的；油炸的（也可作 fry 的过去式或过去分词）",
+"friend":"朋友",
+"friend's":"朋友的",
+"friends":"朋友（复数）",
+"frightened":"害怕的；受惊的",
+"from":"从；自；来自；由于；由……制成",
+"front":"前面；前部；正面的（in front of：在……前面）",
+"fruit":"水果；果实",
+"full":"满的；挤满的；完整的；吃饱的（at full speed：全速）",
+"fun":"乐趣；好玩的（have fun：玩得开心）",
+"funny":"有趣的；好笑的；奇怪的",
+"future":"未来；将来的",
+"gallery":"美术馆；画廊；展厅",
+"game":"游戏；比赛；一局",
+"games":"游戏；比赛（复数）",
+"garage":"汽车修理厂；车库",
+"garden":"花园；园子；菜园；从事园艺",
+"gardener":"园丁；园艺工作者",
+"gardens":"花园；园子（复数）",
+"garlic":"大蒜",
+"gas":"汽油（美式）；气体；燃气",
+"gate":"大门；入口；登机口",
+"gave":"给了；提供（give 的过去式）",
+"get":"得到；拿到；去取；到达；变得；使……处于某状态",
+"gets":"得到；到达；变得（第三人称单数）",
+"getting":"得到；到达；变得（get 的现在分词）（getting ready：在做准备）",
+"girl":"女孩；姑娘",
+"girl's":"女孩的",
+"give":"给；递给；提供；赠送",
+"given":"给了；被给予（give 的过去分词）；给定的",
+"gives":"给；递给；提供（第三人称单数）",
+"glad":"高兴的；乐意的",
+"glass":"玻璃；玻璃杯；一杯的量",
+"gloves":"手套（复数）",
+"go":"去；走；离开；进行；变成；尝试一下（名词）",
+"goal":"目标；球门；进球",
+"goes":"去；移动；变成；进行（第三人称单数）",
+"going":"去；前往（go 的现在分词）；将要（be going to）",
+"gone":"走了；不见了；用完了（go 的过去分词）",
+"good":"好的；合适的；不错的；有益的（be good at：擅长；for good：永久地）",
+"got":"得到；到达；变得（get 的过去式，英式也作过去分词）",
+"grace":"格蕾丝（人名）；优雅；恩典",
+"grace's":"格蕾丝的",
+"gran":"奶奶；外婆（亲昵称呼）",
+"gran's":"奶奶的；外婆的",
+"grandad":"爷爷；外公（亲昵称呼）",
+"grandchild":"孙辈（孙子、孙女、外孙或外孙女）",
+"granddad":"爷爷；外公（亲昵称呼）",
+"granddad's":"爷爷的；外公的",
+"grandfather":"祖父；外祖父",
+"grandmother's":"祖母的；外祖母的",
+"grandpa":"爷爷；外公（亲昵称呼）",
+"grandparents":"祖父母；外祖父母",
+"grandson":"孙子；外孙",
+"granny":"奶奶；外婆（亲昵称呼）；老奶奶",
+"grape":"葡萄；一颗葡萄",
+"grapes":"葡萄（复数）",
+"grass":"草；草地",
+"green":"绿色；绿色的；未成熟的；环保的",
+"grey":"灰色；灰色的",
+"grilled":"烤的；用烤架烤制的",
+"ground":"地面；土地；场地",
+"group":"一组；一群；小组；团体；分组",
+"grow":"生长；长大；种植；逐渐变得",
+"growing":"生长；长大；种植（grow 的现在分词）；不断增长的",
+"grown-ups":"大人；成年人（复数）",
+"grows":"生长；种植；变得（第三人称单数）",
+"guess":"猜；猜测；估计",
+"guessed":"猜了；猜到（过去式或过去分词）",
+"guest":"客人；来宾；住客",
+"guests":"客人；来宾；住客（复数）",
+"guide":"向导；导游；指南；引导",
+"guide's":"向导的；导游的",
+"guidebook":"旅行指南；导览手册",
+"guided":"引导；带路（过去式或过去分词）；有人带领的",
+"guitar":"吉他",
+"gus":"格斯（人名）",
+"gus's":"格斯的",
+"had":"有；吃、喝、经历（have 的过去式或过去分词）；曾、已经（过去完成时助动词）；不得不（had to）",
+"hadn't":"had not 的缩写；没有；还没（常用于过去完成时）",
+"hair":"头发；毛发",
+"half":"一半；半个；半数；部分地",
+"half-price":"半价的；以半价",
+"hall":"大厅；礼堂；走廊（town hall：市政厅）",
+"hall's":"大厅的；礼堂的；场馆的",
+"hana":"哈娜（人名）",
+"hana's":"哈娜的",
+"hand":"手；把手；递给；帮忙",
+"handed":"递给；交给（hand 的过去式或过去分词）",
+"hands":"手（复数）；递给（第三人称单数）",
+"hang":"悬挂；把……挂起来",
+"happen":"发生；碰巧",
+"happened":"发生了；碰巧（过去式或过去分词）",
+"happening":"正在发生；将要发生（视语境而定）",
+"happy":"高兴的；快乐的；满意的",
+"hard":"困难的；费力的；坚硬的；努力地；猛烈地",
+"harder":"更难的；更硬的；更努力地；更用力地",
+"hardly":"几乎不；几乎没有",
+"has":"有；吃、喝、经历（have 的第三人称单数）；已、曾（现在完成时助动词）",
+"hat":"帽子",
+"hate":"讨厌；憎恨",
+"have":"有；拥有；吃、喝；让、安排；经历；已、曾（完成时助动词）；必须（have to）",
+"having":"拥有；吃、喝；经历（have 的现在分词）",
+"he":"他（主格）",
+"head":"头；头部；负责人；朝……走",
+"headphones":"头戴式耳机；耳机",
+"heads":"头；头部（复数）；朝……走（第三人称单数）",
+"headteacher":"校长",
+"hear":"听见；听到；听说",
+"heard":"听见；听说（hear 的过去式或过去分词）",
+"hearing":"听见；听到（hear 的现在分词）；听力；听证会",
+"heating":"暖气；供暖系统；加热",
+"heavier":"更重的；更沉的；更猛烈的",
+"heavy":"重的；沉的；（雨等）大的；严重的",
+"held":"拿着；握住；举着；容纳；举行（hold 的过去式或过去分词）",
+"hello":"你好；喂（问候语）",
+"helmet":"头盔；安全帽",
+"help":"帮助；帮忙；协助；援助",
+"helped":"帮助了；帮忙（过去式或过去分词）",
+"helper":"帮手；助手",
+"helpers":"帮手；助手（复数）",
+"helpful":"有帮助的；有用的；乐于助人的",
+"helping":"帮助；协助（help 的现在分词）；一份食物",
+"helps":"帮助；有助于（第三人称单数）",
+"her":"她（宾格）；她的",
+"here":"这里；在这里；到这里",
+"hers":"她的（东西，名词性物主代词）",
+"herself":"她自己；她本人",
+"hey":"嘿；嗨；喂",
+"hid":"躲藏；藏起（hide 的过去式）",
+"hidden":"隐藏的；藏起来（hide 的过去分词）",
+"hiding":"躲藏；隐藏（hide 的现在分词）",
+"high":"高的；在高处；程度高的；高水平",
+"him":"他（宾格）",
+"himself":"他自己；他本人",
+"his":"他的；他的东西",
+"hit":"打；击中；碰撞；敲击；轰动之作",
+"hitting":"打；碰撞；敲击（hit 的现在分词）",
+"hold":"拿着；握住；举着；容纳；举行；保持",
+"holding":"拿着；握着；举着；举行（hold 的现在分词）",
+"holds":"拿着；握住；容纳；举行（第三人称单数）",
+"hole":"洞；孔；破洞",
+"holes":"洞；孔；破洞（复数）",
+"holiday":"假期；节假日（on holiday：在度假）",
+"home":"家；住所；在家；回家；到家",
+"homes":"家；住所（复数）",
+"homework":"家庭作业",
+"hoped":"希望；盼望（过去式或过去分词）",
+"horse":"马",
+"hot":"热的；烫的；辣的；热门的",
+"hotter":"更热的；更烫的；更辣的",
+"hour":"小时；钟头",
+"hours":"小时（复数）；营业或开放时间（opening hours）",
+"house":"房子；住宅；为……提供住所",
+"how":"怎么；怎样；如何；多么；有多……",
+"hundred":"一百；百",
+"hurry":"匆忙；赶快（in a hurry：匆匆忙忙；急着）",
+"hurt":"使疼痛；使受伤；伤害；感到疼痛",
+"i":"我（主格）",
+"i'll":"I will 的缩写：我会；我将",
+"ice":"冰；冰块（ice cream：冰淇淋）",
+"idea":"主意；想法；概念；要点",
+"ideas":"主意；想法；概念（复数）",
+"if":"如果；是否",
+"ill":"生病的；不适的",
+"immediately":"立即；马上",
+"important":"重要的",
+"in":"在……里；在某段时间；穿着；在某种状态或范围内；进入",
+"indoor":"室内的",
+"information":"信息；资料",
+"ingredient":"食材；配料；成分",
+"inside":"在……里面；往里面；内部；内侧",
+"instead":"代替；反而；改为；而不是",
+"instructions":"说明；用法；指示；操作步骤",
+"instrument":"乐器；仪器；器械",
+"interesting":"有趣的；引人入胜的",
+"international":"国际的；国际间的",
+"interview":"采访；面试；访谈；采访某人",
+"into":"进入……；到……里面；变成；撞上",
+"invented":"发明了；创造了；编造了（invent 的过去式或过去分词）",
+"invited":"邀请了；受邀的（invite 的过去式或过去分词）",
+"inviting":"邀请……；有吸引力的；诱人的",
+"iris":"艾丽丝（人名）；鸢尾花；虹膜",
+"is":"是；在；处于（be 的第三人称单数现在式，也可作助动词）",
+"island":"岛；岛屿",
+"it":"它；这、那（指代前文）；也可作形式主语或指天气、时间等",
+"it's":"它是；它有（it is 或 it has 的缩写）",
+"its":"它的",
+"itself":"它自己；它本身",
+"ivy":"艾薇（人名）；常春藤",
+"ivy's":"艾薇的",
+"jack":"杰克（人名）；千斤顶",
+"jack's":"杰克的",
+"jar":"罐子；广口瓶",
+"jars":"罐子；广口瓶（复数）",
+"jay":"杰伊（人名）；松鸦",
+"jazz":"爵士乐",
+"jeans":"牛仔裤",
+"jellyfish":"水母",
+"jill":"吉尔（人名）",
+"jill's":"吉尔的",
+"jin":"金（人名音译）",
+"jin's":"金的",
+"jo":"乔（人名）",
+"job":"工作；职位；任务",
+"jobs":"工作；职位；任务（复数）",
+"join":"加入；参加；与……会合；连接",
+"journalist":"记者；新闻工作者",
+"jumper":"针织套头衫（英式）；跳跃者",
+"jumps":"跳；跃起（jump 的第三人称单数）；跳跃（复数）",
+"june":"六月",
+"just":"刚刚；只是；正好；仅仅；公正的",
+"kangaroo":"袋鼠",
+"keep":"保留；保存；使保持；继续；阻止",
+"keeping":"保留；保存；保持；继续（keep 的现在分词或动名词）",
+"keeps":"保留；保存；保持；继续（keep 的第三人称单数）",
+"kept":"保留了；保存了；保持；继续（keep 的过去式或过去分词）",
+"key":"钥匙；按键；答案；关键的",
+"keyboard":"键盘；键盘乐器",
+"keys":"钥匙；按键；答案（复数）",
+"kicked":"踢了；踢过（kick 的过去式或过去分词）",
+"kicking":"踢；踢球（kick 的现在分词或动名词）",
+"kid":"小孩；开玩笑",
+"kids":"小孩；孩子们（复数）",
+"kim":"金姆（人名，也译基姆）",
+"kim's":"金姆的",
+"kind":"种类；类型；善良的；友善的",
+"kindest":"最善良的；最友善的",
+"kiss":"亲吻；吻",
+"kit":"基特（人名）；成套工具；一套装备",
+"kit's":"基特的",
+"kitchen":"厨房",
+"knee":"膝盖",
+"knew":"知道；认识；了解（know 的过去式）",
+"know":"知道；了解；认识；懂得",
+"label":"标签；标记；给……贴标签",
+"labels":"标签；标记（复数）；给……贴标签（第三人称单数）",
+"lady":"女士；夫人",
+"lake":"湖；湖泊",
+"lamps":"灯；台灯（复数）",
+"lantern":"灯笼；提灯",
+"lanterns":"灯笼；提灯（复数）",
+"large":"大的；大量的",
+"larger":"更大的；更多的",
+"last":"最后的；上一个的；最近一次；持续；最后一名",
+"late":"晚的；迟到的；在晚些时候；已故的",
+"later":"稍后；后来；更晚的",
+"laugh":"笑；发笑；笑声",
+"laughed":"笑了；发笑了（laugh 的过去式或过去分词）",
+"laughing":"正在笑；笑（laugh 的现在分词或动名词）",
+"leader":"带头的人；领导者；队长",
+"leaders":"带头的人；领导者；队长（复数）",
+"leaf":"叶子；一片叶",
+"learn":"学习；学会；得知",
+"learning":"学习；正在学（learn 的现在分词或动名词）",
+"leave":"离开；留下；把……忘在某处；假期",
+"leaves":"叶子（leaf 的复数）；离开或留下（leave 的第三人称单数）",
+"leaving":"离开；留下（leave 的现在分词或动名词）",
+"led":"通向；带领；导致（lead 的过去式或过去分词）",
+"left":"左边的；左侧；离开了；留下了；剩下的",
+"left-hand":"左边的；左手的",
+"leg":"腿；桌椅的腿；旅程的一段",
+"lemon":"柠檬",
+"lemonade":"柠檬饮料；柠檬汽水",
+"len":"伦（人名）",
+"lena":"莉娜（人名）",
+"lena's":"莉娜的",
+"lend":"借出；把……借给",
+"lent":"借给了；借出了（lend 的过去式或过去分词）",
+"leo":"利奥（人名）；狮子座",
+"leo's":"利奥的",
+"less":"更少；较少的；不那么；减去",
+"lesson":"课；一节课；教训",
+"lessons":"课；课程；教训（复数）",
+"let":"让；允许；出租",
+"lets":"让；允许；出租（let 的第三人称单数）",
+"letter":"信；字母",
+"letters":"信件；字母（复数）",
+"level":"水平；高度；水位；级别；平坦的",
+"librarian":"图书管理员",
+"libraries":"图书馆；文库（复数）",
+"library":"图书馆；文库；资料库",
+"life":"生命；生活；一生",
+"lift":"举起；抬起；电梯（英式）；搭便车",
+"light":"轻的；灯；光；明亮的；浅色的；点燃",
+"lights":"灯；灯光（复数）；点亮；点燃（第三人称单数）",
+"like":"喜欢；像；例如",
+"liked":"喜欢；曾经喜欢（like 的过去式或过去分词）",
+"likes":"喜欢（like 的第三人称单数）；爱好或喜好（复数）",
+"lin":"林（姓氏；Miss Lin 指林老师）",
+"lina":"丽娜（人名）",
+"lina's":"丽娜的",
+"line":"线；排队的队伍；一行字；一句台词；线路",
+"lines":"线条；队伍；一行行文字；台词（复数）",
+"list":"清单；名单；列表；列出",
+"listed":"列出；列在清单上（list 的过去式或过去分词）",
+"listen":"听；倾听",
+"listened":"听了；倾听了（listen 的过去式或过去分词）",
+"listening":"听；正在听（listen 的现在分词或动名词）",
+"litre":"升（容量单位，英式拼写）",
+"little":"小的；年幼的；少量的；一点儿（a little）",
+"liv":"利芙（人名）",
+"liv's":"利芙的",
+"lived":"居住过；曾生活（live 的过去式或过去分词）",
+"lives":"居住；生活（live 的第三人称单数）；生命（life 的复数）",
+"living":"活着的；居住或生活（live 的现在分词）；生计",
+"local":"当地的；本地的；当地人",
+"lockers":"储物柜；带锁的寄物柜（复数）",
+"long":"长的；长时间的；长久地；渴望",
+"longer":"更长的；更久地（no longer：不再）",
+"look":"看；寻找（look for）；看起来；外表",
+"looked":"看了；寻找；看起来（look 的过去式或过去分词）",
+"looking":"看；寻找；看起来（look 的现在分词）",
+"looks":"看；看起来（look 的第三人称单数）；相貌",
+"loose":"松的；松动的；没固定的；宽松的",
+"loses":"丢失；失去；输掉（lose 的第三人称单数）",
+"lost":"丢失了；失去了；输掉了；迷路的；失落的",
+"lot":"大量（a lot）；一批；一块地",
+"loud":"响亮的；大声的；大声地",
+"louder":"更响亮的；更大声地",
+"loved":"喜爱；热爱（love 的过去式或过去分词）；受喜爱的",
+"lovely":"可爱的；美好的；令人愉快的",
+"low":"低的；矮的；低声的；低落的",
+"luckily":"幸运的是；好在",
+"luis":"路易斯（人名）",
+"lunch":"午餐；吃午餐",
+"lunchtime":"午饭时间",
+"lying":"躺着；平放着；说谎（两种 lie 的现在分词）",
+"machine":"机器；机械装置",
+"mad":"生气的；发疯的；着迷的",
+"made":"做了；制作了；使得；造成（make 的过去式或过去分词）",
+"mail":"邮件；信件；邮寄",
+"main":"主要的；最重要的",
+"mainly":"主要地；大多",
+"make":"做；制作；使；造成；准备；赚取",
+"makers":"制作者；制造者（复数）",
+"makes":"做；制作；使；造成（make 的第三人称单数）",
+"making":"制作；制造；使得（make 的现在分词或动名词）",
+"man":"成年男子；男人；人类（泛指）",
+"many":"许多的；许多人或事物",
+"map":"地图；绘制……的地图",
+"mara":"玛拉（人名）",
+"mara's":"玛拉的",
+"mark":"标记；痕迹；分数；标出；表明",
+"marked":"标出；做了记号；标明（mark 的过去式或过去分词）；显著的",
+"market":"集市；市场；推销",
+"market's":"集市的；市场的",
+"marks":"记号；痕迹；分数（复数）；标出（第三人称单数）",
+"married":"已婚的；结婚了（marry 的过去式或过去分词）",
+"match":"比赛；与……相配；配对；火柴",
+"maths":"数学（英式）",
+"matter":"事情；问题；物质；要紧；有关系",
+"mattered":"要紧；有关系；有影响（matter 的过去式或过去分词）",
+"max":"马克斯（人名）；最大值；最多",
+"may":"可能；可以；五月",
+"maya":"玛雅（人名）；玛雅人；玛雅的",
+"maya's":"玛雅的",
+"me":"我（宾格）",
+"meal":"一顿饭；餐",
+"meaning":"意思；含义；意义",
+"meant":"本意是；意思是；打算；本应（be meant to）",
+"meat":"肉；肉类",
+"mechanic":"机械师；修理工",
+"medium-sized":"中等大小的；中等规模的",
+"meet":"见面；遇见；认识；满足（要求）",
+"meeting":"会议；会面；相遇（meet 的现在分词）",
+"memory":"记忆；回忆；记忆力；存储器",
+"men":"男人；成年男子（man 的复数）",
+"menu":"菜单；选单",
+"mess":"杂乱；一团糟；弄乱",
+"message":"消息；留言；信息；主旨",
+"met":"见了面；遇见了；满足了（meet 的过去式或过去分词）",
+"metal":"金属；金属制的",
+"metre":"米（长度单位，英式拼写）",
+"mia":"米娅（人名）",
+"mia's":"米娅的",
+"mice":"老鼠（mouse 的复数）；也可指多个电脑鼠标",
+"microphone":"麦克风；话筒",
+"midday":"正午；中午",
+"middle":"中间；中部；中间的",
+"might":"可能；也许（语气较委婉）；力量",
+"mila":"米拉（人名）",
+"milkshakes":"奶昔（复数）",
+"mina":"米娜（人名）",
+"mina's":"米娜的",
+"mind":"介意；在意；留心；头脑；想法",
+"mine":"我的（东西）；矿；地雷；开矿",
+"minute":"一分钟；片刻；会议纪要（复数形式）；极小的（读音不同）",
+"minutes":"分钟（复数）；会议纪要",
+"miss":"小姐；对女老师的称呼；想念；错过；没看见",
+"missed":"错过；没赶上；没看到；想念（miss 的过去式或过去分词）",
+"missing":"不见了的；丢失的；缺少的；想念（miss 的现在分词）",
+"mistake":"错误；误会；误认",
+"mo":"莫（人名）",
+"mo's":"莫的",
+"mobile":"可移动的；移动的；手机（英式，mobile phone）",
+"mom":"妈妈（美式）",
+"mom's":"妈妈的",
+"monday":"星期一；周一",
+"money":"钱；金钱；货币",
+"month":"月；月份",
+"monthly":"每月的；每月一次地；月刊",
+"moon":"月亮；月球；卫星",
+"moorhen":"黑水鸡（一种水鸟）",
+"moorhens":"黑水鸡（复数）",
+"more":"更多；更多的；更；再一些",
+"morning":"早上；上午",
+"mornings":"早上；上午（复数）；在多个早上",
+"most":"大多数；最多的；最",
+"mother":"母亲；妈妈",
+"move":"移动；搬动；搬家；走一步；使感动；举动",
+"moved":"移动了；搬家了；被改期了；受感动的",
+"moves":"移动；搬家（move 的第三人称单数）；动作；走法；步骤（复数）",
+"moving":"移动；搬家（move 的现在分词或动名词）；感人的",
+"mr":"先生（用于男子姓氏或姓名前）",
+"much":"许多；大量；很；非常；……得多",
+"mud":"泥；泥浆",
+"mug":"有柄大杯；马克杯",
+"mum":"妈妈（英式）；不作声的",
+"museum":"博物馆",
+"mushroom":"蘑菇；迅速增长",
+"mushrooms":"蘑菇（复数）",
+"music":"音乐；乐曲；乐谱",
+"musician":"音乐家；乐手",
+"musicians":"音乐家；乐手（复数）",
+"my":"我的",
+"mystery":"谜；谜团；悬疑作品；神秘的（作定语）",
+"name":"名字；名称",
+"named":"名叫；给……起名",
+"names":"名字；名称",
+"nature":"大自然",
+"near":"在……附近；靠近",
+"nearby":"在附近的；在附近",
+"nearer":"更近；离……更近",
+"nearest":"最近的",
+"ned":"内德（人名）",
+"need":"需要；有必要",
+"needed":"需要；有必要（过去式）",
+"needle":"缝衣针",
+"needs":"需要；有必要",
+"neighbours":"邻居们",
+"neither":"两者都不",
+"net":"网；球网",
+"never":"从不；绝不",
+"new":"新的",
+"news":"新闻；消息",
+"next":"下一个；接下来的；在……旁边（next to）",
+"nice":"好的；令人愉快的；友善的",
+"night":"夜晚；晚上",
+"nina":"妮娜（人名）",
+"nine":"九",
+"no":"不；没有",
+"noise":"声音；噪声",
+"noisy":"吵闹的",
+"none":"一个也没有；全都不",
+"noodles":"面条",
+"noor":"努尔（人名）",
+"noor's":"努尔的",
+"nora":"诺拉（人名）",
+"not":"不；没有",
+"note":"便条；简短留言",
+"notebook":"笔记本",
+"notes":"音符",
+"noticed":"注意到；发现",
+"now":"现在；此刻",
+"number":"数字；号码；数量",
+"numbers":"数字；编号",
+"nurse":"护士",
+"o'clock":"……点钟（用于整点）",
+"of":"……的；……中的；表示所属、数量或内容",
+"off":"离开；脱离；关掉（与动词搭配）",
+"offer":"主动提出（做某事）；提供",
+"offered":"主动提出；提供了",
+"office":"办公室；办事处",
+"officer":"警官（文中指警察）",
+"often":"经常",
+"old":"年老的；旧的；……岁的",
+"older":"年纪更大的；更旧的",
+"oldest":"最老的；最古老的；年龄最大的",
+"olly":"奥利（人名）",
+"olly's":"奥利的",
+"omar":"奥马尔（人名）",
+"omar's":"奥马尔的",
+"on":"在……上；在（某天）；通过（某媒介）；开着",
+"once":"一次；曾经；一旦",
+"one":"一；一个；指代前面提到的人或物",
+"one's":"某人的；一个的（此处用于指代）",
+"ones":"那些人或物（代替前面提到的复数名词）",
+"onions":"洋葱",
+"online":"在线；在网上；上网（go online）",
+"only":"只；仅仅；唯一的",
+"onto":"到……上面；向……表面",
+"open":"打开；开着的；开阔的",
+"opened":"打开了；开门了；张开了",
+"opening":"开门的；营业或开放的（修饰时间）",
+"or":"或者；还是",
+"orange":"橙色（的）；橙子",
+"order":"点餐；点单",
+"ordinary":"普通的；平常的",
+"organiser's":"组织者的",
+"other":"另一个的；其他的",
+"others":"其他人；其他事物",
+"our":"我们的",
+"ours":"我们的（东西）",
+"out":"出去；在外面；从里面取出",
+"outdoor":"户外的",
+"outside":"在外面；在……外面",
+"over":"越过；在……上方；结束",
+"owl":"猫头鹰",
+"own":"自己的；拥有",
+"owned":"拥有（过去式）",
+"owner":"主人；所有者；店主",
+"pack":"一包；一副（卡片）",
+"packet":"小袋；小包",
+"packets":"小袋；小包（复数）",
+"page":"页；网页",
+"pages":"页；页面",
+"paid":"付了钱",
+"paint":"用颜料画；涂色；油漆；颜料",
+"paintbrushes":"画笔；油漆刷",
+"painted":"用颜料画了；涂过色的",
+"painting":"绘画；画作；在涂画",
+"paintings":"画作（复数）",
+"pairs":"双；对（复数）",
+"paper":"纸；纸张；报纸；纸制的",
+"parents":"父母",
+"park":"公园；停车",
+"park's":"公园的",
+"parked":"停放着的；停了车",
+"parking":"停车（parking lot：停车场）",
+"part":"部分；角色；台词；参加（take part）",
+"partner":"搭档；伙伴",
+"partners":"搭档；伙伴（复数）",
+"parts":"部分；片段；角色的台词",
+"party":"聚会；派对",
+"pass":"经过；通过；通行证（如公交乘车证）",
+"passed":"经过了",
+"past":"经过；在……之后（时间）；超过",
+"path":"小路；路线",
+"paths":"小路；路线（复数）",
+"pause":"暂停；停顿",
+"pavement":"人行道",
+"paw":"（猫狗等的）爪子",
+"pay":"付款；支付",
+"paying":"付款；支付（进行形式）",
+"pays":"付款；支付",
+"pear":"梨",
+"pen":"笔；钢笔",
+"pencil":"铅笔",
+"pencils":"铅笔（复数）",
+"people":"人们",
+"peppers":"甜椒；辣椒（不是胡椒粉）",
+"performer":"表演者",
+"person":"人；某个人",
+"phone":"电话；手机；打电话",
+"photo":"照片",
+"photos":"照片（复数）",
+"piano":"钢琴",
+"pick":"挑选；拿起或接（pick up）",
+"picked":"选了；挑了；拿起了（picked up）",
+"picnic":"野餐",
+"picture":"图画；照片；图片",
+"pictures":"图画；照片；图片（复数）",
+"piece":"一块；一片；一张；一件",
+"pieces":"块；片；张；段（复数）",
+"pile":"一堆；一叠",
+"piles":"几堆；几叠",
+"pip":"皮普（猫名）",
+"pip's":"皮普的（猫名所有格）",
+"pizza":"比萨饼",
+"pizzas":"比萨饼（复数）",
+"place":"地方；位置；名额；放置",
+"placed":"把……放在；摆放了",
+"places":"地方；位置；炉灶上的灶眼",
+"plan":"计划；方案；设计图；打算",
+"planned":"计划了；原本打算",
+"planning":"计划；筹划；设计中",
+"plant":"植物；种植",
+"planted":"种下了；栽种了",
+"plants":"植物（复数）",
+"plate":"盘子",
+"plates":"盘子（复数）",
+"play":"玩；参加比赛；演奏；播放；戏剧",
+"played":"玩了；打了比赛；演奏了；播放了",
+"player":"参加者；选手；播放器",
+"players":"玩家；参赛者",
+"playground":"操场；游乐场地",
+"playing":"玩；参赛；演奏（进行形式）",
+"plays":"玩；参加球类运动",
+"pockets":"口袋（复数）",
+"point":"一分；点；指向",
+"pointed":"指向；指出（pointed out）",
+"pointing":"指着；指向",
+"points":"分数；得分（复数）",
+"pond":"池塘",
+"pool":"游泳池；水池",
+"positions":"位置（复数）",
+"post":"邮寄；邮政（post office：邮局）",
+"postcard":"明信片",
+"pot":"锅；花盆",
+"potatoes":"土豆（复数）",
+"pots":"花盆；锅（复数）",
+"pounds":"英镑（复数）",
+"power":"电力；电量（文中指手机电量）",
+"practise":"练习",
+"prepare":"准备",
+"press":"按；按下",
+"pressed":"按下了",
+"prices":"价格（复数）",
+"print":"打印；印刷",
+"printed":"打印了；印刷或刊登了",
+"printer":"打印机",
+"prize":"奖品；奖项",
+"probably":"很可能；大概",
+"problem":"问题；难题",
+"promised":"答应了；承诺了",
+"protect":"保护",
+"prove":"证明",
+"public":"公众；大众",
+"pulled":"拉了；扯下了",
+"purple":"紫色（的）",
+"pushed":"推了；按了",
+"pushes":"推；推动",
+"pushing":"推；推动（进行形式）",
+"put":"放；把……摆在某处",
+"puts":"放；把……摆在某处",
+"putting":"放置；摆放（进行形式）",
+"question":"问题；疑问",
+"questions":"问题（复数）",
+"quicker":"更快的；更快地",
+"quickly":"很快地；迅速地",
+"quiet":"安静的；声音小的",
+"race":"竞速比赛（如赛跑、游泳赛、赛船）",
+"radio":"收音机；广播；广播电台",
+"radios":"收音机（复数）",
+"rail":"挂衣杆",
+"rain":"雨；下雨",
+"rained":"下了雨",
+"rainy":"下雨的；多雨的",
+"raised":"举起了；抬起了",
+"ran":"跑了；管理、运营（过去式）",
+"rang":"（铃）响了；摇响了（铃）",
+"reach":"到达；达到；够得到",
+"reached":"到达了；达到了；够到了",
+"read":"读；朗读；读懂（也可作过去式和过去分词）",
+"reader":"读者；朗读者",
+"readers":"读者（复数）",
+"reading":"阅读；朗读",
+"ready":"准备好的；做好了的",
+"real":"真的；真实的",
+"recorded":"录下了；录制了",
+"recording":"录音；录下的声音；录制",
+"recordings":"录音（复数）",
+"red":"红色（的）",
+"remember":"记得；想起",
+"remembered":"记得；想起来了",
+"remote":"遥控器",
+"rest":"休息；其余部分（the rest）",
+"restaurant":"餐馆",
+"result":"结果；成绩",
+"results":"结果；成绩（复数）",
+"rice":"米；米饭",
+"ride":"骑；乘坐；一段车程；搭车",
+"rider":"骑车人",
+"riders":"骑车人（复数）",
+"right":"对的；合适的；右边的；正好、就在（加强语气）",
+"ring":"使（铃）响；摇铃；（铃）响；戒指",
+"rings":"（铃）响；按门铃",
+"river":"河；河流",
+"road":"道路；马路",
+"rock":"岩石；大石头",
+"roll":"滚动；使滚动",
+"rolled":"滚动了；使……滚动",
+"rolling":"滚动着的",
+"room":"房间；室",
+"rooms":"房间（复数）",
+"rosa":"罗莎（人名）",
+"rose":"萝丝（人名）",
+"rose's":"萝丝的",
+"rough":"不平静的；波涛汹涌的（形容海面）",
+"round":"圆形的；一轮；反过来（the wrong way round：方向弄反）",
+"row":"一排（座位）",
+"ruby":"鲁比（人名）",
+"ruby's":"鲁比的",
+"rule":"规则；规定",
+"ruler":"尺子",
+"rules":"规则；规定（复数）",
+"run":"跑；一次跑步；运转；运营",
+"running":"跑步；奔跑；供跑步用的",
+"runs":"流下；运行；跑",
+"ruth":"露丝（人名）",
+"safe":"安全的",
+"said":"说了；写着（过去式）",
+"sailing":"帆船航行；驾驶帆船",
+"sal":"萨尔（人名）",
+"salt":"盐；食盐",
+"salty":"咸的",
+"sam":"萨姆（人名）",
+"sam's":"萨姆的",
+"same":"相同的；同一个",
+"sand":"沙子",
+"sandwich":"三明治",
+"sandwiches":"三明治（复数）",
+"sang":"唱了；（鸟）鸣叫了",
+"sara":"萨拉（人名）",
+"sara's":"萨拉的",
+"sat":"坐；坐下（过去式）",
+"saturday":"星期六",
+"saturdays":"星期六（复数）；每逢星期六",
+"sauce":"酱汁；调味汁",
+"save":"节省；保存；留着；救助",
+"saved":"节省了；保存了；预留了",
+"saw":"看见了；发现了",
+"say":"说；（文字）写着",
+"saying":"在说；说着",
+"says":"说；（文字）写着",
+"school":"学校",
+"schools":"学校（复数）",
+"schoolwork":"学校功课；课业",
+"science":"科学；科学课",
+"scores":"得分；比分（复数）",
+"sea":"海；海洋",
+"seats":"座位（复数）",
+"second":"第二；又一个",
+"seconds":"秒（时间单位）",
+"see":"看见；见到；看懂",
+"seeds":"种子（复数）",
+"seeing":"看见；见到（进行形式）",
+"seemed":"似乎；看起来（过去式）",
+"seen":"看见过；看过（过去分词）",
+"sees":"看见；看到",
+"sell":"卖；出售",
+"send":"送出；寄出；发送",
+"sends":"送出；寄出；发送",
+"sent":"送了；寄了；发送了",
+"separate":"分开的；分开",
+"set":"摆放；设置；布置（set up）",
+"seven":"七",
+"shadow":"影子",
+"shaking":"摇晃；抖动",
+"she":"她",
+"shoes":"鞋（复数）",
+"shook":"摇了；晃了",
+"shop":"商店；购物",
+"shopkeeper":"店主",
+"shopkeeper's":"店主的",
+"shopping":"购物；买东西",
+"shops":"商店（复数）",
+"short":"短的；短暂的；矮的",
+"shorter":"更短的；更矮的",
+"shortest":"最短的；最矮的",
+"should":"应该",
+"shoulder":"肩膀",
+"shouted":"大喊了；叫喊了",
+"shouting":"大喊；叫喊",
+"shouts":"大喊；喊叫声（按语境）",
+"show":"展示；给……看；表明；演出；节目",
+"showed":"展示了；给……看了；表明了",
+"showing":"展示；显示；给人看",
+"shows":"表明；展示；演出或节目（复数，按语境）",
+"sick":"生病的；不舒服的",
+"side":"一边；一侧；一面",
+"signing":"签名；（在书上）签名",
+"signs":"标牌；指示牌（复数）",
+"silver":"银色的；银制的",
+"simple":"简单的；容易理解的",
+"sing":"唱歌；（鸟）啼鸣",
+"singing":"唱歌；（鸟）鸣叫",
+"single":"单个的（every single：每一个，无一例外）",
+"sister":"姐姐或妹妹",
+"sister's":"姐姐或妹妹的",
+"sisters":"姐妹（复数）",
+"sit":"坐；坐下",
+"six":"六",
+"sky":"天空",
+"sleep":"睡觉；睡眠",
+"sleeps":"睡觉",
+"slept":"睡了；睡过",
+"slipped":"滑倒了；滑了一下",
+"slow":"慢的；缓慢的",
+"slowly":"慢慢地",
+"small":"小的",
+"smaller":"更小的",
+"smallest":"最小的",
+"smell":"气味；闻；闻起来",
+"smells":"闻起来；散发气味",
+"smile":"微笑；笑容",
+"smiled":"微笑了",
+"smiles":"微笑",
+"snack":"点心；零食",
+"sneeze":"喷嚏；打喷嚏",
+"sneezed":"打了喷嚏",
+"sneezing":"打喷嚏（进行形式）",
+"so":"所以；以便；如此、这么（按语境）",
+"sofa":"沙发",
+"soft":"柔软的；轻柔的",
+"softly":"轻轻地；轻声地",
+"soil":"土；土壤",
+"sold":"卖了；售出了",
+"some":"一些；某个",
+"someone":"某人；有人",
+"something":"某事；某物；某种东西",
+"somewhere":"某处；某个地方",
+"son":"儿子",
+"song":"歌曲",
+"songs":"歌曲（复数）",
+"soon":"很快；不久",
+"sorry":"对不起；感到抱歉的",
+"sound":"声音；听起来",
+"sounded":"听起来（过去式）",
+"sounds":"声音（复数）；听起来（按语境）",
+"space":"空白处；空位；空间",
+"speak":"说话；讲话",
+"speakers":"扬声器；音箱",
+"speaking":"说话；讲话",
+"special":"特别的；专门的",
+"speed":"速度",
+"spent":"花费了（时间或钱）",
+"spoke":"说了；讲话了",
+"spoon":"勺子",
+"spoons":"勺子（复数）",
+"sport":"体育运动；运动项目",
+"sports":"体育运动；运动项目（复数）",
+"spot":"地点；位置",
+"spring":"春天",
+"stage":"舞台",
+"stairs":"楼梯",
+"stamps":"邮票（复数）",
+"stand":"站；站立",
+"stands":"站；站立",
+"star":"星星；星形物",
+"stars":"星星；星形物（复数）",
+"start":"开始；起点",
+"started":"开始了；启动了",
+"starting":"开始；起始（进行形式）",
+"starts":"开始；着手做",
+"station":"车站；电台或电视台；活动分站",
+"stay":"停留；待在；保持",
+"stayed":"留下来；待在；保持（过去式）",
+"staying":"停留；待在",
+"steals":"偷；偷走",
+"step":"一步；步骤；台阶；踏",
+"stepping":"踏；踩（进行形式）",
+"steps":"步骤；步；台阶（复数）",
+"stick":"棍子；小木棒；树枝",
+"stick's":"棍子的；小木棒的",
+"sticks":"棍子；小树枝（复数）",
+"still":"仍然；还；不动的（stay still：保持不动）",
+"stole":"偷走了",
+"stone":"石头；石制的",
+"stones":"石头（复数）",
+"stood":"站着；立着（过去式）",
+"stop":"停止；阻止；停靠站；一站",
+"stopped":"停下了；停止了",
+"stopping":"停止；阻止（进行形式）",
+"stops":"停靠站（复数）；停止（动词）",
+"stories":"故事（复数）",
+"story":"故事；报道",
+"storytellers":"讲故事的人（复数）",
+"straight":"直地；直接；立即（straight away）",
+"strange":"奇怪的；陌生的",
+"strawberry":"草莓",
+"stream":"小溪；溪流",
+"street":"街道",
+"string":"细绳；线绳",
+"stronger":"更强的；更结实的",
+"students":"学生（复数）",
+"studio":"录音室；演播室",
+"study":"学习；用功",
+"subjects":"科目；学科",
+"sudden":"突然的",
+"suddenly":"突然",
+"sugar":"糖",
+"suggest":"建议；暗示；表明",
+"suggests":"暗示；表明；提出建议",
+"summer":"夏天",
+"sun":"太阳；阳光",
+"sunday":"星期日",
+"sunny":"晴朗的；阳光充足的",
+"supposed":"本来应该；原本要（be supposed to）",
+"sure":"确定的；有把握的",
+"surprised":"惊讶的；感到意外的",
+"sweets":"糖果",
+"swim":"游泳",
+"swimmers":"游泳的人；游泳选手（复数）",
+"swimming":"游泳（也可作定语，如游泳比赛）",
+"t ruck":"卡车",
+"table":"桌子",
+"tables":"桌子（复数）",
+"tablet":"平板电脑",
+"tablets":"平板电脑（复数）",
+"tag":"标签；价签",
+"take":"拿；带；乘坐；花费（时间）；拍（照）",
+"taken":"被拿走或带走；拍摄的（过去分词）",
+"takes":"拿；带；乘坐；花费（时间）",
+"taking":"拿；带；拍照；轮流（taking turns）",
+"talk":"说话；交谈",
+"talked":"说过；谈过",
+"talking":"在说话；正在谈论",
+"tall":"高的；个子高的",
+"taller":"更高的；个子更高的",
+"tank":"大水箱；水槽（文中指水族箱）",
+"tap":"轻敲；轻拍",
+"tapped":"轻敲了；轻拍了",
+"taps":"轻敲声（复数）",
+"tara":"塔拉（人名）",
+"tara's":"塔拉的",
+"tariq":"塔里克（人名）",
+"tastes":"品尝；尝一尝",
+"taught":"教过；教了",
+"tea":"茶",
+"teach":"教；教授",
+"teacher":"老师",
+"teacher's":"老师的",
+"team":"队伍；团队",
+"teeth":"牙齿（复数）",
+"tell":"告诉；告知",
+"telling":"告诉；告知",
+"tells":"告诉；讲述",
+"ten":"十",
+"ten-minute":"十分钟的",
+"tennis":"网球",
+"tent":"帐篷",
+"test":"测验；测试；试验；检验",
+"tested":"测试了；试用过",
+"tests":"测验；测试（复数）",
+"than":"比（用于比较）",
+"thank":"感谢；谢谢",
+"that":"那个；那；也可引出从句，常不单译",
+"the":"定冠词，指特定的人或物，通常不单译",
+"theatre":"剧院；剧场",
+"their":"他们的；她们的；它们的",
+"them":"他们；她们；它们（宾格）",
+"then":"然后；当时",
+"theo":"西奥（人名）",
+"theo's":"西奥的",
+"there":"那里；表示“有”（there is／are）",
+"these":"这些",
+"they":"他们；她们；它们",
+"thick":"厚的；厚实的",
+"thicker":"更厚的",
+"thin":"薄的；细的；瘦的",
+"thing":"事情；东西",
+"things":"事情；东西（复数）",
+"think":"想；认为",
+"thinking":"正在想；思考",
+"thinks":"想；认为",
+"third":"第三",
+"thirty":"三十",
+"this":"这；这个",
+"those":"那些；那些人或物",
+"though":"虽然；不过",
+"thought":"想过；以为；认为（过去式）",
+"thread":"缝纫线",
+"three":"三",
+"threw":"扔了；投了",
+"through":"穿过；经过；透过",
+"throw":"扔；投掷",
+"thursday":"星期四",
+"thursdays":"星期四（复数）；每逢星期四",
+"tia":"蒂娅（人名）",
+"tia's":"蒂娅的",
+"ticket":"票；车票；门票",
+"tickets":"票；车票；门票（复数）",
+"tied":"绑了；系了",
+"time":"时间；时候；一段时间",
+"times":"次数；次",
+"tip":"小窍门；实用建议",
+"tired":"累的；疲倦的",
+"to":"到；向；给；也用于引出动词不定式",
+"today":"今天",
+"together":"一起；共同；合在一起",
+"told":"告诉了；叮嘱了",
+"tom":"汤姆（人名）",
+"tom's":"汤姆的",
+"tomatoes":"番茄；西红柿（复数）",
+"tomorrow":"明天",
+"tonight":"今晚",
+"too":"也；太（过于）",
+"took":"拿了；带了；搭乘了；拍了（照）；花了（时间）",
+"tool":"工具",
+"tools":"工具（复数）",
+"tooth":"牙齿（单数）",
+"top":"顶部；最高的；最大的",
+"torn":"撕破的；裂开的",
+"touch":"触摸；碰",
+"touching":"触碰；碰着",
+"towards":"朝；向",
+"towel":"毛巾",
+"town":"镇；城镇",
+"town's":"镇上的；镇的",
+"toy":"玩具；玩具的",
+"toys":"玩具（复数）",
+"track":"跑道；自行车道",
+"train":"火车；列车",
+"travel":"旅行；出行",
+"travels":"旅行；传递（如信件寄送）",
+"treatment":"治疗",
+"tree":"树",
+"tree's":"树的",
+"trees":"树木；多棵树",
+"tried":"试了；尝试过；试穿过（tried on）",
+"tries":"尝试的次数；试投的次数",
+"trip":"旅行；出行；一趟",
+"truck":"卡车",
+"true":"真实的；正确的",
+"try":"尝试；试一下；一次尝试",
+"trying":"试着做；尝试中",
+"tuesday":"星期二",
+"tuesdays":"星期二（复数）；每逢星期二",
+"turn":"转动；转变；轮到的机会；开或关（turn on／off）",
+"turned":"转了；转向了；打开或关掉了（按搭配）",
+"turns":"轮次（take turns：轮流）",
+"turtle":"龟；水龟",
+"tv":"电视；电视机",
+"twelve":"十二",
+"twenty":"二十",
+"twenty-minute":"二十分钟的",
+"twice":"两次",
+"two":"二；两个；两点钟（at two）",
+"uncle":"叔叔；舅舅；伯父等男性长辈",
+"uncle's":"叔叔的；舅舅的；伯父的",
+"under":"在……下面；在……之下",
+"unlock":"开锁；打开锁着的门",
+"untidy":"不整洁的；凌乱的",
+"until":"直到……为止",
+"unusual":"不寻常的；不同寻常的",
+"up":"向上；起来；也可与动词搭配，如 pick up（拿起）",
+"us":"我们（宾格）",
+"use":"用；使用",
+"used":"用过的；使用了；过去常常（used to）",
+"useful":"有用的",
+"uses":"使用；利用",
+"using":"使用；正在用",
+"van":"厢式小货车",
+"very":"很；非常",
+"video":"视频；录像",
+"videos":"视频；录像（复数）",
+"village":"村庄",
+"violin":"小提琴",
+"visit":"参观；探访",
+"visited":"参观过；拜访了",
+"visitors":"访客；参观者（复数）",
+"visits":"参观；探访",
+"voice":"嗓音；说话声",
+"voices":"嗓音；说话声（复数）",
+"volunteering":"主动报名；自告奋勇",
+"wait":"等候；等待",
+"waited":"等了；等候了",
+"waiting":"正在等候；等候的",
+"waits":"等候；等待",
+"walk":"走路；步行；散步；徒步活动",
+"walked":"走了；步行去了",
+"walking":"步行；徒步的",
+"walks":"走路；行走",
+"wall":"墙；墙壁",
+"want":"想要；想做",
+"wanted":"想要；原本想（过去式）",
+"wants":"想要；想做",
+"warm":"温暖的；保暖的",
+"warn":"警告；提醒注意危险",
+"was":"是；在；用于过去时（也可作助动词）",
+"washing":"清洗；洗衣（washing machine：洗衣机）",
+"wasn't":"was not 的缩写：过去不是、不在或没有",
+"watch":"看；观看；手表",
+"watched":"看了；观看了",
+"watching":"正在看；观看",
+"water":"水；给……浇水",
+"watered":"给……浇了水",
+"waters":"给……浇水",
+"wave":"挥手；波浪",
+"waves":"波浪（复数）",
+"way":"路；方向；方式；去……的途中（on the way）",
+"ways":"方法；方式；路线（复数）",
+"we":"我们（主格）",
+"weaker":"更弱的；更小的（指风力等）",
+"wear":"穿着；戴着",
+"weather":"天气",
+"website":"网站",
+"wednesday":"星期三",
+"week":"星期；一周",
+"weekend":"周末",
+"welcome":"欢迎；受欢迎的",
+"well":"好；顺利；充分；也（as well）",
+"went":"去了；前往（过去式）",
+"were":"是；在；用于过去时（也可作助动词）",
+"weren't":"were not 的缩写：过去不是、不在或没有",
+"what":"什么；……的事情或东西",
+"wheel":"轮子；车轮",
+"wheels":"轮子；车轮（复数）",
+"when":"什么时候；当……时",
+"where":"哪里；在……的地方",
+"whether":"是否",
+"which":"哪一个；哪些；也可引出从句",
+"while":"在……期间；当……时；而",
+"whistle":"哨子；口哨声",
+"white":"白色（的）",
+"who":"谁；也可引出修饰人的从句",
+"whole":"全部的；整个的；整整",
+"whose":"谁的；其……的",
+"why":"为什么",
+"will":"将；会（表示将来）",
+"win":"赢；获胜",
+"wind":"风",
+"window":"窗户；车窗；橱窗",
+"windows":"窗户（复数）",
+"windowsill":"窗台",
+"windy":"有风的；风大的",
+"wings":"翅膀（复数）",
+"winner":"获胜者；赢家",
+"winner's":"获胜者的",
+"winners":"获胜者（复数）",
+"winning":"获胜；赢得比赛",
+"winter":"冬天",
+"with":"和；跟；用；带有",
+"without":"没有；不带；不做……",
+"woman":"女人；女士",
+"woman's":"那位女士的",
+"won":"赢了；获胜了",
+"won't":"will not 的缩写：将不会；不肯",
+"wondered":"想知道；琢磨",
+"woods":"树林",
+"word":"单词；字词",
+"words":"单词；话语；台词",
+"wore":"穿着；戴着（过去式）",
+"work":"工作；作业；运转；奏效",
+"worked":"工作了；运转正常；奏效了",
+"worker":"工作人员；工人",
+"worker's":"工作人员的；工人的",
+"workers":"工作人员；工人（复数）",
+"working":"工作中；运转正常的；起作用的",
+"world":"世界",
+"worrying":"担心；忧虑",
+"would":"会；将会（过去将来或假设等）",
+"wouldn't":"would not 的缩写：不会；不愿",
+"wrap":"包裹；包起来",
+"write":"写；写下",
+"writer":"写作者；本文作者；作家",
+"writer's":"本文作者的；写作者的",
+"written":"写下的；写着的（过去分词）",
+"wrote":"写了；写下了",
+"yard":"院子；庭院",
+"year":"年；一年",
+"years":"年（复数）",
+"yellow":"黄色（的）",
+"yes":"是的；对；好",
+"yesterday":"昨天",
+"yet":"还；尚（常用于否定句）",
+"you":"你；你们",
+"young":"年轻的；年幼的",
+"younger":"更年轻的；年纪更小的",
+"youngest":"最年轻的；年纪最小的",
+"yuki":"优琪（人名）",
+"zoe":"佐伊（人名）",
+"zoe's":"佐伊的"
+};
+const readingPattern=/(?<![A-Za-z])(?:[ap]\.m\.)(?![A-Za-z])|[A-Za-zÀ-ÖØ-öø-ÿ]+(?:[’'][A-Za-zÀ-ÖØ-öø-ÿ]+)*(?:-[A-Za-zÀ-ÖØ-öø-ÿ]+(?:[’'][A-Za-zÀ-ÖØ-öø-ÿ]+)*)*/gi;
+function readingTokens(input){
+  return Array.from(input.matchAll(readingPattern),m=>({text:m[0],key:m[0].normalize('NFKC').toLowerCase().replace(/’/g,"'"),start:m.index,end:m.index+m[0].length}));
+}
+function readingMeaning(key,context=''){
+  if(key==='miss')return /\bMiss\s+[A-Z]/.test(context)?'小姐、女老师（称呼）':'错过；想念';
+  const c=context.toLowerCase().replace(/’/g,"'");
+  if((key==='mobile'||key==='phone')&&/\bmobile phone\b/.test(c))return 'mobile phone：手机';
+  if((key==='police'||key==='officer')&&/\bpolice officer\b/.test(c))return 'police officer：警察';
+  if((key==='department'||key==='store')&&/\bdepartment store\b/.test(c))return 'department store：百货商店';
+  if((key==='washing'||key==='machine')&&/\bwashing machine\b/.test(c))return 'washing machine：洗衣机';
+  if(key==='save'&&/\b(show|video|file|recording)\b/.test(c))return '保存；录下来';
+  if(key==='save'&&/\b(cards|stamps)\b/.test(c))return '留存；保留';
+  if(key==='save'&&/\b(euro|money|pounds)\b/.test(c))return '省下；节省';
+  if(key==='light'&&/\b(light blue|light green|light brown|light pink)\b/.test(c))return '浅色的';
+  if(key==='light'&&/\blight (one|bag|enough)\b/.test(c))return '轻的；不重的';
+  if(key==='light'&&/\blight outside\b/.test(c))return '明亮的；天还亮着';
+  if(key==='left'&&/\b(left (shoe|arm|foot|pocket|edge|side)|on the left)\b/.test(c))return '左边；左边的';
+  if(key==='left'&&/\b(sugar|spoon|bowls|dough) left\b/.test(c))return '剩下的';
+  if(key==='match'&&/\b(match it to|match lanterns to)\b/.test(c))return '配对；使对应';
+  if(key==='court')return '球场；运动场';
+  if(key==='record'&&/\b(record (a|the|their|new|ducks)|to record|can record)\b/.test(c))return '录音；录制';
+  if(key==='light'&&/\b(light the|light a)\b/.test(c))return '点亮；点燃';
+  if(key==='right'&&/\b(right-hand|right side|on the right|turn right|right pocket)\b/.test(c))return '右边；向右';
+  if(key==='kind'&&/\bkind of\b/.test(c))return '种类；一种';
+  if(key==='watch'&&/\b(a watch|his watch|her watch)\b/.test(c))return '手表';
+  return (Object.hasOwn(READING_GLOSS,key)?READING_GLOSS[key]:'')||(Object.hasOwn(WMAP,key)?WMAP[key].zh:'');
+}
+/* 阅读查义数据与查询：结束 */
+const BOSS_TIERS={
+  easy:{label:"简单",score:30},
+  medium:{label:"中等",score:50},
+  hard:{label:"困难",score:100}
+};
+const hasBossTiers=seg=>seg>=15&&seg<SEG_COUNT;
+function bossStory(seg,tier="hard"){
+  if(!Number.isInteger(seg)||!needBoss(seg))return null;
+  if(tier==="hard")return BOSS_STORY[seg];
+  if(hasBossTiers(seg)&&(tier==="easy"||tier==="medium"))return BOSS_STORY_EXTRA[seg]?.[tier];
+  return null;
+}
+const bossTierLabel=(seg,tier)=>hasBossTiers(seg)?BOSS_TIERS[tier].label:"原篇";
+const bossTierScore=(seg,tier)=>hasBossTiers(seg)?BOSS_TIERS[tier].score:0;
+/* 手写故事的出题：5 道题全部手写，考的是有没有读懂意思。 */
+function storyPaper(st){
   const text=st.lines.map(l=>l.s).join(" ");
   if(!st.qs||!st.qs.length)return null;
   /* 只打乱选项顺序，正确答案不会永远待在同一个位置 */
   const qs=st.qs.map(o=>({q:o.q,
     opts:shuffle([{t:o.a,ok:1}].concat(o.w.map(t=>({t:t}))))}));
-  return {title:st.title,html:linkWords(text),text:text,zh:"",qs:qs,
+  return {title:st.title,lines:st.lines,text:text,zh:"",qs:qs,
           words:st.lines.filter(l=>l.w).map(l=>l.w)};
 }
-function buildBossPaper(seg){
-  const st=BOSS_STORY[seg];
-  return st?storyPaper(seg,st):null;             /* 没写故事的段就没有阅读理解 */
+function buildBossPaper(seg,tier="hard"){
+  const st=bossStory(seg,tier);
+  return st?storyPaper(st):null;
 }
-/* ---- 战斗状态 ----------------------------------------------------
-   打怪做成一个小游戏：左边小魔法师举着魔法枪，右边是怪物。
-   答对一题就开一枪，子弹飞过去打中怪物；打中 4 次怪物倒下。
-   答错怪物就往前逼近一步，走满 3 步冲到小人面前，这一场就算输。
-   所以 5 道题里最多只能错 2 道，而且要打中 4 枪才赢。 */
+/* 选档、战斗、结算共用学习页。切导航只隐藏它，新会话才换面板。 */
 let bossState=null;
-const BOSS_HITS=4;                            /* 打几枪能放倒怪物 */
-const BOSS_STEPS=3;                           /* 怪物走几步就到小人面前 */
-/* practice：已经打赢过的段，从地图上再做一遍阅读理解，不发奖励、不改通关记录 */
-function startBoss(seg,dev,practice){
-  clearTimeout(qTimer);qTimer=null;sess=null;stopSpeak();stopRead();
-  const paper=buildBossPaper(seg);
-  if(!paper){                                  /* 词不够，直接放行 */
-    if(dev||practice){toast("这一段可用例句不够，凑不出阅读文章");return;}
-    toast("暂时无法打开本单元阅读，请返回地图重试。" );goView("map");return;
+const BOSS_HITS=4;
+const BOSS_STEPS=3;
+const bossVisible=()=>$("#v-learn").classList.contains("on");
+/* practice：已通关单元的复习，不重复发首胜奖励，仍可获得难度积分。 */
+function startBoss(seg,dev,practice,returnResult){
+  if(!bossStory(seg)){toast("暂时无法打开本单元阅读，请返回地图重试。");return;}
+  resetSession();sess=null;stopRead();
+  const entry={seg,dev:!!dev,practice:!!practice};
+  if(hasBossTiers(seg)){
+    bossState={...entry,phase:"select",returnResult};
+    goView("learn");
+  }else beginBoss(entry,"hard");
+}
+function beginBoss(entry,tier){
+  const {seg,dev,practice}=entry,paper=buildBossPaper(seg,tier);
+  if(!paper){toast("暂时无法打开这篇阅读，请选择其他篇目。");return;}
+  bossState={phase:"fight",seg,dev,practice,tier,paper,idx:-1,hp:BOSS_HITS,hpMax:BOSS_HITS,
+             qMax:paper.qs.length,step:0,bi:attrOf(seg),mon:monOf(seg),busy:false,wrong:[]};
+  goView("learn");
+}
+function showBossPanel(){
+  const B=bossState;
+  if(B.mounted){if(B.phase==="fight")paintFight();return;}
+  closeWordPop();
+  B.mounted=true;
+  if(B.phase==="select")renderBossTiers(B);
+  else if(B.phase==="fight")renderBoss();
+  else renderBossResult(B);
+}
+function renderBossTiers(B){
+  $("#learnArea").innerHTML='<div class="study boss-select">'+
+    '<h2 class="title" style="justify-content:center">第 '+(B.seg+1)+' 单元 · 选择阅读难度</h2>'+
+    '<p class="tips">三档都可自由选择；答对 4 题即可通关。'+(B.dev?'调试预览不发奖。':'')+'</p>'+
+    '<div class="boss-tiers">'+Object.entries(BOSS_TIERS).map(([tier,cfg])=>{
+      const st=bossStory(B.seg,tier);
+      return '<button type="button" class="boss-tier" data-tier="'+tier+'"'+(st?'':' disabled')+'>'+
+        '<b>'+cfg.label+' · <span class="tier-score">通关奖励 '+cfg.score+' 积分</span></b>'+
+        (st?'<span lang="en">'+st.title+'</span>':'<span>篇目暂未开放</span>')+'</button>';
+    }).join("")+'</div>'+
+    '<button type="button" class="btn ghost sm" id="bossCancel">取消'+(B.returnResult?'，回结算页':'')+'</button></div>';
+  $("#learnArea").querySelectorAll(".boss-tier").forEach(b=>b.onclick=()=>{
+    if(bossState===B)beginBoss(B,b.dataset.tier);
+  });
+  $("#bossCancel").onclick=()=>{
+    if(bossState!==B)return;
+    if(!B.returnResult){quitBoss();return;}
+    bossState=B.returnResult;bossState.mounted=false;
+    showBossPanel();
+  };
+}
+function hideBossEffects(){
+  if(bossState?.phase==="fight"){
+    $("#fHero").classList.remove("fire","hit");
+    $("#fBullet").classList.remove("fly");
+    $("#fMon").classList.remove("hurt","strike","down");
+    if(bossState.hp<=0)$("#fMon").classList.add("defeated");
+    $("#fCry").classList.remove("on");
+    $("#learnArea .answer-shake")?.classList.remove("answer-shake");
   }
-  const bi=attrOf(seg);
-  bossState={seg,paper,idx:-1,hp:BOSS_HITS,hpMax:BOSS_HITS,qMax:paper.qs.length,
-             step:0,bi,mon:monOf(seg),dev:!!dev,practice:!!practice,busy:false,wrong:[]};
-  goView("learn");renderBoss();
+  $("#boxRow .shake")?.classList.remove("shake");
+  $("#boxRow .reveal")?.classList.remove("reveal");
 }
 /* 小魔法师 + 魔法枪，纯内联 SVG，不要外部图片 */
 const fighterSVG=
@@ -5390,7 +8102,8 @@ const fighterSVG=
    '<rect x="52" y="48" width="12" height="13" rx="5" fill="#FFE1C6"/>'+
   '</svg>';
 function renderBoss(){
-  const B=bossState,p=B.paper;
+  const B=bossState,answering=B.idx>=0;
+  closeWordPop();
   $("#learnArea").innerHTML=
     '<div class="fight" id="fStage">'+
       '<div class="f-ground"></div>'+
@@ -5403,21 +8116,30 @@ function renderBoss(){
         '<div class="f-hp" id="fHp"></div></div>'+
       '<div class="f-step" id="fStep"></div>'+
     '</div>'+
-    (B.practice?'<p class="tips" style="margin:6px 0 0">📖 复习模式：这一关已经打赢过，再练一遍不发奖励</p>':'')+
-    '<div class="article"><div style="font-weight:bold;font-size:19px;margin-bottom:6px">'+p.title+'</div>'+
-      p.html+'</div>'+
-    '<p class="tips" style="margin:6px 0 0">点文章里带下划线的单词，可以看中文意思</p>'+
-    '<div class="row" style="margin-top:8px">'+
-      (B.idx<0?'<button class="btn green" id="bossGo">读完了，开始答题 →</button>':'')+
-      '<button class="btn ghost sm" id="bossQuit">退出</button>'+
+    (hasBossTiers(B.seg)?'<p class="tips" style="margin:6px 0">'+bossTierLabel(B.seg,B.tier)+
+      (B.dev?' · 调试预览不发奖':' · 通关奖励 '+bossTierScore(B.seg,B.tier)+' 积分')+'</p>':'')+
+    (B.practice?'<p class="tips" style="margin:6px 0">📖 复习模式：不再发首胜奖励'+
+      (hasBossTiers(B.seg)?'，通关仍可获得本档积分':'')+'。</p>':'')+
+    '<p class="tips" style="margin:6px 0">点任意英文单词查义'+(answering?'；点「选 A/B/C/D」才会提交':'')+'</p>'+
+    '<div id="bossReading" class="boss-reading'+(answering?' is-quiz':'')+'">'+
+      '<section class="article boss-pane" id="bossPassage" aria-label="阅读原文"'+(answering?' tabindex="0"':'')+'>'+
+        renderReadingPassage(B.paper)+'</section>'+
+      (answering?'<section class="boss-question boss-pane" id="bossQWrap" aria-label="阅读题目" tabindex="0"></section>':'')+
     '</div>'+
-    '<div id="bossQWrap"></div>'+
-    '<p class="bprog" id="bossProg"></p>';
-  $("#bossQuit").onclick=quitBoss;
-  bindWordTaps();
-  if($("#bossGo"))$("#bossGo").onclick=()=>{stopRead();stopSpeak();B.idx=0;renderBoss();};
+    '<p class="bprog" id="bossProg" aria-live="polite"></p>'+
+    '<div class="row" style="margin-top:8px">'+
+      (!answering?'<button class="btn green" id="bossGo" type="button">读完了，开始答题 →</button>':'')+
+      '<button class="btn ghost sm" id="bossQuit" type="button">退出</button>'+
+    '</div>';
+  $("#bossQuit").onclick=()=>{if(bossState===B)quitBoss();};
+  if(!answering)$("#bossGo").onclick=()=>{
+    if(bossState!==B||B.idx>=0)return;
+    stopRead();stopSpeak();B.idx=0;renderBoss();
+    $("#bossReading").scrollIntoView({block:"nearest"});
+    $("#bossQTitle").focus({preventScroll:true});
+  };
   paintFight();
-  if(B.idx>=0)paintBossQ();
+  if(answering)paintBossQ();
   else $("#bossProg").textContent="先读一遍文章，再开始答题";
 }
 /* 怪物血条、逼近的步数，单独刷新，不动整个画面，动画才不会被打断 */
@@ -5438,90 +8160,139 @@ function paintFight(){
   }
 }
 function paintBossQ(){
-  const B=bossState;
-  $("#bossQWrap").innerHTML=renderBossQ();
+  const B=bossState,wrap=$("#bossQWrap");
+  closeWordPop(true);
+  const hadFocus=wrap.contains(document.activeElement);
+  wrap.innerHTML=renderBossQ();
+  wrap.scrollTop=0;
   $("#bossProg").textContent="第 "+(B.idx+1)+" / "+B.qMax+" 题 · 还要打中 "+B.hp+" 枪";
   bindBossOpts();
+  if(hadFocus&&bossVisible())$("#bossQTitle").focus({preventScroll:true});
 }
 function quitBoss(){
   const B=bossState;if(!B)return;
-  const s=B.seg,dev=B.dev;
-  bossState=null;stopSpeak();stopRead();renderMap();renderDaily();
-  if(dev){goView("map");openDevList(s);}
-  else{goView("map");toast("已退出，随时可以回来再打");}
+  const phase=B.phase;
+  bossState=null;stopSpeak();stopRead();goView("map");
+  if(B.dev)openDevList(B.seg);
+  else if(phase==="fight")toast("已退出，随时可以回来再打");
 }
-/* 点文章里的单词 → 弹出中文意思 */
-function bindWordTaps(){
-  document.querySelectorAll("#learnArea .article .wk").forEach(b=>{
-    b.onclick=e=>{e.stopPropagation();showWordPop(b.dataset.w,b);};
-  });
+/* 每段原样保留标点和空白；完整上下文只存一次，用于点词时查语境义。 */
+function escapeReadingHTML(text){
+  return String(text).replace(/[&<>"'\r\n]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;","\r":"&#13;","\n":"&#10;"})[c]);
 }
-function showWordPop(en,anchor){
-  const w=WMAP[(en||"").toLowerCase()];if(!w)return;
-  const p=$("#wkPop");
-  p.innerHTML='<div class="wk-en" lang="en">'+w.en+'</div>'+
-    (w.ph?'<div class="wk-ph" lang="en">'+w.ph+'</div>':'')+
-    '<div class="wk-zh">'+w.zh+'</div>'+
-    (S.scored[w.en]?'<div class="wk-ok">✓ 这个词你已经掌握了</div>':'')+
-    '<button class="wk-say" type="button">🔊 听一听</button>';
-  p.querySelector(".wk-say").onclick=e=>{e.stopPropagation();sayWord(w.en);};
-  p.classList.add("show");
-  sayWord(w.en);
-  if(anchor){                       /* 尽量贴着点到的那个词显示 */
-    const r=anchor.getBoundingClientRect();
-    p.style.left=Math.min(Math.max(12,r.left+r.width/2-110),window.innerWidth-232)+"px";
-    p.style.top=(r.bottom+8)+"px";
+function renderReadingField(text,mark){
+  const marked=mark?Array.from(text.matchAll(new RegExp(
+    "(^|[^\\p{L}\\p{N}])"+mark.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?=$|[^\\p{L}\\p{N}])","giu")),m=>
+      [m.index+m[1].length,m.index+m[0].length]):[];
+  let out='<span class="reading-field" lang="en" data-reading-text="'+escapeReadingHTML(text)+'">',pos=0;
+  for(const {text:word,key,start,end} of readingTokens(text)){
+    out+=escapeReadingHTML(text.slice(pos,start))+
+      '<button type="button" class="wk'+(marked.some(([a,b])=>start>=a&&end<=b)?' is-mark':'')+
+      '" data-w="'+escapeReadingHTML(key)+'" aria-haspopup="dialog" aria-controls="wkPop" aria-expanded="false">'+
+      escapeReadingHTML(word)+'</button>';
+    pos=end;
   }
+  return out+escapeReadingHTML(text.slice(pos))+'</span>';
 }
-$("#wkPop").onclick=e=>e.stopPropagation();
-document.addEventListener("click",()=>{const p=$("#wkPop");if(p)p.classList.remove("show");});
+function renderReadingPassage(st){
+  return '<h2 class="article-title">'+renderReadingField(st.title)+'</h2>'+
+    '<p class="article-text">'+st.lines.map(l=>renderReadingField(l.s,l.w)).join(' ')+'</p>';
+}
+const wordPop=$("#wkPop"),wordClose=$("#wkClose"),wordBottom=window.matchMedia("(max-width:560px)");
+let wordAnchor=null;
+function closeWordPop(restoreFocus=false){
+  if(!wordAnchor)return;
+  const anchor=wordAnchor,returnFocus=restoreFocus&&wordPop.contains(document.activeElement);
+  wordAnchor=null;
+  wordPop.classList.remove("show");
+  anchor.setAttribute("aria-expanded","false");
+  if(returnFocus&&anchor.isConnected)anchor.focus({preventScroll:true});
+}
+function placeWordPop(){
+  wordPop.style.left=wordPop.style.top="";
+  if(wordBottom.matches)return;
+  const r=wordAnchor.getBoundingClientRect(),gap=8,edge=12;
+  const {clientWidth:w,clientHeight:h}=document.documentElement;
+  const pw=wordPop.offsetWidth,ph=wordPop.offsetHeight;
+  const below=r.bottom+gap,above=r.top-gap-ph;
+  const top=below+ph<=h-edge||r.top<h-r.bottom?below:above;
+  wordPop.style.left=Math.max(edge,Math.min(r.left+(r.width-pw)/2,w-pw-edge))+"px";
+  wordPop.style.top=Math.max(edge,Math.min(top,h-ph-edge))+"px";
+}
+function showWordPop(anchor){
+  closeWordPop();
+  const context=anchor.closest(".reading-field").dataset.readingText;
+  const meaning=readingMeaning(anchor.dataset.w,context);
+  $("#wkTitle").textContent=anchor.textContent;
+  $("#wkMeaning").textContent=meaning||"暂未收录这个词的释义";
+  wordAnchor=anchor;anchor.setAttribute("aria-expanded","true");
+  wordPop.classList.add("show");
+  wordPop.scrollTop=0;
+  placeWordPop();wordClose.focus({preventScroll:true});
+}
+wordClose.onclick=()=>closeWordPop(true);
+wordPop.querySelector(".wk-say").onclick=()=>{if(wordAnchor)sayWord(wordAnchor.textContent);};
+document.addEventListener("click",e=>{
+  const word=e.target.closest("button.wk[data-w]");
+  if(word){if(word===wordAnchor)closeWordPop(true);else showWordPop(word);}
+  else if(!wordPop.contains(e.target))closeWordPop();
+});
+document.addEventListener("keydown",e=>{
+  if(wordAnchor&&e.key==="Escape"){e.preventDefault();closeWordPop(true);}
+});
+document.addEventListener("scroll",e=>{
+  if(!wordAnchor||wordBottom.matches||e.target===wordPop||!e.target.contains(wordAnchor))return;
+  const r=wordAnchor.getBoundingClientRect(),pane=wordAnchor.closest(".boss-pane, .modal-card");
+  const box=pane?.getBoundingClientRect();
+  const top=Math.max(0,box?.top??0),bottom=Math.min(window.innerHeight,box?.bottom??window.innerHeight);
+  if(r.bottom<=top||r.top>=bottom)closeWordPop(true);
+  else placeWordPop();
+},true);
+window.addEventListener("resize",()=>{if(wordAnchor)placeWordPop();});
 /* 已去掉「朗读全文」按钮，这里只留一个停止函数，
    给切页、退出、答题时统一掐掉还在响的语音用。 */
 function stopRead(){
   try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}
 }
 function renderBossQ(){
-  const q=bossState.paper.qs[bossState.idx];
-  return '<div class="bq">'+(bossState.idx+1)+'. '+q.q+'</div><div class="bopts">'+
-    q.opts.map((o,i)=>'<button class="bopt" data-i="'+i+'">'+
-      String.fromCharCode(65+i)+'. '+o.t+'</button>').join("")+'</div>';
+  const {paper,idx,qMax}=bossState,q=paper.qs[idx];
+  return '<h2 class="bq" id="bossQTitle" tabindex="-1"><span class="bq-num">第 '+(idx+1)+' / '+qMax+' 题</span>'+
+    renderReadingField(q.q)+'</h2><div class="bopts">'+
+    q.opts.map((o,i)=>'<div class="bopt">'+renderReadingField(o.t)+
+      '<button type="button" class="bopt-select" data-i="'+i+'">选 '+String.fromCharCode(65+i)+'</button></div>').join("")+'</div>';
 }
 function bindBossOpts(){
   const B=bossState,q=B.paper.qs[B.idx];
-  document.querySelectorAll("#learnArea .bopt").forEach(b=>{
+  const buttons=$("#bossQWrap").querySelectorAll(".bopt-select");
+  buttons.forEach(b=>{
     b.onclick=()=>{
-      if(B.busy)return;
+      if(bossState!==B||B.phase!=="fight"||B.busy||B.paper.qs[B.idx]!==q)return;
       B.busy=true;
+      closeWordPop();
       stopRead();stopSpeak();                  /* 一答题就把还在读的文章停掉 */
-      document.querySelectorAll("#learnArea .bopt").forEach(x=>x.onclick=null);
-      const ok=q.opts[+b.dataset.i].ok;
+      buttons.forEach(x=>x.setAttribute("aria-disabled","true"));
+      const row=b.closest(".bopt"),ok=q.opts[+b.dataset.i].ok;
       if(!B.dev)dayRec().q++;
       touchActive();
-      if(ok){b.classList.add("ok");shoot();}
+      if(ok){row.classList.add("ok");shoot();}
       else{
-        b.classList.add("no");B.step++;SFX.hurt();monsterStrike();
-        const r=document.querySelectorAll("#learnArea .bopt")[q.opts.findIndex(o=>o.ok)];
-        if(r)r.classList.add("ok");
-        /* 记错题：本场的留着打完回顾，存档里按「段号:题号」累计错的次数 */
+        row.classList.add("no","answer-shake");B.step++;SFX.hurt();monsterStrike();
+        const r=buttons[q.opts.findIndex(o=>o.ok)];
+        if(r)r.closest(".bopt").classList.add("ok");
         const pick=q.opts[+b.dataset.i].t;
         B.wrong.push({qi:B.idx,pick:pick});
         if(!B.dev){
-          const ek=B.seg+":"+B.idx,e=S.bossErr[ek]||{n:0};
+          const ek=bossErrKey(B.seg,B.tier,B.idx),e=S.bossErr[ek]||{n:0};
           e.n++;e.pick=pick;e.at=today();S.bossErr[ek]=e;
         }
         paintFight();
       }
       if(!B.dev)save();
       setTimeout(()=>{
-        B.busy=false;
-        if(bossState!==B)return;               /* 中途退出或另开一关就不再推进 */
-        if(B.step>=BOSS_STEPS){bossLose();return;}
+        if(bossState!==B||B.phase!=="fight")return;  /* 退出或换场，不推进旧题 */
         if(B.hp<=0){bossWin();return;}
-        B.idx++;
-        if(B.idx>=B.qMax){                     /* 题目答完了：够 4 枪就赢，不够就输 */
-          B.hp<=0?bossWin():bossLose();return;
-        }
-        paintBossQ();
+        if(B.step>=BOSS_STEPS||B.idx+1>=B.qMax){bossLose();return;}
+        B.idx++;B.busy=false;paintBossQ();
       },ok?1250:1700);
     };
   });
@@ -5537,15 +8308,17 @@ function shoot(){
     bl.classList.remove("fly");void bl.offsetWidth;bl.classList.add("fly");
   }
   setTimeout(()=>{
-    if(!bossState)return;
+    if(bossState!==B||B.phase!=="fight")return;
     B.hp--;paintFight();
-    if(mon){
-      mon.classList.remove("hurt");void mon.offsetWidth;
-      mon.classList.add(B.hp<=0?"down":"hurt");
-    }
-    const cry=$("#fCry");                     /* 被打中就哭一下 */
-    if(cry){cry.classList.remove("on");void cry.offsetWidth;cry.classList.add("on");}
-    if(B.hp<=0)SFX.big();
+    if(bossVisible()){
+      if(mon){
+        mon.classList.remove("hurt");void mon.offsetWidth;
+        mon.classList.add(B.hp<=0?"down":"hurt");
+      }
+      const cry=$("#fCry");
+      if(cry){cry.classList.remove("on");void cry.offsetWidth;cry.classList.add("on");}
+      if(B.hp<=0)SFX.big();
+    }else if(mon&&B.hp<=0)mon.classList.add("defeated");
     const pg=$("#bossProg");
     if(pg)pg.textContent=B.hp<=0?"怪物被打倒了！":("打中了！还要 "+B.hp+" 枪");
   },430);
@@ -5572,87 +8345,101 @@ function drawBossBox(){
   for(const g of BOSS_BOX)if((r-=g.p)<0)return g;
   return BOSS_BOX[BOSS_BOX.length-1];
 }
-/* 盲盒交互：三个盒子挑一个，开了才发奖，发完才出「收下奖励」 */
-function bindBossBox(dev,onDone){
+/* 选定盲盒就记奖；延迟只用于揭晓界面，不会向下一场发奖或播放特效。 */
+function bindBossBox(B){
   const row=$("#boxRow"),tip=$("#boxTip"),next=$("#bossNext");
-  if(!row)return;
-  let opened=false;
   row.querySelectorAll(".bbox").forEach(b=>b.onclick=()=>{
-    if(opened)return;opened=true;
+    if(bossState!==B||B.boxOpened)return;
+    B.boxOpened=true;
     const g=drawBossBox();
+    if(!B.dev){
+      if(g.kind==="spin")S.spins+=g.n;
+      else addScore(g.n);
+      save();updateSpinUI();
+    }
     row.querySelectorAll(".bbox").forEach(x=>{if(x!==b)x.classList.add("dim")});
     b.classList.add("shake");SFX.click();
     setTimeout(()=>{
+      if(bossState!==B)return;
       b.classList.remove("shake");b.classList.add("open");b.textContent=g.ic;
-      let extra="";
-      if(dev)extra='<br><span style="opacity:.6;font-size:13px">🛠️ 调试模式没有真的发奖</span>';
-      else if(g.kind==="spin"){S.spins+=g.n;save();updateSpinUI();}
-      else{addScore(g.n);save();}
-      SFX.big();confetti(26);
-      tip.innerHTML='盲盒打开是 <b style="color:#E5484D">'+g.t+'</b>！'+extra;
-      if(next)next.style.display="";
-      if(onDone)onDone(g);
+      if(bossVisible()){b.classList.add("reveal");SFX.big();confetti(26);}
+      tip.innerHTML='盲盒打开是 <b style="color:#E5484D">'+g.t+'</b>！'+
+        (B.dev?'<br><span style="opacity:.6;font-size:13px">🛠️ 调试模式没有真的发奖</span>':'');
+      next.style.display="";
     },640);
   });
 }
 function bossWin(){
-  /* 打赢的奖励全部来自盲盒，不再另外固定加分和转盘 */
   const B=bossState;
-  const boxHTML='<div class="bbox-row" id="boxRow">'+
-    [0,1,2].map(()=>'<button class="bbox">🎁</button>').join("")+
-    '</div><p class="tips" id="boxTip" style="margin:2px 0 8px">🎁 挑一个盲盒打开，看看是什么奖励！</p>';
-  stopRead();
-  if(!B.dev&&(B.practice||S.boss[B.seg]||S.migratedDone.includes(B.seg))){
-    const first=!S.boss[B.seg];
-    if(first){S.boss[B.seg]=true;grantPendingPiece(B.seg);save();checkAch();}
-    SFX.big();confetti(24);
-    $("#learnArea").innerHTML=
-      '<div class="study"><div style="font-size:78px">🎉</div>'+
-      '<h2 class="title" style="justify-content:center">'+(first?'打败 ':'又一次打败 ')+B.mon.nm+'！</h2>'+
-      '<p style="font-size:16px;font-weight:bold">'+(first?'新阅读通过，旧版已发放的奖励不会重复发放。':'复习模式不发奖励，读懂了才是真本事')+'</p>'+
-      '<div class="row"><button class="btn green" id="bossAgain">🔁 再做一遍</button>'+
-      '<button class="btn ghost sm" id="bossLater">回地图</button></div>'+
-      (bossRevBtn(B)?'<div class="row" style="margin-top:8px">'+bossRevBtn(B)+'</div>':'')+
-      '</div>';
-    $("#bossAgain").onclick=()=>startBoss(B.seg,false,true);
-    $("#bossLater").onclick=()=>{bossState=null;renderMap();renderDaily();goView("map");};
-    bindBossRev(B);
-    return;
+  if(B?.phase!=="fight")return;                 /* 先关闭结算入口，同一场只发一次 */
+  B.phase="won";B.mounted=false;stopRead();
+  B.first=!S.boss[B.seg];
+  B.migrated=S.migratedDone.includes(B.seg);
+  B.firstRewards=!B.dev&&!B.practice&&B.first&&!B.migrated;
+  B.earned=B.dev?0:bossTierScore(B.seg,B.tier);
+  let fishU0=null;
+  if(!B.dev){
+    if(B.earned)addScore(B.earned);
+    if(B.first){S.boss[B.seg]=true;fishU0=grantPendingPiece(B.seg);}
+    if(B.firstRewards)S.flags.boss=(S.flags.boss||0)+1;
+    save();
   }
-  if(B.dev){                                 /* 调试打赢：不发奖、不记通关 */
-    SFX.big();confetti(24);
-    $("#learnArea").innerHTML=
-      '<div class="study"><div style="font-size:78px">🎉</div>'+
-      '<h2 class="title" style="justify-content:center">打败 '+B.mon.nm+'！</h2>'+
-      '<p style="font-size:16px;font-weight:bold">🛠️ 调试模式：没有发奖励，也没有记通关<br>'+
-        '正式打赢会开一次盲盒'+
-        (holdsPiece(B.seg)?'<br>🧩 还会解锁徽章最后一块':'')+'</p>'+
-      boxHTML+
-      '<button class="btn green" id="bossNext" style="display:none">回单词表 →</button>'+
-      (bossRevBtn(B)?'<div class="row" style="margin-top:8px">'+bossRevBtn(B)+'</div>':'')+
-      '</div>';
-    bindBossBox(true);
-    bindBossRev(B);
-    $("#bossNext").onclick=()=>{const s=B.seg;bossState=null;goView("map");openDevList(s);};
-    return;
+  showBossPanel();
+  if(bossVisible()){
+    if(fishU0!==null)fishUnlockNotice(fishU0);
+    SFX.big();confetti(B.firstRewards?40:24);
   }
-  S.boss[B.seg]=true;
-  grantPendingPiece(B.seg);
-  S.flags.boss=(S.flags.boss||0)+1;
-  save();SFX.big();confetti(40);checkAch();
-  $("#learnArea").innerHTML=
-    '<div class="study"><div style="font-size:78px">🎉</div>'+
-    '<h2 class="title" style="justify-content:center">打败 '+B.mon.nm+'！</h2>'+
-    '<p style="font-size:17px;font-weight:bold">通关奖励是一次盲盒'+
-      (holdsPiece(B.seg)?'<br>🧩 徽章最后一块已解锁！':'')+'</p>'+
-    boxHTML+
-    '<button class="btn green" id="bossNext" style="display:none">收下奖励 →</button>'+
-    (bossRevBtn(B)?'<div class="row" style="margin-top:8px">'+bossRevBtn(B)+'</div>':'')+
-    '</div>';
-  bindBossBox(false,()=>{renderHUD&&renderHUD();});
-  $("#bossNext").onclick=()=>{bossState=null;renderBadges();renderCards();renderFishDex();renderMap();renderDaily();goView("puzzle");};
+  if(!B.dev){
+    const panel=$("#learnArea").firstElementChild;
+    if(B.first)checkAch(()=>bossState===B&&bossVisible()&&$("#learnArea").firstElementChild===panel);
+    updateSpinUI();
+  }
+}
+/* 只画结算面板，不结算，也不重播特效。取消选档回到上一场时可安全重画。 */
+function renderBossResult(B){
+  const lost=B.phase==="lost",box=!lost&&(B.dev||B.firstRewards);
+  const level=hasBossTiers(B.seg)?'<p class="tips">本场难度：'+bossTierLabel(B.seg,B.tier)+'</p>':'';
+  let message,actions;
+  if(lost){
+    message=(B.step>=BOSS_STEPS?B.mon.nm+'冲到你面前了':B.mon.nm+'还差 '+B.hp+' 枪才倒下')+
+      '<br>再读一遍文章，一定能赢！<span style="opacity:.6;font-size:13px">（不扣任何积分）</span>';
+  }else if(B.dev){
+    message='🛠️ 调试模式：没有发奖励，也没有记通关。<br>'+
+      (hasBossTiers(B.seg)?'正式通关，本档可获得 '+bossTierScore(B.seg,B.tier)+' 积分。<br>':'')+
+      '正式首胜可开一次盲盒'+(holdsPiece(B.seg)?'，并解锁徽章最后一块':'')+'。';
+  }else if(B.firstRewards){
+    message='首胜奖励：一次盲盒'+(holdsPiece(B.seg)?'<br>🧩 徽章最后一块已解锁！':'');
+  }else{
+    message=B.first&&B.migrated?'新阅读已通过，不重复发放旧版首胜奖励。':'复习已通过，不重复发放首胜奖励。';
+  }
+  if(box){
+    actions='<div class="bbox-row" id="boxRow">'+[0,1,2].map(i=>
+      '<button type="button" class="bbox" aria-label="打开第 '+(i+1)+' 个盲盒">🎁</button>').join("")+
+      '</div><p class="tips" id="boxTip" style="margin:2px 0 8px">🎁 挑一个盲盒打开，看看是什么奖励！</p>'+
+      '<button class="btn green" id="bossNext" style="display:none">'+(B.dev?'回单词表':'收下奖励')+' →</button>';
+  }else{
+    actions='<div class="row"><button class="btn green" id="bossAgain">'+(lost?'🔁 再来一次':'🔁 再做一遍')+'</button>'+
+      '<button class="btn ghost sm" id="bossLater">'+(B.dev?'回单词表':lost?'稍后再战':'回地图')+'</button></div>';
+  }
+  $("#learnArea").innerHTML='<div class="study"><div style="font-size:78px">'+(lost?'😵‍💫':'🎉')+'</div>'+
+    '<h2 class="title" style="justify-content:center">'+(lost?'这次没打过…':(B.first||B.dev?'打败 ':'又一次打败 ')+B.mon.nm+'！')+'</h2>'+
+    level+(B.earned?'<p class="boss-score">本场实得：'+B.earned+' 积分（难度奖励）</p>':'')+
+    '<p style="font-size:16px;font-weight:bold">'+message+'</p>'+actions+
+    (bossRevBtn(B)?'<div class="row" style="margin-top:8px">'+bossRevBtn(B)+'</div>':'')+'</div>';
   bindBossRev(B);
-  updateSpinUI();
+  if(box){
+    bindBossBox(B);
+    $("#bossNext").onclick=()=>{
+      if(bossState!==B||!B.boxOpened)return;
+      if(B.dev){quitBoss();return;}
+      bossState=null;renderMap();renderDaily();goView("puzzle");
+    };
+  }else{
+    $("#bossAgain").onclick=()=>{
+      if(bossState===B)startBoss(B.seg,B.dev,lost?B.practice:true,B);
+    };
+    $("#bossLater").onclick=()=>{if(bossState===B)quitBoss();};
+  }
 }
 /* 打完一场（赢或输）都能回顾这一场答错的题 */
 function bossRevBtn(B){
@@ -5660,37 +8447,25 @@ function bossRevBtn(B){
     ?'<button class="btn ghost sm" id="bossRev">📖 看看答错的 '+B.wrong.length+' 道题</button>':'';
 }
 function bindBossRev(B){
-  if($("#bossRev"))$("#bossRev").onclick=()=>openBossRev(B.seg,B.wrong);
-}
-function bossLose(){
-  const B=bossState;SFX.lose();stopRead();
-  $("#learnArea").innerHTML=
-    '<div class="study"><div style="font-size:78px">😵‍💫</div>'+
-    '<h2 class="title" style="justify-content:center">这次没打过…</h2>'+
-    '<p style="font-size:16px;font-weight:bold">'+
-      (B.step>=BOSS_STEPS?B.mon.nm+"冲到你面前了":B.mon.nm+"还差 "+B.hp+" 枪才倒下")+'<br>'+
-      '再读一遍文章，一定能赢！<span style="opacity:.6;font-size:13px">（不扣任何积分）</span></p>'+
-    '<div class="row"><button class="btn green" id="bossAgain">🔁 再来一次</button>'+
-    '<button class="btn ghost sm" id="bossLater">稍后再战</button></div>'+
-    (bossRevBtn(B)?'<div class="row" style="margin-top:8px">'+bossRevBtn(B)+'</div>':'')+
-    '</div>';
-  $("#bossAgain").onclick=()=>startBoss(B.seg,B.dev,B.practice);
-  bindBossRev(B);
-  $("#bossLater").onclick=()=>{
-    const s=B.seg,dev=B.dev;bossState=null;renderMap();renderDaily();goView("map");
-    if(dev)openDevList(s);
+  if($("#bossRev"))$("#bossRev").onclick=()=>{
+    if(bossState===B)openBossRev(B.seg,B.tier,B.wrong);
   };
 }
-/* ---- 阅读理解错题 --------------------------------------------------
-   答错的题会记进存档（键是「段号:题号」，累计错的次数、最后选错的答案、日期）。
-   两个地方能看：孩子打完一场可以点开回顾本场错题；家长面板里有一本总的错题本。
-   因为题目全是手写的，不用存题面，按段号和题号回到 BOSS_STORY 里取就行。 */
+function bossLose(){
+  const B=bossState;
+  if(B?.phase!=="fight")return;
+  B.phase="lost";B.mounted=false;stopRead();
+  if(bossVisible())SFX.lose();
+  showBossPanel();
+}
+/* 原篇保留旧键，新篇增加固定篇目 ID；两种键都保留段号前缀。 */
+const bossErrKey=(seg,tier,qi)=>seg+":"+(tier==="hard"?"":tier+":")+qi;
 const RV_STOP=new Set(("a an the and or but so because of to in on at for with from by as than then when while if is are was were be been am do does did not no yes it its this that these those he she her his they them their we us our you your i me my there here all any some one two three more most much many little few very too also still just only own same can could will would may might must shall should have has had get got go goes went come comes make makes made say says said about into out up down off over after before again what which who how why").split(" "));
 function keySentence(st,q){                 /* 文章里和正确答案最相关的一句 */
   const pick=t=>((t||"").toLowerCase().match(/[a-z']+/g)||[])
     .filter(w=>w.length>2&&!RV_STOP.has(w));
   const ans=pick(q.a),ask=pick(q.q);        /* 答案里的词最重要，题面的词只做参考 */
-  if(!ans.length)return "";
+  if(!ans.length)return null;
   let best=-1,bs=0;
   st.lines.forEach((l,i)=>{
     const ws=(l.s.toLowerCase().match(/[a-z']+/g)||[]);
@@ -5701,44 +8476,46 @@ function keySentence(st,q){                 /* 文章里和正确答案最相关
     if(sc>bs){bs=sc;best=i;}
   });
   /* 至少要有一个答案里的词对上，否则宁可不显示，免得指错句子 */
-  return bs>=3?st.lines[best].s:"";
+  return bs>=3?st.lines[best]:null;
 }
-function rvCard(seg,qi,pick,extra){         /* 一道错题的卡片 */
-  const st=BOSS_STORY[seg];if(!st||!st.qs[qi])return "";
-  const q=st.qs[qi],ks=keySentence(st,q);
+function rvCard(seg,tier,qi,pick,extra){
+  const st=bossStory(seg,tier),q=st?.qs[qi];if(!q)return "";
+  const evidence=tier==="hard"?[keySentence(st,q)]:(q.e||[]).map(i=>st.lines[i]);
+  const lines=evidence.filter(Boolean).map(l=>renderReadingField(l.s,l.w)).join('<br>');
   return '<div class="rv">'+
-    '<div class="rv-h">第 '+(seg+1)+' 段 · 第 '+(qi+1)+' 题'+(extra||"")+'</div>'+
-    '<div class="rv-q" lang="en">'+q.q+'</div>'+
-    (pick?'<div class="rv-no" lang="en">✗ 选了 '+pick+'</div>':'')+
-    '<div class="rv-ok" lang="en">✓ '+q.a+'</div>'+
-    (ks?'<div class="rv-k">文章里这句最有关系：<br><span lang="en">'+linkWords(ks)+'</span></div>':'')+
+    '<div class="rv-h">第 '+(seg+1)+' 段 · '+bossTierLabel(seg,tier)+' · 第 '+(qi+1)+' 题'+escapeReadingHTML(extra||"")+'</div>'+
+    '<div class="rv-q">'+renderReadingField(q.q)+'</div>'+
+    (pick?'<div class="rv-no">✗ '+(q.w.includes(pick)?'选了 ':'当时所选 ')+renderReadingField(pick)+'</div>':'')+
+    '<div class="rv-ok">✓ '+renderReadingField(q.a)+'</div>'+
+    (lines?'<div class="rv-k">'+(tier==="hard"?'文章里这句最有关系：':'原文线索：')+'<br>'+lines+'</div>':'')+
   '</div>';
 }
-function rvBind(){                          /* 弹窗里的单词也能点开看意思 */
-  $("#revBody").querySelectorAll(".wk").forEach(b=>{
-    b.onclick=e=>{e.stopPropagation();showWordPop(b.dataset.w,b);};
-  });
+function showBossReview(){
+  $("#revModal").classList.add("show");
+  $("#revModal .modal-card").scrollTop=0;
 }
 /* 孩子端：打完一场，回顾这一场答错的题 */
-function openBossRev(seg,wrong){
-  const st=BOSS_STORY[seg];if(!st)return;
-  $("#revTitle").textContent="📖 这一场答错的题";
+function openBossRev(seg,tier,wrong){
+  const st=bossStory(seg,tier);if(!st)return;
+  closeWordPop();
+  $("#revTitle").textContent="📖 这一场答错的题"+(hasBossTiers(seg)?" · "+bossTierLabel(seg,tier):"");
   $("#revBody").innerHTML=
-    wrong.map(it=>rvCard(seg,it.qi,it.pick)).join("")+
+    wrong.map(it=>rvCard(seg,tier,it.qi,it.pick)).join("")+
     '<p class="tips" style="text-align:left;margin:10px 0 4px">下面是整篇文章，带着上面的题再读一遍，就知道答案是从哪里来的。</p>'+
-    '<div class="article" lang="en">'+linkWords(st.lines.map(l=>l.s).join(" "))+'</div>';
-  rvBind();
-  $("#revModal").classList.add("show");
+    '<div class="article">'+renderReadingPassage(st)+'</div>';
+  showBossReview();
 }
 /* 家长端：所有段落累计下来的阅读理解错题本 */
 function bossErrList(){
-  return Object.keys(S.bossErr).map(k=>{
-    const p=k.split(":");
-    return Object.assign({seg:+p[0],qi:+p[1]},S.bossErr[k]);
-  }).filter(o=>BOSS_STORY[o.seg]&&BOSS_STORY[o.seg].qs[o.qi])
-    .sort((a,b)=>(b.n-a.n)||(a.seg-b.seg)||(a.qi-b.qi));
+  return Object.entries(S.bossErr).flatMap(([k,record])=>{
+    const m=/^(\d+):(?:(easy|medium):)?(\d+)$/.exec(k);
+    if(!m)return [];
+    const seg=+m[1],tier=m[2]||"hard",qi=+m[3];
+    return bossStory(seg,tier)?.qs[qi]?[{...record,seg,tier,qi}]:[];
+  }).sort((a,b)=>(b.n-a.n)||(a.seg-b.seg)||(a.qi-b.qi));
 }
 function openBossErrBook(){
+  closeWordPop();
   const list=bossErrList();
   const times=list.reduce((a,o)=>a+o.n,0);
   const segs=[...new Set(list.map(o=>o.seg))].length;
@@ -5750,31 +8527,28 @@ function openBossErrBook(){
       '<div><b>'+times+'</b>累计错次</div>'+
       '<div><b>'+segs+'</b>涉及段数</div></div>'+
     (list.length
-      ? list.map(o=>rvCard(o.seg,o.qi,o.pick,' · 错 '+o.n+' 次 · 最后 '+(o.at||"—"))).join("")
+      ? list.map(o=>rvCard(o.seg,o.tier,o.qi,o.pick,' · 错 '+o.n+' 次 · 最后 '+(o.at||"—"))).join("")
       : '<p class="tips">还没有阅读理解错题，全部一次答对 🎉</p>')+
     (pre.length?'<p class="tips" style="text-align:left">第 '+pre.slice().sort((a,b)=>a-b).map(s=>s+1).join('、')+
       ' 段没有错题记录：可能是在这个功能上线之前就打过了，也可能是在家长模式里直接标记过关的。</p>':'')+
     (list.length?'<div class="row" style="margin-top:8px">'+
       '<button class="btn sm ghost" id="revClear">清空这本错题本</button></div>':'');
-  rvBind();
   if($("#revClear"))$("#revClear").onclick=()=>{
     if(!confirm("清空阅读理解错题本？孩子的通关记录和积分都不会动。"))return;
     S.bossErr={};S.bossPre=Object.keys(S.boss).map(Number).sort((a,b)=>a-b);
     save();openBossErrBook();toast("错题本已清空");
   };
-  $("#revModal").classList.add("show");
+  showBossReview();
 }
-/* 徽章最后一块：打赢才发 */
+/* 徽章最后一块：打赢才发，调用方同积分、通关等记录一起保存。 */
 function grantPendingPiece(seg){
-  if(S.boss[seg]&&studiedSeg(seg)&&holdsPiece(seg)){
-    const fishU0=fishUnlockedN(S.pieces.length);
-    if(!S.pieces.includes(seg))S.pieces.push(seg);
-    if(S.pendBoss===seg)S.pendBoss=null;
-    const bi=attrOf(seg);
-    if(badgeDone(bi)&&!S.cardDate[bi])S.cardDate[bi]=today();
-    save();
-    fishUnlockNotice(fishU0);
-  }
+  if(!S.boss[seg]||!studiedSeg(seg)||!holdsPiece(seg))return null;
+  const fishU0=fishUnlockedN(S.pieces.length);
+  if(!S.pieces.includes(seg))S.pieces.push(seg);
+  if(S.pendBoss===seg)S.pendBoss=null;
+  const bi=attrOf(seg);
+  if(badgeDone(bi)&&!S.cardDate[bi])S.cardDate[bi]=today();
+  return fishU0;
 }
 /* ===========================================================
    12. 结算：星级 + 转盘 + BOSS 衔接
@@ -6279,7 +9053,7 @@ const ACHS=[
  {id:"shop",  ic:"🛒",nm:"第一次购物",ds:"在商店买第一件东西",  f:()=>S.owned.length>=1},
  {id:"rich",  ic:"💰",nm:"小富翁",    ds:"家庭积分累计 1000",  f:()=>S.family>=1000}
 ];
-function checkAch(){
+function checkAch(showEffect=()=>true){
   let got=null;
   ACHS.forEach(a=>{
     if(!S.ach.includes(a.id)){
@@ -6287,9 +9061,14 @@ function checkAch(){
       if(ok){S.ach.push(a.id);addScore(10);got=a;}
     }
   });
-  if(got){save();SFX.big();confetti(16);
-    setTimeout(()=>toast("🏆 成就达成：「"+got.nm+"」 +10 分"),300);
-    if($("#achBox"))renderAch();}
+  if(got){
+    save();
+    if(showEffect()){
+      SFX.big();confetti(16);
+      setTimeout(()=>{if(showEffect())toast("🏆 成就达成：「"+got.nm+"」 +10 分");},300);
+    }
+    if($("#achBox"))renderAch();
+  }
 }
 function renderAch(){
   $("#achCnt").textContent="（"+S.ach.length+" / "+ACHS.length+"）";
@@ -7110,12 +9889,16 @@ function resetAllWords(wipeRewards){
    挑任意一个词单独看讲解、单独做测试，或者只进这一段的阅读理解。
    这些会话都带 dev 标记：不计分、不写掌握记录、不动进度、不扣币。 */
 function openDevList(seg){
-  const ws=segWords(seg);
+  const ws=segWords(seg),st=bossStory(seg),tiers=hasBossTiers(seg);
+  const reading=tiers?Object.keys(BOSS_TIERS).map(tier=>{
+    const story=bossStory(seg,tier);
+    return bossTierLabel(seg,tier)+(story?" "+story.lines.length+" 句":"（暂无）");
+  }).join(" / "):(st?st.lines.length+" 句":"");
   $("#devSegNum").textContent=seg+1;
   $("#devSegTip").textContent=segTopic(seg)+" · 共 "+ws.length+" 词 · "+
-    (BOSS_STORY[seg]
-      ?("阅读理解 Lv."+bossLevel(seg)+"，"+BOSS_STORY[seg].lines.length+" 句")
-      :"这一段没有阅读理解");
+    (st?"阅读理解 Lv."+bossLevel(seg)+"，"+reading:"这一段没有阅读理解");
+  $("#devBoss").textContent=tiers?"⚔️ 选择阅读难度（调试）":"⚔️ 只进阅读理解";
+  $("#devBoss").disabled=!st;
   $("#devWords").innerHTML=ws.map(w=>
     '<div class="dw"><span class="en" lang="en">'+w.en+'</span>'+
     '<span class="zh">'+w.zh+'</span>'+
@@ -7127,7 +9910,6 @@ function openDevList(seg){
     devOneWord(seg,b.dataset.dw,b.dataset.m);
   });
   $("#devBoss").onclick=()=>{
-    if(!buildBossPaper(seg)){toast("这一段没有阅读理解（只有守关怪的段落才有）");return;}
     $("#devModal").classList.remove("show");startBoss(seg,true);
   };
   $("#devAll").onclick=()=>{
@@ -7173,7 +9955,7 @@ $("#dayLogBtn").onclick=()=>{SFX.click();openDayLog();};
 $("#logClose").onclick=()=>$("#logModal").classList.remove("show");
 /* 家长面板 → 阅读理解错题本（二级页面，和孩子端回顾共用弹窗） */
 $("#bossErrBtn").onclick=()=>{SFX.click();openBossErrBook();};
-$("#revClose").onclick=()=>$("#revModal").classList.remove("show");
+$("#revClose").onclick=()=>{closeWordPop();$("#revModal").classList.remove("show");};
 $("#logRange").querySelectorAll("button").forEach(b=>b.onclick=()=>{
   logAll=+b.dataset.lg===0;SFX.click();renderDayLog();
 });
