@@ -6,8 +6,8 @@
 <!-- 不发送来源信息：中文语音服务会拒绝带来源的请求，去掉后中文才能正常发声；
      实测英文单词通道不受影响，反而更快。 -->
 <meta name="referrer" content="no-referrer">
-<title>魔法单词学院 · v2.9.0</title>
-<meta name="app-version" content="2.9.0">
+<title>魔法单词学院 · v2.10.1</title>
+<meta name="app-version" content="2.10.1">
 <!-- 空 favicon：不声明的话浏览器会自己去请求 /favicon.ico，控制台每次都报一条 404 -->
 <link rel="icon" href="data:,">
 <script data-goatcounter="https://afliek.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -1014,6 +1014,20 @@ body:has(#v-learn.on) .chip.x2{animation:none}
 /* 家长模式里的回退入口用的是链接，补上按钮外观 */
 a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 body.t-night .release-footer,body.t-night .release-footer a{color:#F1EAFB}
+/* 开机复习在独立模态层内，短屏可纵向滚动。 */
+#openingReview{width:min(540px,calc(100% - 24px));max-height:calc(100% - 24px);
+  max-height:calc(100dvh - 24px);padding:clamp(16px,4vw,28px);border:2px solid var(--line);
+  border-radius:24px;background:var(--paper);color:var(--deep);box-shadow:0 16px 56px #21183948;overscroll-behavior:contain}
+#openingReview::backdrop{background:#211839aa}
+#openingReview .quiz{min-height:0;gap:12px}
+#openingReviewTitle{margin:0;font-size:clamp(22px,5vw,28px)}
+#openingReview .word-big{font-size:clamp(30px,9vw,48px);line-height:1.18;overflow-wrap:anywhere;max-width:100%;margin:4px 0}
+#openingReview .opts{grid-template-columns:repeat(2,minmax(0,1fr))}
+#openingReview .opt{font-size:clamp(14px,4.5vw,20px);min-height:48px;padding:10px 6px}
+#openingReview .opt:disabled{cursor:default}
+#openingReviewFeedback{margin:0;font-size:15px;font-weight:bold;overflow-wrap:anywhere}
+#openingReviewFeedback:empty{display:none}
+#openingReviewNext:not([hidden]){width:100%}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
@@ -1044,6 +1058,18 @@ body.t-night .release-footer,body.t-night .release-footer a{color:#F1EAFB}
     <button class="btn" id="spStart">开始冒险</button>
   </div>
 </div>
+
+<dialog id="openingReview" aria-labelledby="openingReviewTitle" closedby="none">
+  <div class="quiz">
+    <h2 id="openingReviewTitle">开机复习</h2>
+    <div class="qtype warm" id="openingReviewProgress"></div>
+    <p class="word-big" id="openingReviewWord" lang="en" tabindex="-1"></p>
+    <button class="btn sm ghost" id="openingReviewSpeak" type="button">再听一次</button>
+    <div class="opts" id="openingReviewOptions" role="group" aria-label="选择英文单词的中文意思"></div>
+    <p id="openingReviewFeedback" role="status"></p>
+    <button class="btn sm green" id="openingReviewNext" type="button" hidden></button>
+  </div>
+</dialog>
 
 <div class="hud">
   <div class="hud-row">
@@ -1293,6 +1319,8 @@ body.t-night .release-footer,body.t-night .release-footer a{color:#F1EAFB}
         <div class="pa-t">🧾 版本与回退 · <span data-app-version></span></div>
         <button class="btn sm ghost" id="verToggle" style="width:100%">📜 查看各版本详细记录 ▾</button>
         <div id="verBody" style="display:none;margin-top:6px">
+        <p class="tips" style="text-align:left;margin:0 0 6px"><b>v2.10.1</b>：开机复习每道题自动朗读英文单词，可点击「再听一次」重播。</p>
+        <p class="tips" style="text-align:left;margin:0 0 6px"><b>v2.10.0</b>：每次开始冒险先做最多 10 道已学词的英译中复习，优先复习最近完成单元的错词，再复习历史错词。答完即可进地图，不影响奖励和学习断点。</p>
         <p class="tips" style="text-align:left;margin:0 0 6px"><b>v2.9.0</b>：预读时原文全宽；答题时左文右题，手机也保持双栏，两栏可分别滚动。阅读和错题回顾中的英文单词可离线查义，查词不算作答。第 16–35 单元简单档进一步简化；原有考点、错题记录和通关奖励保留。</p>
         <p class="tips" style="text-align:left;margin:0 0 6px"><b>v2.8.1</b>：重写第 16–35 单元简单与中等档的正文、题干和选项。简单档以日常词和基本句型为主；中等档使用常见连接词、比较句和跨句线索。困难档、原题考点、题序和通关奖励不变。</p>
         <p class="tips" style="text-align:left;margin:0 0 6px"><b>v2.8.0</b>：第 16–35 单元的阅读可自由选择简单、中等或困难；新增简单和中等篇，原篇和原题保留为困难。每次正式通过分别得 30、50、100 积分，再练也会发本档积分，不重复发首胜盲盒或拼图。第 1–15 单元的阅读及词测转盘规则不变。家长错题本按篇目显示难度，旧错题无需迁移。</p>
@@ -3196,6 +3224,7 @@ const S_DEF={v:5,family:0,coins:0,pieces:[],stars:{},spins:0,x2:0,curSeg:0,score
   bossErr:{},      /* 原篇键 "段号:题号"，新篇键 "段号:篇目ID:题号"，值 {n,pick,at} */
   bossPre:null,    /* 开始记错题之前就已经打赢的段号，用来在错题本里做占位说明 */
   resume:null,     /* 没做完就退出的那一段的断点，下次进来接着做 */
+  openingReview:{completed:[],seen:[]}, /* 从最早到最近：正式完成的单元、开机复习过的词 */
   flags:{}};       /* 杂项标记，用于成就判定 */
 let S=load();
 /* 从 v1.23.0 起记阅读理解错题。升级之前打赢的那些段没有明细，先记一份名单，
@@ -3204,6 +3233,7 @@ if(S.bossPre==null)S.bossPre=Object.keys(S.boss).map(Number).sort((a,b)=>a-b);
 function normalizeSave(o){
   if(!o||![3,4,5].includes(o.v))throw new Error("不支持的存档版本");
   const n=Object.assign(JSON.parse(JSON.stringify(S_DEF)),o,{v:5});
+  n.openingReview=normalizeOpeningReview(o.v===5?o.openingReview:null);
   if(o.v===5)return n;
   const keepMap=(map,key)=>Object.fromEntries(Object.entries(map||{}).filter(([k])=>key(k)));
   const before15=k=>Number.isInteger(+k)&&+k>=0&&+k<15;
@@ -3513,6 +3543,119 @@ function dueWords(){
     .sort((a,b)=>S.srs[a.en].due<S.srs[b.en].due?-1:1);
 }
 function dueCount(){return dueWords().length;}
+/* 开机复习数据与选词：开始 */
+function normalizeOpeningReview(raw){
+  const words=new Set(WORDS.map(w=>w.en));
+  const recent=(list,valid)=>Array.isArray(list)?[...new Set(list.filter(valid).reverse())].reverse():[];
+  return {completed:recent(raw?.completed,i=>Number.isInteger(i)&&i>=0&&i<SEG_COUNT),
+    seen:recent(raw?.seen,en=>words.has(en))};
+}
+function appendReviewOrder(order,items){
+  const added=new Set(items);
+  return [...order.filter(item=>!added.has(item)),...added];
+}
+function openingReviewLearned(state){
+  const migrated=new Set(state.migratedDone.filter(i=>Number.isInteger(i)&&i>=0&&i<SEG_COUNT)
+    .flatMap(i=>segWords(i).map(w=>w.en)));
+  return WORDS.filter(w=>state.scored[w.en]||migrated.has(w.en));
+}
+function openingReviewErrorCount(state,en){
+  return Math.max(0,Number(state.errors[en])||0);
+}
+function selectOpeningReview(state,learned=openingReviewLearned(state)){
+  const {completed,seen}=state.openingReview;
+  const last=completed[completed.length-1];
+  const recent=new Set(last===undefined?[]:segWords(last).map(w=>w.en));
+  const rank=new Map(seen.map((en,i)=>[en,i]));
+  const oldest=(a,b)=>(rank.get(a.en)??-1)-(rank.get(b.en)??-1);
+  const errors=w=>openingReviewErrorCount(state,w.en);
+  const groups=[[],[],[]],picked=[];
+  for(const w of learned)groups[errors(w)?(recent.has(w.en)?0:1):2].push(w);
+  for(const group of groups){
+    const room=10-picked.length;
+    if(!room)break;
+    group.sort((a,b)=>errors(b)-errors(a)||oldest(a,b));
+    if(group.length<=room){picked.push(...group);continue;}
+    const priority=group.slice(0,room-1);
+    const rotation=group.slice(room-1).reduce((old,w)=>oldest(w,old)<0?w:old);
+    picked.push(...priority,rotation);
+  }
+  return picked;
+}
+function openingReviewSenses(zh){
+  return zh.normalize('NFKC').split(/[;、,/]/).map(s=>s.replace(/[\s\p{P}]/gu,'')).filter(Boolean);
+}
+function openingReviewChoices(word,learned){
+  const options=[{text:word.zh,correct:true}],senses=openingReviewSenses(word.zh);
+  /* 整条译文或拆开的义项重叠时，不把它们排在同一道题里。 */
+  const overlaps=(a,b)=>a===b||(Math.min(a.length,b.length)>1&&(a.includes(b)||b.includes(a)));
+  for(const pool of [learned,WORDS]){
+    for(const other of shuffle(pool.slice())){
+      const meanings=openingReviewSenses(other.zh);
+      if(other.en===word.en||!meanings.length||meanings.some(a=>senses.some(b=>overlaps(a,b))))continue;
+      options.push({text:other.zh,correct:false});senses.push(...meanings);
+      if(options.length===4)return shuffle(options);
+    }
+  }
+  return shuffle(options);
+}
+/* 开机复习数据与选词：结束 */
+function startOpeningReview(onDone){
+  const learned=openingReviewLearned(S),words=selectOpeningReview(S,learned);
+  if(!words.length){onDone();return;}
+  const questions=words.map(word=>({word,choices:openingReviewChoices(word,learned)}));
+  const dialog=$("#openingReview"),progress=$("#openingReviewProgress"),prompt=$("#openingReviewWord");
+  const options=$("#openingReviewOptions"),feedback=$("#openingReviewFeedback"),next=$("#openingReviewNext");
+  let index=0,answered=false;
+  const wrong=[];
+  const readCurrentWord=()=>{stopSpeak();sayWord(questions[index].word.en);};
+  $("#openingReviewSpeak").onclick=readCurrentWord;
+  dialog.addEventListener("cancel",e=>e.preventDefault());
+  dialog.addEventListener("keydown",e=>{
+    if(e.repeat&&(e.key==="Enter"||e.key===" "))e.preventDefault();
+  });
+  const renderQuestion=()=>{
+    const {word,choices}=questions[index];
+    answered=false;
+    progress.textContent="第 "+(index+1)+" 题 / 共 "+questions.length+" 题 · 英文选中文";
+    prompt.textContent=word.en;
+    feedback.textContent="";
+    next.hidden=true;next.disabled=true;
+    const buttons=choices.map(choice=>{
+      const button=document.createElement("button");
+      button.type="button";button.className="opt";button.textContent=choice.text;
+      button.onclick=e=>{
+        if(answered||e.detail>1)return;
+        answered=true;
+        if(!choice.correct){wrong.push(word.en);button.classList.add("no");}
+        buttons[choices.findIndex(o=>o.correct)].classList.add("ok");
+        buttons.forEach(opt=>opt.disabled=true);
+        feedback.textContent=(choice.correct?"答对了！":"这次选错啦。")+" 正确意思："+word.zh;
+        next.textContent=index+1===questions.length?"进入冒险":"下一题";
+        next.hidden=false;next.disabled=false;next.focus();
+      };
+      return button;
+    });
+    options.replaceChildren(...buttons);
+    dialog.scrollTop=0;
+    if(dialog.open)prompt.focus({preventScroll:true});
+  };
+  next.onclick=e=>{
+    if(!answered||e.detail>1)return;
+    answered=false;
+    if(++index<questions.length){renderQuestion();readCurrentWord();return;}
+    stopSpeak();
+    for(const en of wrong)S.errors[en]=openingReviewErrorCount(S,en)+1;
+    S.openingReview.seen=appendReviewOrder(S.openingReview.seen,words.map(w=>w.en));
+    save();
+    dialog.close();
+    onDone();
+  };
+  renderQuestion();
+  dialog.showModal();
+  prompt.focus({preventScroll:true});
+  readCurrentWord();
+}
 /* 每段热身：优先到期词，不足则补最久没复习的 */
 function reviewPick(seg,n){
   const cur=segWords(seg).map(w=>w.en);
@@ -8610,6 +8753,7 @@ function finishSegment(){
   let boss=false;
   const fishU0=fishUnlockedN(S.pieces.length);   /* 先存一份，下面可能会 push */
   if(!sess.custom){
+    S.openingReview.completed=appendReviewOrder(S.openingReview.completed,[sess.seg]);
     S.resume=null;                            // 这一段做完了，断点清掉
     for(const w of segWords(sess.seg)){delete S.migratedProg[w.en];delete S.migratedEarned[w.en];}
     if(holdsPiece(sess.seg)){                 // 徽章最后一块先扣着，打赢 BOSS 才发
@@ -9862,7 +10006,10 @@ function passSeg(i){
 }
 /* 清掉某一段的成绩 */
 function resetSeg(i){
-  segWords(i).forEach(w=>{delete S.scored[w.en];delete S.errors[w.en];delete S.srs[w.en];delete S.migratedProg[w.en];delete S.migratedEarned[w.en];});
+  const ws=segWords(i),removed=new Set(ws.map(w=>w.en));
+  ws.forEach(w=>{delete S.scored[w.en];delete S.errors[w.en];delete S.srs[w.en];delete S.migratedProg[w.en];delete S.migratedEarned[w.en];});
+  S.openingReview.completed=S.openingReview.completed.filter(seg=>seg!==i);
+  S.openingReview.seen=S.openingReview.seen.filter(en=>!removed.has(en));
   S.migratedDone=S.migratedDone.filter(p=>p!==i);
   if(S.resume?.seg===i)S.resume=null;
   S.pieces=S.pieces.filter(p=>+p!==i);
@@ -9878,6 +10025,7 @@ function resetSeg(i){
 /* 清掉全部背诵进度 */
 function resetAllWords(wipeRewards){
   S.scored={};S.errors={};S.srs={};S.pieces=[];S.stars={};S.boss={};S.cardDate={};
+  S.openingReview={completed:[],seen:[]};
   S.legacy=null;S.migratedDone=[];S.migratedProg={};S.migratedEarned={};
   S.curSeg=0;S.pendBoss=null;S.days={};S.flags={};S.ach=[];
   S.bossErr={};S.bossPre=[];S.resume=null;
@@ -11265,24 +11413,30 @@ window.makeEggyBase=function(T){
   };
 
   /* ---------- 退出开机界面 ---------- */
+  const lockedBehindSplash=[...document.body.children].filter(el=>el!==splash&&el.id!=="openingReview"&&el.tagName!=="SCRIPT"&&!el.inert);
+  lockedBehindSplash.forEach(el=>{el.inert=true;});
   function leave(){
     if(!alive)return;alive=false;
     const start=$s("#spStart");
     start.classList.add("entering");
     start.setAttribute("aria-busy","true");
-    start.setAttribute("aria-disabled","true");
+    start.disabled=true;
     offKick();
     /* 刚打开就点开始的话，音乐可能才被浏览器放行，这时快速收掉，别留一声怪响 */
     BGM.stop(Date.now()-bgmT0>2500?1.4:.25);
-    /* 先展示点击确认，再退场；语音解锁仍在本次点击中同步执行。 */
-    setTimeout(()=>{
-      splash.classList.add("hide");
-      document.body.style.overflow="";
-    },200);
     /* 借这次用户点击解锁语音（浏览器要求先有交互） */
     try{window.speechSynthesis&&speechSynthesis.speak(new SpeechSynthesisUtterance(" "));}catch(e){}
     try{typeof beep==="function"&&beep(1180);setTimeout(()=>beep(1480),140);}catch(e){}
     try{typeof confetti==="function"&&confetti(22);}catch(e){}
+    setTimeout(()=>{
+      startOpeningReview(()=>{
+        lockedBehindSplash.forEach(el=>{el.inert=false;});
+        document.body.style.overflow="";
+        $s('.nav button[data-v="map"]').focus({preventScroll:true});
+      });
+      splash.inert=true;
+      splash.classList.add("hide");
+    },200);
     setTimeout(()=>{
       cancelAnimationFrame(raf);
       if(renderer){renderer.dispose&&renderer.dispose();}
