@@ -137,28 +137,40 @@
   .col-date { min-width: 96px; }
   .col-name strong { color: #f1f5f9; font-size: 14px; }
 
-  .row-tools { width: 34px; min-width: 34px; text-align: center; }
-  .del-row {
+  .row-tools { width: 40px; min-width: 40px; text-align: center; }
+  .row-tools .td-tools { display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .mv-row, .del-row {
     opacity: 0;
-    background: none; border: none; color: #f87171;
-    cursor: pointer; font-size: 15px; line-height: 1; padding: 4px;
+    background: none; border: none;
+    cursor: pointer; font-size: 12px; line-height: 1; padding: 3px 4px;
     transition: opacity .15s;
   }
-  tr:hover .del-row { opacity: .75; }
+  .mv-row { color: var(--text-muted, #94a3b8); font-size: 13px; }
+  .mv-row:disabled { opacity: 0 !important; cursor: default; }
+  .del-row { color: #f87171; font-size: 15px; }
+  tr:hover .mv-row, tr:hover .del-row { opacity: .75; }
+  .mv-row:hover { opacity: 1; color: #e2e8f0; }
   .del-row:hover { opacity: 1; }
 
   thead th { position: sticky; }
-  .th-title { display: inline-block; padding-right: 14px; min-height: 1.7em; }
-  .del-col {
+  .th-title { display: inline-block; padding-right: 58px; min-height: 1.7em; }
+  .th-tools {
     position: absolute; top: 50%; right: 3px;
     transform: translateY(-50%);
+    display: flex; align-items: center; gap: 0;
     opacity: 0;
-    background: none; border: none; color: #f87171;
-    cursor: pointer; font-size: 14px; line-height: 1; padding: 3px 4px;
     transition: opacity .15s;
   }
-  thead th:hover .del-col { opacity: .75; }
-  .del-col:hover { opacity: 1; color: #ef4444; }
+  thead th:hover .th-tools { opacity: 1; }
+  .mv-col, .del-col {
+    background: none; border: none;
+    cursor: pointer; font-size: 13px; line-height: 1; padding: 3px 4px;
+  }
+  .mv-col { color: var(--text-muted, #94a3b8); }
+  .mv-col:hover { color: #e2e8f0; }
+  .del-col { color: #f87171; font-size: 14px; }
+  .del-col:hover { color: #ef4444; }
+  .mv-col:disabled { opacity: .2; cursor: default; }
 
   .add-row-bar {
     display: flex; align-items: center; gap: 8px;
@@ -219,7 +231,7 @@
   </div>
 
   <div class="footnote">
-    <b>用法：</b>点任意单元格直接输入，多行内容用回车换行；表头也能改，改成你习惯的字段名。删除整行把鼠标移到行尾点 ×；删除整列把鼠标移到表头上，点右侧出现的 ×（列内所有数据会一并删除）。<br>
+    <b>用法：</b>点任意单元格直接输入，多行内容用回车换行；表头也能改，改成你习惯的字段名。删除整行把鼠标移到行尾点 ×；行尾的 ↑ / ↓ 可以整行上下移动；删除整列把鼠标移到表头上，点右侧出现的 ×（列内所有数据会一并删除），表头的 ‹ / › 可以整列左右移动（样式随列一起走）。<br>
     <b>当前收录 2 家：</b>光迅科技（002281.SZ）、赤峰黄金（600988.SH）。财务口径均为 2026 年三季报，估值为 10 月 23 日收盘价对应值。<br>
     <b>新增公司不会丢你改过的内容：</b>页面更新后，若默认数据里多出新公司，会自动补进你的表格；你主动删掉的行不会被反复加回来。
   </div>
@@ -296,9 +308,11 @@ function render() {
   const thead = document.getElementById("theadRow");
   thead.innerHTML = "";
 
+  ensureColCls();
+
   state.headers.forEach((h, ci) => {
     const th = document.createElement("th");
-    th.className = COL_CLASSES[ci] || "";
+    th.className = state.colCls[ci] || "";
     th.contentEditable = "true";
     th.dataset.c = ci;
 
@@ -307,17 +321,27 @@ function render() {
     span.textContent = h;
     th.appendChild(span);
 
-    const delCol = document.createElement("button");
-    delCol.className = "del-col";
-    delCol.contentEditable = "false";
-    delCol.title = "删除这一列（含该列所有数据）";
-    delCol.textContent = "×";
-    delCol.addEventListener("mousedown", (e) => e.preventDefault()); // 不让表头进入编辑态
-    delCol.addEventListener("click", (e) => {
-      e.stopPropagation();
-      deleteColumn(ci);
-    });
-    th.appendChild(delCol);
+    const toolsBox = document.createElement("span");
+    toolsBox.className = "th-tools";
+    toolsBox.contentEditable = "false";
+
+    const mkBtn = (cls, title, txt, fn, disabled) => {
+      const b = document.createElement("button");
+      b.className = cls;
+      b.title = title;
+      b.textContent = txt;
+      if (disabled) b.disabled = true;
+      b.addEventListener("mousedown", (e) => e.preventDefault()); // 不让表头进入编辑态
+      b.addEventListener("click", (e) => {
+        e.stopPropagation();
+        fn();
+      });
+      return b;
+    };
+    toolsBox.appendChild(mkBtn("mv-col", "整列左移（含表头与所有数据）", "‹", () => moveColumn(ci, -1), ci === 0));
+    toolsBox.appendChild(mkBtn("mv-col", "整列右移（含表头与所有数据）", "›", () => moveColumn(ci, 1), ci === state.headers.length - 1));
+    toolsBox.appendChild(mkBtn("del-col", "删除这一列（含该列所有数据）", "×", () => deleteColumn(ci), false));
+    th.appendChild(toolsBox);
 
     th.addEventListener("input", () => {
       state.headers[ci] = span.innerText.replace(/\n/g, " ").trim();
@@ -376,6 +400,27 @@ function render() {
 
     const tools = document.createElement("td");
     tools.className = "row-tools";
+    const toolsBox = document.createElement("span");
+    toolsBox.className = "td-tools";
+
+    const up = document.createElement("button");
+    up.className = "mv-row";
+    up.title = "这一行上移";
+    up.textContent = "↑";
+    up.disabled = ri === 0;
+    up.addEventListener("mousedown", (e) => e.preventDefault());
+    up.addEventListener("click", (e) => { e.stopPropagation(); moveRow(ri, -1); });
+    toolsBox.appendChild(up);
+
+    const down = document.createElement("button");
+    down.className = "mv-row";
+    down.title = "这一行下移";
+    down.textContent = "↓";
+    down.disabled = ri === state.rows.length - 1;
+    down.addEventListener("mousedown", (e) => e.preventDefault());
+    down.addEventListener("click", (e) => { e.stopPropagation(); moveRow(ri, 1); });
+    toolsBox.appendChild(down);
+
     const del = document.createElement("button");
     del.className = "del-row";
     del.title = "删除这一行";
@@ -386,7 +431,9 @@ function render() {
       save(true);
       render();
     });
-    tools.appendChild(del);
+    toolsBox.appendChild(del);
+
+    tools.appendChild(toolsBox);
     tr.appendChild(tools);
 
     tbody.appendChild(tr);
@@ -417,7 +464,43 @@ function deleteColumn(ci) {
   const name = state.headers[ci] || ("第 " + (ci + 1) + " 列");
   if (!confirm("删除列「" + name + "」？\n该列在所有行里的数据会一并删除，此操作无法撤销。")) return;
   state.headers.splice(ci, 1);
+  if (Array.isArray(state.colCls)) state.colCls.splice(ci, 1);
   state.rows.forEach(r => { if (ci < r.length) r.splice(ci, 1); });
+  save(true);
+  render();
+}
+
+// 保证列样式数组与表头对齐（样式类跟随列移动，而不是固定在第 N 个位置）
+function ensureColCls() {
+  if (!Array.isArray(state.colCls)) state.colCls = [];
+  while (state.colCls.length < state.headers.length) {
+    state.colCls.push(COL_CLASSES[state.colCls.length] || "");
+  }
+  if (state.colCls.length > state.headers.length) state.colCls.length = state.headers.length;
+}
+
+function moveColumn(ci, dir) {
+  const n = state.headers.length;
+  if (n <= 1) return;
+  const j = ci + dir;
+  if (j < 0 || j >= n) return;
+  const swapAt = (arr) => {
+    if (!Array.isArray(arr) || arr.length <= Math.max(ci, j)) return;
+    const t = arr[ci]; arr[ci] = arr[j]; arr[j] = t;
+  };
+  swapAt(state.headers);
+  swapAt(state.colCls);
+  state.rows.forEach(swapAt);
+  save(true);
+  render();
+}
+
+function moveRow(ri, dir) {
+  const n = state.rows.length;
+  if (n <= 1) return;
+  const j = ri + dir;
+  if (j < 0 || j >= n) return;
+  const t = state.rows[ri]; state.rows[ri] = state.rows[j]; state.rows[j] = t;
   save(true);
   render();
 }
