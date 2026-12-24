@@ -3790,8 +3790,8 @@ html[data-astryx-theme="picode"] :where(code, kbd, pre) { font-family: var(--fon
 html[data-astryx-theme="picode"] :where(.tabular, td, th) { font-variant-numeric: tabular-nums; }
 
 </style>
-<script src="assets/astryx_astryx-picode.js.js"></script>
-<script src="assets/astryx_astryx-lucide.js.js"></script>
+<script defer src="assets/astryx_astryx-picode.js.js"></script>
+<script defer src="assets/astryx_astryx-lucide.js.js"></script>
 <style>
   :root {
     --space: rgb(2 5 13);
@@ -4124,8 +4124,20 @@ THE SOFTWARE.
   };
   var reveal = setTimeout(function () { retry.hidden = false; }, 1800);
   var deadline = setTimeout(function () {
-    fail(safe ? '兼容模式未能启动。请重新保存完整的单文件版，用最新版 Edge 或 Chrome 打开。' : '启动时间过长。请试试兼容模式，它不需要显卡加速。');
-  }, 12000);
+    fail(safe ? '兼容模式未能启动。请重新保存完整的单文件版，用最新版 Edge 或 Chrome 打开。' : '星图资源下载较慢。请检查网络后刷新重试，或点下方按钮用兼容模式（无需等待大文件）。');
+  }, 150000);
+  // 下载进度提示：统计 assets 脚本加载完成数
+  (function () {
+    var total = document.querySelectorAll('script[src*="assets/"]').length;
+    if (!total) return;
+    var timer = setInterval(function () {
+      if (closed) { clearInterval(timer); return; }
+      var done = performance.getEntriesByType('resource').filter(function (e) {
+        return e.name.indexOf('assets/') >= 0 && e.responseStatus === 200;
+      }).length;
+      if (done > 0) status.textContent = '正在下载星图资源 ' + done + ' / ' + total + '（首次打开约 10MB，之后有缓存）';
+    }, 800);
+  })();
   function finish() {
     closed = true;
     clearTimeout(reveal);
@@ -4157,14 +4169,14 @@ THE SOFTWARE.
   });
 })();
 </script>
-<script src="assets/assets_three.min.js.js"></script>
-<script src="assets/assets_maps.js.js"></script>
-<script src="assets/lite-textures.js"></script>
-<script src="assets/catalog.js.js"></script>
-<script src="assets/space.js.js"></script>
-<script src="assets/canvas.js.js"></script>
-<script src="assets/ambience.js.js"></script>
-<script src="assets/viewer.js.js"></script>
-<script src="assets/app.js"></script>
+<script defer src="assets/assets_three.min.js.js"></script>
+<script defer src="assets/assets_maps.js.js"></script>
+<script defer src="assets/lite-textures.js"></script>
+<script defer src="assets/catalog.js.js"></script>
+<script defer src="assets/space.js.js"></script>
+<script defer src="assets/canvas.js.js"></script>
+<script defer src="assets/ambience.js.js"></script>
+<script defer src="assets/viewer.js.js"></script>
+<script defer src="assets/app.js"></script>
 </body>
 </html>
