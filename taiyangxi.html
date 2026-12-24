@@ -4123,20 +4123,29 @@ THE SOFTWARE.
     location.reload();
   };
   var reveal = setTimeout(function () { retry.hidden = false; }, 1800);
+  var total = 11, done = 0, lastProgress = Date.now();
   var deadline = setTimeout(function () {
+    if (done > 0 && done < total && Date.now() - lastProgress < 60000) return; // 仍有下载进展，继续等
     fail(safe ? '兼容模式未能启动。请重新保存完整的单文件版，用最新版 Edge 或 Chrome 打开。' : '星图资源下载较慢。请检查网络后刷新重试，或点下方按钮用兼容模式（无需等待大文件）。');
-  }, 150000);
-  // 下载进度提示：统计 assets 脚本加载完成数
+  }, 60000);
   (function () {
-    var total = document.querySelectorAll('script[src*="assets/"]').length;
-    if (!total) return;
     var timer = setInterval(function () {
       if (closed) { clearInterval(timer); return; }
-      var done = performance.getEntriesByType('resource').filter(function (e) {
-        return e.name.indexOf('assets/') >= 0 && e.responseStatus === 200;
-      }).length;
-      if (done > 0) status.textContent = '正在下载星图资源 ' + done + ' / ' + total + '（首次打开约 10MB，之后有缓存）';
+      try {
+        done = performance.getEntriesByType('resource').filter(function (e) {
+          return e.name.indexOf('assets/') >= 0 && e.responseStatus === 200;
+        }).length;
+      } catch (e) { return; }
+      if (done > lastDone) { lastProgress = Date.now(); deadline._refresh && deadline._refresh(); }
+      lastDone = done;
+      if (done > 0 && done < total) status.textContent = '正在下载星图资源 ' + done + ' / ' + total + '（首次打开约 10MB，之后有缓存）';
     }, 800);
+    var lastDone = 0;
+    // 有进展就续命：每次刷新重置 60 秒倒计时
+    deadline._refresh = function () { clearTimeout(deadline); deadline = setTimeout(function () {
+      if (done > 0 && done < total && Date.now() - lastProgress < 60000) return;
+      fail(safe ? '兼容模式未能启动。请重新保存完整的单文件版，用最新版 Edge 或 Chrome 打开。' : '星图资源下载较慢。请检查网络后刷新重试，或点下方按钮用兼容模式（无需等待大文件）。');
+    }, 60000); };
   })();
   function finish() {
     closed = true;
