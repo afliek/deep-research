@@ -4103,7 +4103,7 @@ THE SOFTWARE.
 <div id="loading" role="status">
   <div class="launch">
     <span id="boot-status">未能运行星图脚本。请把文件保存到电脑，用最新版 Edge 或 Chrome 打开，并确认浏览器允许运行 JavaScript。</span>
-    <button id="boot-retry" type="button" hidden>以兼容模式打开</button>
+    <button id="boot-retry" type="button" hidden>重新加载</button>
   </div>
 </div>
 <div id="root"></div>
@@ -4114,19 +4114,19 @@ THE SOFTWARE.
   var status = document.getElementById('boot-status');
   var retry = document.getElementById('boot-retry');
   var portable = document.documentElement.hasAttribute('data-portable');
-  var safe = location.hash === '#compat';
+  var safe = false; // 已按需求移除兼容模式：无论URL是否带#compat，一律进入高清标准模式
+  if (location.hash === '#compat') {
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  }
   var closed = false;
-  status.textContent = safe ? '正在以兼容模式打开星图' : '正在载入星图';
-  if (safe) retry.textContent = '重新打开标准模式';
-  retry.onclick = function () {
-    location.hash = safe ? '' : 'compat';
-    location.reload();
-  };
+  status.textContent = '正在载入星图';
+  retry.textContent = '重新加载';
+  retry.onclick = function () { location.reload(); };
   var reveal = setTimeout(function () { retry.hidden = false; }, 1800);
   var total = 11, done = 0, lastProgress = Date.now();
   var deadline = setTimeout(function () {
     if (done > 0 && done < total && Date.now() - lastProgress < 60000) return; // 仍有下载进展，继续等
-    fail(safe ? '兼容模式未能启动。请重新保存完整的单文件版，用最新版 Edge 或 Chrome 打开。' : '星图资源下载较慢。请检查网络后刷新重试，或点下方按钮用兼容模式（无需等待大文件）。');
+    fail(safe ? '星图程序未能启动，请刷新重试。' : '星图资源下载较慢或已中断，请检查网络后点击下方按钮重新加载。');
   }, 60000);
   (function () {
     var timer = setInterval(function () {
@@ -4144,7 +4144,7 @@ THE SOFTWARE.
     // 有进展就续命：每次刷新重置 60 秒倒计时
     deadline._refresh = function () { clearTimeout(deadline); deadline = setTimeout(function () {
       if (done > 0 && done < total && Date.now() - lastProgress < 60000) return;
-      fail(safe ? '兼容模式未能启动。请重新保存完整的单文件版，用最新版 Edge 或 Chrome 打开。' : '星图资源下载较慢。请检查网络后刷新重试，或点下方按钮用兼容模式（无需等待大文件）。');
+      fail(safe ? '星图程序未能启动，请刷新重试。' : '星图资源下载较慢或已中断，请检查网络后点击下方按钮重新加载。');
     }, 60000); };
   })();
   function finish() {
@@ -4171,13 +4171,6 @@ THE SOFTWARE.
       finish();
       panel.hidden = true;
       document.body.classList.add('loaded');
-      if (safe) {
-        var b = document.createElement('button');
-        b.textContent = '当前为兼容低清画质 · 点击切换高清';
-        b.onclick = function () { location.hash = ''; location.reload(); };
-        b.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:999;padding:8px 14px;border-radius:10px;background:rgba(20,26,34,.85);color:#ffd977;border:1px solid rgba(255,217,119,.5);font:13px sans-serif;cursor:pointer';
-        document.body.appendChild(b);
-      }
     }
   };
   document.addEventListener('DOMContentLoaded', function () {
