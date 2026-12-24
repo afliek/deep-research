@@ -4171,6 +4171,13 @@ THE SOFTWARE.
       finish();
       panel.hidden = true;
       document.body.classList.add('loaded');
+      if (safe) {
+        var b = document.createElement('button');
+        b.textContent = '当前为兼容低清画质 · 点击切换高清';
+        b.onclick = function () { location.hash = ''; location.reload(); };
+        b.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:999;padding:8px 14px;border-radius:10px;background:rgba(20,26,34,.85);color:#ffd977;border:1px solid rgba(255,217,119,.5);font:13px sans-serif;cursor:pointer';
+        document.body.appendChild(b);
+      }
     }
   };
   document.addEventListener('DOMContentLoaded', function () {
